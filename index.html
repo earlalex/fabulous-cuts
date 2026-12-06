@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Fabulous Cuts | Barbershop, Friday Night Comedy &amp; Grooming Lounge — Scottsdale, AZ</title>
+  <meta name="description" content="Crafting Timeless Hair Designs Just for You. Precision fades, straight-razor grooming, live Friday night comedy (7 PM - 10 PM), and 9-TV local advertising in North Scottsdale. Book online & save $5 (Code: SAVE5).">
+
+  <!-- OpenGraph Metadata -->
+  <meta property="og:title" content="Fabulous Cuts — Scottsdale Barbershop &amp; Friday Night Comedy Lounge">
+  <meta property="og:description" content="Precision fades, straight-razor grooming, The Fabulous Comedy Experience every Friday 7 PM - 10 PM, and 9-TV in-shop advertising at 20701 N. Scottsdale Rd, Suite 103C.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80">
+
+  <!-- Preload Critical Google Fonts -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" as="style">
+
+  <!-- RSS & SEO Auto-Discovery Tags -->
+  <link rel="alternate" type="application/rss+xml" title="Fabulous Cuts RSS Feed" href="./rss.xml" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="./sitemap.xml" />
+
+  <!-- CSS Design System (Fabulous Cuts Masculine Obsidian & Brass) -->
+  <link rel="stylesheet" href="./styles/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230E1012'/><text x='50%' y='66%' font-size='56' text-anchor='middle' fill='%23C89B3C'>💈</text></svg>">
+
+  <style>
+    .no-js-banner {
+      max-width: 600px;
+      margin: 4rem auto;
+      padding: 2rem;
+      border-radius: 4px;
+      background-color: #16191D;
+      border: 1px solid #C89B3C;
+      color: #F4F4F6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+    }
+  </style>
+
+  <!-- Local SEO Microdata (Fabulous Cuts Scottsdale) -->
+  <script type="application/ld+json" id="local-seo-microdata">
+    {
+      "@context": "https://schema.org",
+      "@type": "BarberShop",
+      "name": "Fabulous Cuts",
+      "description": "Precision fades, straight-razor grooming, live Friday night comedy (7:00 PM - 10:00 PM), and 9-TV local media in North Scottsdale, AZ.",
+      "image": "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "20701 North Scottsdale Road, Suite 103C",
+        "addressLocality": "Scottsdale",
+        "addressRegion": "AZ",
+        "postalCode": "85255",
+        "addressCountry": "US"
+      },
+      "telephone": "+14805131099",
+      "email": "fabulouscuts.scottsdale@gmail.com",
+      "priceRange": "$$",
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "19:00" },
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday"], "opens": "09:00", "closes": "17:00" },
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday"], "opens": "10:00", "closes": "17:00" }
+      ],
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "4.9",
+        "reviewCount": "186"
+      }
+    }
+  </script>
+
+  <!-- ES Module Application Boot -->
+  <script type="module" src="./index.js" onerror="handleScriptError()"></script>
+
+  <script>
+    function handleScriptError() {
+      const app = document.getElementById('app');
+      if (app) {
+        app.innerHTML = `
+          <div class="no-js-banner">
+            <h2>Compatibility or Loading Issue</h2>
+            <p>We couldn't load Fabulous Cuts. Please ensure you are using a modern browser (Chrome, Safari, Edge, Firefox) or call us at (480) 513-1099.</p>
+          </div>`;
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'LOG') {
+          console.log('[SW LOG]:', event.data.text);
+        }
+      });
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => console.log('[ServiceWorker]: Registered with scope:', reg.scope))
+          .catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body>
+  <a href="#app" class="skip-link">Skip to main content</a>
+  <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="no-js-banner">
+      <h2>JavaScript Required</h2>
+      <p>Fabulous Cuts runs on modern ES Modules. Please enable JavaScript or call (480) 513-1099 to book your appointment.</p>
+    </div>
+  </noscript>
+
+  <header id="global-header" aria-label="Site Header"></header>
+  <main id="app" aria-label="Main Content" tabindex="-1" aria-live="polite"></main>
+
+  <radio-stream-player></radio-stream-player>
+
+  <footer id="global-footer" aria-label="Site Footer"></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+# ==============================================================================
+# Foundation Framework — Local Developer Secrets Template (.dev.vars.example)
+# ==============================================================================
+# Copy this file to `.dev.vars` (which is strictly gitignored) and populate with
+# your personal API keys to test all 20 Cloudflare Pages Functions locally via:
+#
+#   npm run dev   (runs: npx wrangler pages dev . --port 8788)
+#
+# NEVER commit `.dev.vars` or real credentials to Git!
+# Run `npm run handoff:clean` before handing this repo to a client or end-user.
+# ==============================================================================
+
+# --- Runtime & Deployment ---
+ENVIRONMENT="development"
+FOUNDATION_INSTALLED="false"
+SITE_NAME="Foundation Framework"
+SITE_TITLE="Foundation Framework"
+ADMIN_EMAIL="admin@example.com"
+ADMIN_TOKEN=""
+
+# --- Firebase & Google Workspace ---
+FIREBASE_PROJECT_ID=""
+FIREBASE_API_KEY=""
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+GOOGLE_SERVICE_ACCOUNT_TOKEN=""
+GOOGLE_ACCESS_TOKEN=""
+GOOGLE_API_KEY=""
+
+# --- AI Providers (Gemini / OpenAI) ---
+GEMINI_API_KEY=""
+GOOGLE_GENAI_API_KEY=""
+GEMINI_MODEL="gemini-2.0-flash"
+GEMINI_SMS_MODEL="gemini-2.0-flash"
+GEMINI_VOICE_MODEL="gemini-2.0-flash"
+OPENAI_API_KEY=""
+PREFERRED_PROVIDER="gemini"
+
+# --- Payments & Payouts (Stripe / Wise) ---
+STRIPE_SECRET_KEY=""
+STRIPE_PUBLISHABLE_KEY=""
+STRIPE_WEBHOOK_SECRET=""
+STRIPE_MEMBERSHIP_PRICE_ID=""
+STRIPE_PRICE_ID=""
+STRIPE_CONNECTED_ACCOUNT_ID=""
+WISE_API_KEY=""
+WISE_PROFILE_ID=""
+WISE_REFERRAL_LINK=""
+
+# --- Telephony (Twilio / Telnyx SMS & Voice Webhooks) ---
+TWILIO_ACCOUNT_SID=""
+TWILIO_AUTH_TOKEN=""
+TWILIO_PHONE_NUMBER=""
+TELNYX_API_KEY=""
+TELNYX_PUBLIC_KEY=""
+TELNYX_PHONE_NUMBER=""
+
+# --- Security & Compliance (VirusTotal / OWASP ZAP / LastPass) ---
+VIRUSTOTAL_API_KEY=""
+ZAP_API_BASE_URL="https://wwtesw.zaproxy.org/"
+ZAP_API_KEY=""
+LASTPASS_CID=""
+LASTPASS_HASH=""
+
+# --- Email, Workflows & Analytics ---
+PRIMARY_EMAIL_PROVIDER="MailChannels"
+MY_WORKFLOW=""
+MARKETING_WORKFLOWS=""
+GA4_MEASUREMENT_ID=""
+LOOKER_STUDIO_EMBED_URL=""
+SEO_RANK_MY_ADDR_API_KEY=""
+SEO_RANK_MY_ADDR_ENDPOINT=""
+CLOUDFLARE_ACCOUNT_ID=""
+CLOUDFLARE_API_TOKEN=""
+ONLINE_JOBS_AFFILIATE_LINK=""

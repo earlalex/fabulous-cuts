@@ -1,0 +1,101 @@
+<!-- pages/shop/shop.html -->
+<div class="shop-showcase-layout" style="font-family: var(--theme-font-body, system-ui, sans-serif); line-height: 1.6; color: var(--theme-color-text-primary, #1a202c);">
+
+  <!-- Hero Section — Fabulous Cuts Grooming Supply & 9-TV Media Store -->
+  <section id="shop-hero" class="reveal-on-scroll" style="padding: 4.5rem 1.5rem; text-align: center; color: #F4F4F6; background: linear-gradient(135deg, rgba(14,16,18,0.95) 0%, rgba(56,30,12,0.88) 100%), url('https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat; border-bottom: 1px solid rgba(200,155,60,0.35);">
+    <div style="max-width: 820px; margin: 0 auto;">
+      <span class="fc-badge" style="margin-bottom: 0.75rem;">In-Shop Pickup or Direct Shipping • Stripe Ready</span>
+      <h1 id="shop-hero-title" style="font-size: clamp(2rem, 4.5vw, 3.1rem); font-weight: 900; margin-bottom: 1rem; color: #F4F4F6;">
+        Fabulous Cuts Grooming Supply &amp; Merch
+      </h1>
+      <p id="shop-hero-subtitle" style="font-size: clamp(1rem, 2vw, 1.15rem); color: #D5DAE2; margin-bottom: 1.75rem; text-align: center !important;">
+        Small-batch beard oils, Scottsdale matte sculpting clay, eucalyptus post-shave balms, lounge apparel, and 9-TV in-shop advertising packages.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="#products-grid" id="shop-hero-primary-cta" class="fc-btn fc-btn-brass">Browse Grooming Products</a>
+        <a href="/contact#booking-widget" id="shop-hero-secondary-cta" class="fc-btn fc-btn-outline" data-link>Book Chair — Save $5</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Search, Filter & Sort Header -->
+  <section style="background: var(--theme-color-surface-alt, #f8fafc); border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding: 2rem 1rem;">
+    <div style="max-width: var(--theme-layout-container-max-width, 1200px); margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; align-items: center;">
+
+      <!-- Real-time Search Bar -->
+      <form id="shop-search-form" data-webmcp-tool="shop_search_filter_submit" style="width: 100%; max-width: 600px; position: relative;" onsubmit="event.preventDefault();">
+        <label for="shop-search-input" class="sr-only">Search products</label>
+        <input type="search" id="shop-search-input" data-webmcp-input="search_query" aria-label="Search products" placeholder="🔍 Search products by title, description, or tags..."
+               style="width: 100%; padding: 14px 44px 14px 18px; border: 2px solid var(--theme-color-border, #cbd5e1); border-radius: 30px; outline: none; font-size: 1rem; color: #1a202c; background-color: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: border-color 0.2s, box-shadow 0.2s;" />
+      </form>
+
+      <!-- Category Filter Tags -->
+      <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: center; width: 100%;">
+        <h3 style="font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--theme-color-text-secondary, #475569); letter-spacing: 0.08em; margin: 0;">Filter By Category</h3>
+        <div id="shop-filter-bar" style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+          <button class="shop-filter-btn active" data-category="all" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">All Supply</button>
+          <button class="shop-filter-btn" data-category="Beard Care" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">Beard Care</button>
+          <button class="shop-filter-btn" data-category="Hair Styling" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">Hair Styling</button>
+          <button class="shop-filter-btn" data-category="Shave Ritual" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">Shave Ritual</button>
+          <button class="shop-filter-btn" data-category="Grooming Kits" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">Grooming Kits</button>
+          <button class="shop-filter-btn" data-category="Apparel" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">Apparel</button>
+          <button class="shop-filter-btn" data-category="9-TV Advertising" style="padding: 8px 16px; border-radius: 3px; font-weight: bold; cursor: pointer;">9-TV Advertising</button>
+        </div>
+      </div>
+
+      <!-- Sorting Controls -->
+      <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem;">
+        <label for="shop-sort-select" style="font-weight: 800; color: var(--theme-color-text-secondary, #475569); text-transform: uppercase; letter-spacing: 0.05em;">Sort By:</label>
+        <select id="shop-sort-select" aria-label="Sort By" style="padding: 8px 16px; border: 1px solid var(--theme-color-border, #cbd5e1); border-radius: 6px; background: white; font-weight: bold; color: var(--theme-color-text-secondary, #2d3748); cursor: pointer; outline: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+          <option value="default">Default Arrivals</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest Arrivals</option>
+          <option value="rating-desc">Top Rated</option>
+        </select>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Handmade / Artisanal Product Grid -->
+  <section id="products-grid" style="padding: 5rem 1.5rem; max-width: var(--theme-layout-container-max-width, 1200px); margin: 0 auto;">
+    <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 2.5rem; text-align: center;">Curated Artisanal Goods & Services</h2>
+
+    <div id="shop-products-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;">
+      <!-- Loaded dynamically via shop.js -->
+      <p style="color: #cbd5e1; text-align: center;">Loading shop catalog...</p>
+    </div>
+  </section>
+
+  <!-- Shipping, Pickup & Local Inventory Info -->
+  <section id="shipping-policy" style="padding: 5rem 1.5rem; background: var(--theme-color-surface-alt, #f8fafc); border-top: 1px solid var(--theme-color-border, #e2e8f0);">
+    <div style="max-width: var(--theme-layout-container-max-width, 1200px); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; align-items: center;">
+      <div>
+        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.25rem;">Direct Shipping & Curbside Pickup Inclusions</h2>
+        <p style="color: var(--theme-color-text-secondary); font-size: 1.05rem; line-height: 1.6; margin-bottom: 1.5rem;">
+          We take absolute care in packaging our handmade botanical and apothecary orders. All merchandise purchases are processed and dispatched within 48 business hours with end-to-end routing details provided automatically via email notifications.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 1rem; font-size: 0.9rem; font-weight: 600;">
+          <span style="display: flex; align-items: center; gap: 8px; color: #2f855a;">📦 Flat-rate Standard Shipping ($5.99 on all domestic orders)</span>
+          <span style="display: flex; align-items: center; gap: 8px; color: #2f855a;">🚗 Instant Local Pickup (Skip shipping at curbside checkouts)</span>
+          <span style="display: flex; align-items: center; gap: 8px; color: #2f855a;">💳 Fully Integrated Secure Stripe & Crypto Merchant Gateways</span>
+        </div>
+      </div>
+
+      <!-- Visual Alert Sandbox details -->
+      <div class="card" style="background: white; border: 1px solid var(--theme-color-border); padding: 2rem;">
+        <h3 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 1rem; display: flex; align-items: center; gap: 6px;">
+          <span>🔔</span> Live Inventory Status Notice
+        </h3>
+        <p style="font-size: 0.9rem; color: var(--theme-color-text-secondary); line-height: 1.5; margin-bottom: 1rem;">
+          Due to high organic demand, batch sizes for our botanical apothecary formulas are strictly limited to 50 items per monthly harvest run.
+        </p>
+        <div style="background: #fffaf0; border-left: 4px solid #dd6b20; padding: 1rem; border-radius: 4px; font-size: 0.85rem; color: #dd6b20; font-weight: 700; line-height: 1.4;">
+          Warning: Items holding "Low Inventory" alerts might be sold out soon. Secure your artisanal order items immediately.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Foundation Navigation</title>
+  <script>
+    const l = window.location;
+    // Preserve SPA subroute, query string, and hash across GitHub Pages (/repo/) and custom domains
+    const pathSegments = l.pathname.split('/').filter(Boolean);
+    if (l.hostname.endsWith('.github.io')) {
+      const repoName = pathSegments[0] || '';
+      const subPath = '/' + pathSegments.slice(1).join('/');
+      const targetRoute = subPath + l.search + l.hash;
+      if (subPath && subPath !== '/') {
+        sessionStorage.setItem('foundation_spa_route', targetRoute);
+      }
+      const rootUrl = l.origin + (repoName ? '/' + repoName + '/' : '/');
+      if (l.href !== rootUrl) {
+        window.location.replace(rootUrl);
+      }
+    } else {
+      const targetRoute = l.pathname + l.search + l.hash;
+      if (targetRoute && targetRoute !== '/' && !l.pathname.endsWith('/index.html')) {
+        sessionStorage.setItem('foundation_spa_route', targetRoute);
+      }
+      window.location.replace(l.origin + '/index.html');
+    }
+  </script>
+</head>
+<body>
+  <p>Navigating to Foundation...</p>
+</body>
+</html>

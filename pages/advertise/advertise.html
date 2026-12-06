@@ -1,0 +1,121 @@
+<!-- pages/advertise/advertise.html — Advertise on Our 9 In-Shop TVs -->
+<div class="fc-fullbleed">
+
+  <!-- Hero Banner -->
+  <section class="fc-section" style="background: linear-gradient(135deg, rgba(14,16,18,0.96) 0%, rgba(36,24,14,0.9) 100%), url('https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;">
+    <div class="fc-container">
+      <div class="fc-grid-2" style="align-items: center;">
+        <div>
+          <span class="fc-kicker">North Scottsdale Digital Media Network</span>
+          <h1 class="fc-title">Advertise on Our 9 In-Shop TVs</h1>
+          <p class="fc-subtitle" style="margin: 0 0 1.5rem 0;">
+            Promote your Scottsdale business, restaurant, service, or event across <strong style="color: #E0B454;">9 high-definition screens</strong> positioned throughout the barbershop floor, waiting lounge, and our packed Friday night <em>Fabulous Comedy Experience</em> shows.
+          </p>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="#ad-packages" class="fc-btn fc-btn-brass">View 9-TV Packages</a>
+            <a href="#ad-inquiry-form-section" class="fc-btn fc-btn-outline">Request Ad Placement</a>
+          </div>
+        </div>
+
+        <!-- Audience Reach Telemetry Card -->
+        <div class="fc-card fc-card-featured" style="background: rgba(14,16,18,0.92);">
+          <span class="fc-badge" style="margin-bottom: 0.75rem;">Unmatched Captive Attention</span>
+          <h2 style="font-size: 1.35rem; font-weight: 900; color: #F4F4F6; margin: 0 0 1rem 0;">Why Local Brands Win at Fabulous Cuts</h2>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="background: #0E1012; border: 1px solid #1F242A; padding: 1rem;">
+              <strong style="font-size: 1.85rem; color: #E0B454; display: block;">9 HD TVs</strong>
+              <span style="font-size: 0.8rem; color: #A0A8B4;">Full floor, chair-side &amp; waiting lounge coverage</span>
+            </div>
+            <div style="background: #0E1012; border: 1px solid #1F242A; padding: 1rem;">
+              <strong style="font-size: 1.85rem; color: #E0B454; display: block;">30–60 Min</strong>
+              <span style="font-size: 0.8rem; color: #A0A8B4;">Average captive chair &amp; dwell time per client</span>
+            </div>
+            <div style="background: #0E1012; border: 1px solid #1F242A; padding: 1rem;">
+              <strong style="font-size: 1.85rem; color: #F4F4F6; display: block;">7 Days/Wk</strong>
+              <span style="font-size: 0.8rem; color: #A0A8B4;">High-income North Scottsdale 85255 corridor</span>
+            </div>
+            <div style="background: #0E1012; border: 1px solid #1F242A; padding: 1rem;">
+              <strong style="font-size: 1.85rem; color: #F4F4F6; display: block;">Fri 7–10 PM</strong>
+              <span style="font-size: 0.8rem; color: #A0A8B4;">Bonus Friday Comedy Experience live crowds</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Priced Ad Packages (Ready for Stripe Billing Later) -->
+  <section id="ad-packages" class="fc-section">
+    <div class="fc-container">
+      <div style="margin-bottom: 2.25rem;">
+        <span class="fc-kicker">Transparent Monthly Packages</span>
+        <h2 class="fc-title">Choose Your 9-TV Media Tier</h2>
+        <p class="fc-subtitle" style="margin: 0;">Reserve your slot directly in your cart or submit a custom placement brief below. Billing hooks are pre-staged for live Stripe recurring subscriptions.</p>
+      </div>
+      <div id="fc-advertise-packages-grid" class="fc-grid-3">
+        <!-- Populated from NINE_TV_AD_PACKAGES in advertise.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 9-TV Ad Placement Inquiry Form -->
+  <section id="ad-inquiry-form-section" class="fc-section fc-section-alt">
+    <div class="fc-container">
+      <div class="fc-grid-2" style="align-items: start;">
+        <div>
+          <span class="fc-kicker">Start Your Campaign</span>
+          <h2 class="fc-title">Request 9-TV Ad Placement</h2>
+          <p class="fc-subtitle" style="margin: 0 0 1.5rem 0;">
+            Send us your business details and desired start date. Need a 15- or 30-second HD screen graphic produced? Our <em>Fabulous Experience</em> media crew can help craft it for you.
+          </p>
+          <div class="fc-card">
+            <strong style="display: block; color: #E0B454; margin-bottom: 0.35rem;">Direct Media Desk</strong>
+            <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #D5DAE2;">Fabulous Cuts — 20701 North Scottsdale Road, Suite 103C, Scottsdale, AZ 85255</p>
+            <p style="margin: 0; font-size: 0.9rem; color: #A0A8B4;">Phone: <a href="tel:+14805131099" style="color: #E0B454; text-decoration: none; font-weight: 700;">(480) 513-1099</a> &bull; Email: <a href="mailto:fabulouscuts.scottsdale@gmail.com" style="color: #E0B454; text-decoration: none;">fabulouscuts.scottsdale@gmail.com</a></p>
+          </div>
+        </div>
+
+        <div class="fc-card fc-card-featured">
+          <form id="fc-ad-inquiry-form" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <label for="ad-biz-name" style="display: block; font-size: 0.8rem; font-weight: 700; color: #D5DAE2; margin-bottom: 0.3rem;">Business / Brand Name *</label>
+              <input type="text" id="ad-biz-name" required placeholder="e.g., Desert Ridge Auto Detailing" style="width: 100%; padding: 0.75rem;" />
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label for="ad-contact-name" style="display: block; font-size: 0.8rem; font-weight: 700; color: #D5DAE2; margin-bottom: 0.3rem;">Contact Name *</label>
+                <input type="text" id="ad-contact-name" required placeholder="Your name" style="width: 100%; padding: 0.75rem;" />
+              </div>
+              <div>
+                <label for="ad-contact-email" style="display: block; font-size: 0.8rem; font-weight: 700; color: #D5DAE2; margin-bottom: 0.3rem;">Business Email *</label>
+                <input type="email" id="ad-contact-email" required placeholder="you@business.com" style="width: 100%; padding: 0.75rem;" />
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <label for="ad-contact-phone" style="display: block; font-size: 0.8rem; font-weight: 700; color: #D5DAE2; margin-bottom: 0.3rem;">Phone Number</label>
+                <input type="tel" id="ad-contact-phone" placeholder="(480) 555-0144" style="width: 100%; padding: 0.75rem;" />
+              </div>
+              <div>
+                <label for="ad-package-select" style="display: block; font-size: 0.8rem; font-weight: 700; color: #C89B3C; margin-bottom: 0.3rem;">Interested Package</label>
+                <select id="ad-package-select" style="width: 100%; padding: 0.75rem;">
+                  <option value="Spotlight Rotation ($299/mo)">Spotlight Rotation ($299/mo)</option>
+                  <option value="Prime Chair-Side & Comedy Night Takeover ($599/mo)">Prime Chair-Side &amp; Comedy Night Takeover ($599/mo)</option>
+                  <option value="Full Brand Partner ($999/mo)">Full Brand Partner ($999/mo)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="ad-notes" style="display: block; font-size: 0.8rem; font-weight: 700; color: #D5DAE2; margin-bottom: 0.3rem;">Campaign Goals &amp; Creative Status</label>
+              <textarea id="ad-notes" rows="4" placeholder="Tell us about your offer, target start month, or if you need HD spot production..." style="width: 100%; padding: 0.75rem;"></textarea>
+            </div>
+            <button type="submit" id="btn-submit-ad-inquiry" class="fc-btn fc-btn-brass" style="width: 100%;">
+              Submit 9-TV Ad Placement Request
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

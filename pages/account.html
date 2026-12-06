@@ -1,0 +1,468 @@
+<!-- pages/account.html - Interactive Multi-Persona Account Dashboard Portal -->
+<style>
+  .account-layout {
+    display: flex;
+    gap: 2rem;
+    flex-direction: column;
+  }
+  .account-sidebar {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--theme-color-border, #e2e8f0);
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .account-sidebar::-webkit-scrollbar {
+    display: none;
+  }
+  .account-tab-btn {
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--theme-color-text-secondary, #4a5568);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .account-tab-btn:hover {
+    color: var(--theme-color-primary, #2b6cb0);
+  }
+  .account-tab-btn.active {
+    border-bottom-color: var(--theme-color-primary, #2b6cb0);
+    color: var(--theme-color-primary, #2b6cb0);
+  }
+
+  @media (min-width: 768px) {
+    .account-layout {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .account-sidebar {
+      flex-direction: column;
+      width: 220px;
+      border-bottom: none;
+      border-right: 2px solid var(--theme-color-border, #e2e8f0);
+      padding-bottom: 0;
+      padding-right: 1.5rem;
+      overflow-x: visible;
+    }
+    .account-tab-btn {
+      border-bottom: none;
+      border-left: 3px solid transparent;
+      text-align: left;
+      width: 100%;
+      padding-left: 12px;
+    }
+    .account-tab-btn.active {
+      border-left-color: var(--theme-color-primary, #2b6cb0);
+      border-bottom: none;
+    }
+  }
+</style>
+
+<section style="max-width: var(--theme-layout-container-max-width, 1200px); margin: 2rem auto; padding: 1.5rem; font-family: system-ui, sans-serif;">
+  <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <h1 style="margin: 0; font-size: 2rem; font-weight: 800; color: var(--theme-color-text-primary, #1a202c);">Account Portal</h1>
+      <p style="margin: 0.25rem 0 0 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.95rem;">Manage your subscription, unlocked guides, commissions, and settings.</p>
+    </div>
+    <button id="btn-account-logout" data-action="logout" style="padding: 8px 16px; font-weight: 600; background: var(--theme-color-danger, #e53e3e); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem;">
+      Log Out
+    </button>
+  </div>
+
+  <div class="account-layout">
+    <!-- Navigation Sidebar -->
+    <nav class="account-sidebar">
+      <button class="account-tab-btn active" data-sec="overview">Overview & Profile</button>
+      <button class="account-tab-btn" data-sec="content">My Content</button>
+      <button class="account-tab-btn" id="tab-btn-affiliate" data-sec="affiliate" style="display: none;">Affiliate & Referral Hub</button>
+      <button class="account-tab-btn" data-sec="messages">Message Center</button>
+      <button class="account-tab-btn" data-sec="purchases">Billing</button>
+      <button class="account-tab-btn" data-sec="royalties">My Royalties & Splits</button>
+      <button class="account-tab-btn" data-sec="settings">Settings</button>
+    </nav>
+
+    <!-- Main Dynamic Section Workspace -->
+    <div style="flex: 1; min-width: 300px;">
+
+      <!-- SECTION 1: OVERVIEW & PROFILE -->
+      <div id="sec-overview" class="account-panel-view" style="display: block;">
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+          <!-- Profile Identity Header -->
+          <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px); display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+            <div id="acc-avatar-box">
+              <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--theme-color-primary, #2b6cb0); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold;" id="acc-initials">S</div>
+            </div>
+            <div>
+              <h2 id="acc-name" style="margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--theme-color-text-primary, #1a202c);">Full Name</h2>
+              <p id="acc-email" style="margin: 0.25rem 0 0.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.9rem;">user@example.com</p>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <span id="acc-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; background: #e2e8f0; color: #4a5568;">SUBSCRIBER</span>
+                <span id="acc-status-badge" style="padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; background: #f0fdf4; color: #166534;">Active</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Role-Specific Capability & Intention Cards -->
+          <div id="acc-role-actions-card" style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+            <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: bold; color: var(--theme-color-primary, #2b6cb0);">Your Operational Goals</h3>
+            <div id="acc-role-actions-content" style="margin-top: 1rem;">
+              <!-- Dynamically rendered based on active persona role -->
+            </div>
+          </div>
+
+          <!-- Consent & Privacy Preferences -->
+          <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+            <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: bold; color: var(--theme-color-primary, #2b6cb0);">Consent & Privacy Preferences</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
+                <input type="checkbox" id="consent-newsletter" style="cursor: pointer;" />
+                Opt-in to weekly newsletters & promotional announcements
+              </label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
+                <input type="checkbox" id="consent-privacy" style="cursor: pointer;" />
+                I agree to the privacy preferences and cookie usage guidelines
+              </label>
+            </div>
+          </div>
+
+          <!-- Subscription Upgrade Paywall CTA (For Free Subscribers) -->
+          <div id="acc-paywall-card" style="display: none; background: linear-gradient(135deg, #2b6cb0 0%, #1a365d 100%); color: white; padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px); box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; font-size: 1.35rem; font-weight: 800;">Upgrade to Member Persona ($29/mo)</h3>
+            <p style="margin: 0.5rem 0 1.5rem 0; font-size: 0.95rem; line-height: 1.5; opacity: 0.9;">
+              Unlock full unrestricted access to all gated premium educational guides, publications, books, how-to sheets, and community forums.
+            </p>
+            <button id="btn-upgrade-membership" class="btn-primary" style="background: #38a169; border: none; font-weight: bold; padding: 12px 28px; border-radius: 6px; cursor: pointer; color: white;">
+              Upgrade Now via Stripe Checkout
+            </button>
+          </div>
+
+          <!-- Affiliate Program Referral Invitation CTA (For Paid Members who are NOT Affiliates yet) -->
+          <div id="acc-affiliate-invite-card" style="display: none; background: #ebf8ff; border: 1px solid #bee3f8; color: #2b6cb0; padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px);">
+            <h3 style="margin-top: 0; font-size: 1.25rem; font-weight: 800;">Become a Referral Partner & Earn 20%</h3>
+            <p style="margin: 0.5rem 0 1.5rem 0; font-size: 0.95rem; line-height: 1.5; color: #2c5282;">
+              Unlock the Affiliate Program to earn 20% recurring commissions on referrals! Simply request referral access to generate your unique link.
+            </p>
+            <button id="btn-activate-affiliate" class="btn-primary" style="padding: 10px 24px; font-weight: bold; border-radius: 6px;">
+              Request Affiliate Partnership Access
+            </button>
+          </div>
+
+          <!-- Membership & Billing Center Card (For Paid Members & Affiliate Members) -->
+          <div id="acc-billing-card" style="display: none; background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+            <h3 style="margin-top: 0; font-size: 1.15rem; font-weight: bold; color: var(--theme-color-primary, #2b6cb0);">Subscription & Billing Settings</h3>
+            <p style="margin: 0.5rem 0 1.25rem 0; color: var(--theme-color-text-secondary, #4a5568); font-size: 0.9rem;">
+              Your $29/mo premium membership is active. Manage your payment methods, print past invoices, or update details via the Stripe Customer Portal.
+            </p>
+            <button id="btn-manage-billing" class="btn-primary" style="padding: 10px 20px; font-weight: bold; border-radius: 6px;">
+              Launch Stripe Billing Portal
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 2: MY UNLOCKED CONTENT & COURSES -->
+      <div id="sec-content" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+          <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">My Content & Purchases</h2>
+          <p style="margin: 0 0 1.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">Access all your purchased products, digital books, courses, event passes, and unlocked materials.</p>
+
+          <!-- My Purchased Products & Unlocked Items Section -->
+          <div id="my-purchased-products-container" style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding-bottom: 2rem; display: none;">
+            <h3 style="font-size: 1.15rem; color: var(--theme-color-text-primary, #1a202c); margin-top: 0; margin-bottom: 1rem;">My Purchases & Unlocked Items</h3>
+            <div id="my-purchased-products-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;">
+              <!-- Dynamic Purchased Products load here -->
+            </div>
+          </div>
+
+          <!-- My Courses & Progress Section -->
+          <div id="my-courses-progress-container" style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding-bottom: 2rem; display: none;">
+            <h3 style="font-size: 1.15rem; color: var(--theme-color-text-primary, #1a202c); margin-top: 0; margin-bottom: 1rem;">Courses</h3>
+            <div id="my-courses-progress-list" style="display: flex; flex-direction: column; gap: 1.5rem;">
+              <!-- Dynamic Course Progress cards load here -->
+            </div>
+          </div>
+
+          <!-- Event Tickets & Registrations Section -->
+          <div id="my-tickets-container" style="margin-bottom: 2.5rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding-bottom: 2rem; display: none;">
+            <h3 style="font-size: 1.15rem; color: var(--theme-color-text-primary, #1a202c); margin-top: 0; margin-bottom: 1rem;">My Event Passes & Registrations</h3>
+            <div id="my-tickets-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+              <!-- Dynamic Ticket Passes load here -->
+            </div>
+          </div>
+
+          <div id="acc-content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+            <!-- Unlocked courses load here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: AFFILIATE HUB (Affiliates Only) -->
+      <div id="sec-affiliate" class="account-panel-view" style="display: none;">
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+          <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+              <h2 style="margin: 0; font-size: 1.5rem; color: var(--theme-color-primary, #2b6cb0); font-weight: 800;">Affiliate & Referral Partner Hub</h2>
+              <span id="acc-aff-status-badge" style="padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; background: #ebf8ff; color: #2b6cb0;">ACTIVE PARTNER — 20% COMMISSION</span>
+            </div>
+            <p style="margin: 0 0 2rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.9rem; line-height: 1.5;">
+              Welcome to your partner dashboard. Refer members to Ascension Avenue Academy and earn recurring income. Track performance and grab assets below.
+            </p>
+
+            <!-- Real-Time Metrics -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+              <div style="background: #fffaf0; padding: 1.25rem; border-radius: 8px; border: 1px solid #fbd38d; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #c05621; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Total Clicks</span>
+                <strong id="acc-clicks-count" style="display: block; font-size: 2.25rem; color: #dd6b20; margin-top: 4px;">124</strong>
+              </div>
+              <div style="background: #f0fdf4; padding: 1.25rem; border-radius: 8px; border: 1px solid #bbf7d0; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #166534; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Conversions</span>
+                <strong id="acc-conversions-count" style="display: block; font-size: 2.25rem; color: #15803d; margin-top: 4px;">0</strong>
+              </div>
+              <div style="background: #ebf8ff; padding: 1.25rem; border-radius: 8px; border: 1px solid #bee3f8; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #2b6cb0; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Total Earned ($)</span>
+                <strong id="acc-earned-count" style="display: block; font-size: 2.25rem; color: #2b6cb0; margin-top: 4px;">$0.00</strong>
+              </div>
+              <div style="background: #faf5ff; padding: 1.25rem; border-radius: 8px; border: 1px solid #e9d8fd; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #6b46c1; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Pending Payout ($)</span>
+                <strong id="acc-pending-count" style="display: block; font-size: 2.25rem; color: #6b46c1; margin-top: 4px;">$0.00</strong>
+              </div>
+            </div>
+
+            <!-- Promotional Asset Generator -->
+            <div style="border-top: 1px solid var(--theme-color-border, #e2e8f0); padding-top: 2rem;">
+              <h3 style="margin-top: 0; font-size: 1.25rem; font-weight: bold; color: var(--theme-color-text-primary, #1a202c);">Promotional Asset & Link Generator</h3>
+              <p style="margin: 0.25rem 0 1.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">Generate customized tracking links and copy widgets to embed on your websites, blogs, or newsletters.</p>
+
+              <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <!-- Base Link -->
+                <div style="background: var(--theme-color-background, #f7fafc); padding: 1.25rem; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 6px;">
+                  <span style="font-weight: bold; font-size: 0.8rem; color: var(--theme-color-text-secondary, #4a5568); text-transform: uppercase; letter-spacing: 0.5px;">Your Unique Base Referral Link:</span>
+                  <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="acc-ref-link" readonly style="flex: 1; min-width: 250px; padding: 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-family: monospace; font-size: 0.85rem; background: #fff;" value="https://site.com/?ref=CODE" />
+                    <button id="btn-copy-ref-link" style="padding: 10px 18px; font-weight: bold; background: var(--theme-color-primary, #2b6cb0); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; transition: background 0.2s;">Copy Base Link</button>
+                  </div>
+                </div>
+
+                <!-- Product Links -->
+                <div style="background: var(--theme-color-background, #f7fafc); padding: 1.25rem; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 6px;">
+                  <span style="font-weight: bold; font-size: 0.8rem; color: var(--theme-color-text-secondary, #4a5568); text-transform: uppercase; letter-spacing: 0.5px;">Generate Product-Specific Tracking Links:</span>
+                  <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <select id="aff-product-select" style="width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.9rem;">
+                      <option value="">-- Choose Course, Publication or Membership Tier --</option>
+                    </select>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                      <input type="text" id="aff-product-link" readonly placeholder="Choose a product to generate your referral tracking link" style="flex: 1; min-width: 250px; padding: 10px; border: 1px solid #cbd5e0; border-radius: 4px; font-family: monospace; font-size: 0.85rem; background: #fff;" />
+                      <button id="btn-copy-product-link" style="padding: 10px 18px; font-weight: bold; background: var(--theme-color-primary, #2b6cb0); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Copy Product Link</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Embed Snippets -->
+                <div style="background: var(--theme-color-background, #f7fafc); padding: 1.25rem; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 6px; display: flex; flex-direction: column; gap: 1.25rem;">
+                  <span style="font-weight: bold; font-size: 0.8rem; color: var(--theme-color-text-secondary, #4a5568); text-transform: uppercase; letter-spacing: 0.5px;">Embeddable CTA Widgets & Banner Snippets:</span>
+
+                  <!-- Snippet 1: Text Link -->
+                  <div>
+                    <label style="display: block; font-weight: bold; font-size: 0.78rem; color: #4a5568; margin-bottom: 0.25rem;">1. Text Link HTML Snippet:</label>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                      <textarea id="embed-text-link" readonly style="flex: 1; min-width: 250px; height: 50px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-family: monospace; font-size: 0.8rem; background: #fff; resize: none;"></textarea>
+                      <button id="btn-copy-embed-text" style="padding: 10px 18px; font-weight: bold; background: #4a5568; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Copy HTML</button>
+                    </div>
+                  </div>
+
+                  <!-- Snippet 2: Interactive Button -->
+                  <div>
+                    <label style="display: block; font-weight: bold; font-size: 0.78rem; color: #4a5568; margin-bottom: 0.25rem;">2. Interactive CTA Button Snippet:</label>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                      <textarea id="embed-btn-widget" readonly style="flex: 1; min-width: 250px; height: 60px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-family: monospace; font-size: 0.8rem; background: #fff; resize: none;"></textarea>
+                      <button id="btn-copy-embed-btn" style="padding: 10px 18px; font-weight: bold; background: #4a5568; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Copy Widget</button>
+                    </div>
+                  </div>
+
+                  <!-- Snippet 3: Banner Embed -->
+                  <div>
+                    <label style="display: block; font-weight: bold; font-size: 0.78rem; color: #4a5568; margin-bottom: 0.25rem;">3. Graphic Banner Snippet (728x90 Leaderboard):</label>
+                    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                      <textarea id="embed-banner" readonly style="flex: 1; min-width: 250px; height: 65px; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-family: monospace; font-size: 0.8rem; background: #fff; resize: none;"></textarea>
+                      <button id="btn-copy-embed-banner" style="padding: 10px 18px; font-weight: bold; background: #4a5568; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Copy Banner</button>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 4: MESSAGE CENTER -->
+      <div id="sec-messages" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+          <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">Message Center & Notifications</h2>
+          <p style="margin: 0 0 1.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">View platform announcements, scheduled alerts, and updates.</p>
+          <div id="acc-messages-list" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Notifications load here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: PURCHASE HISTORY -->
+      <div id="sec-purchases" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
+          <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">Past Purchases & Invoices</h2>
+          <p style="margin: 0 0 1.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">Track receipts, settlements, and PDF statements.</p>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.875rem;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--theme-color-border, #e2e8f0);">
+                  <th style="padding: 10px;">Invoice Date</th>
+                  <th style="padding: 10px;">Order ID / Desc</th>
+                  <th style="padding: 10px;">Amount Paid</th>
+                  <th style="padding: 10px;">Status</th>
+                  <th style="padding: 10px;">Actions / Receipts</th>
+                </tr>
+              </thead>
+              <tbody id="acc-purchases-tbody">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--theme-color-text-secondary, #a0aec0); padding: 1.5rem;">No past order receipts found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION: MY ROYALTIES & SPLITS -->
+      <div id="sec-royalties" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px); display: flex; flex-direction: column; gap: 1.5rem;">
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); padding-bottom: 1rem;">
+            <div>
+              <h2 style="margin: 0; font-size: 1.5rem; color: var(--theme-color-primary, #2b6cb0); font-weight: 800;">My Royalties & Splits Portal</h2>
+              <p style="margin: 0.25rem 0 0 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">View and manage your contributor allocations, splits, and request automated payouts.</p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-royalties-download-csv" style="padding: 8px 14px; font-weight: bold; background: #319795; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem;">Download CSV</button>
+              <button id="btn-royalties-download-pdf" style="padding: 8px 14px; font-weight: bold; background: #805ad5; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.82rem;">Download PDF</button>
+            </div>
+          </div>
+
+          <!-- KPI Stats -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1.25rem; border-radius: 8px; text-align: center;">
+              <span style="font-size: 0.75rem; color: #15803d; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Gross Earned</span>
+              <strong id="roy-earned-gross" style="display: block; font-size: 2rem; color: #166534; margin-top: 4px;">$0.00</strong>
+            </div>
+            <div style="background: #ebf8ff; border: 1px solid #bee3f8; padding: 1.25rem; border-radius: 8px; text-align: center;">
+              <span style="font-size: 0.75rem; color: #2b6cb0; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">My Net Royalties</span>
+              <strong id="roy-earned-net" style="display: block; font-size: 2rem; color: #2b6cb0; margin-top: 4px;">$0.00</strong>
+            </div>
+            <div style="background: #faf5ff; border: 1px solid #e9d8fd; padding: 1.25rem; border-radius: 8px; text-align: center;">
+              <span style="font-size: 0.75rem; color: #6b46c1; text-transform: uppercase; font-weight: bold; letter-spacing: 0.5px;">Pending Payout</span>
+              <strong id="roy-earned-pending" style="display: block; font-size: 2rem; color: #6b46c1; margin-top: 4px;">$0.00</strong>
+            </div>
+          </div>
+
+          <!-- Dynamic Splits Listing -->
+          <div>
+            <h3 style="margin-top: 0; font-size: 1.1rem; color: var(--theme-color-text-primary, #1a202c);">Itemized Earnings by Asset</h3>
+            <div style="overflow-x: auto; margin-top: 0.75rem;">
+              <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                <thead>
+                  <tr style="border-bottom: 2px solid var(--theme-color-border, #edf2f7); color: var(--theme-color-text-secondary); font-weight: bold;">
+                    <th style="padding: 10px;">Asset ID & Description</th>
+                    <th style="padding: 10px;">Asset Type</th>
+                    <th style="padding: 10px;">My Split %</th>
+                    <th style="padding: 10px;">My Allocation (USD)</th>
+                    <th style="padding: 10px;">Allocated Other Currencies</th>
+                  </tr>
+                </thead>
+                <tbody id="roy-earnings-tbody">
+                  <tr>
+                    <td colspan="5" style="text-align: center; color: var(--theme-color-text-secondary); padding: 1.5rem;">No split allocations logged yet.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Request Payout Card -->
+          <div style="background: var(--theme-color-background, #f7fafc); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: 8px;">
+            <h3 style="margin-top: 0; font-size: 1.1rem; color: var(--theme-color-primary, #2b6cb0);">Request Automated Payout</h3>
+            <p style="margin: 0.25rem 0 1.25rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.82rem;">Select your preferred payout corridor. Wise payments and Crypto wallets settle within 1 hour.</p>
+
+            <form id="roy-payout-form" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                <div>
+                  <label style="display: block; font-weight: bold; font-size: 0.8rem; margin-bottom: 0.25rem;">Payout Destination:</label>
+                  <select id="roy-payout-method" required style="width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem; font-weight: bold;">
+                    <option value="crypto">Crypto Wallet (USDC/ETH)</option>
+                    <option value="wise">Wise Business API</option>
+                    <option value="stripe">Stripe Connect</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: bold; font-size: 0.8rem; margin-bottom: 0.25rem;">Payment Address / Account Details:</label>
+                  <input type="text" id="roy-payout-address" required placeholder="0x... or Bank Account #" style="width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: bold; font-size: 0.8rem; margin-bottom: 0.25rem;">Request Amount (USD):</label>
+                  <input type="number" id="roy-payout-amount" required step="0.01" min="1" placeholder="50.00" style="width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem;" />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 10px 20px; font-weight: bold; border-radius: 6px; background: var(--theme-color-primary, #2b6cb0); color: white; border: none; cursor: pointer;">
+                Submit Payout Request
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 6: SETTINGS -->
+      <div id="sec-settings" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 2rem; border-radius: var(--theme-layout-border-radius, 8px);">
+          <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">Account Settings</h2>
+          <p style="margin: 0 0 1.5rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">Update your profile identifiers and customize alerts.</p>
+
+          <form id="acc-settings-form" style="display: flex; flex-direction: column; gap: 1rem;">
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">Display Name:</label>
+              <input type="text" id="acc-settings-name" style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+            </div>
+            <div>
+              <label style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">Email Communication Alerts:</label>
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
+                <input type="checkbox" id="acc-settings-notifs-pref" checked style="cursor: pointer;" />
+                Yes, send me monthly platform digests and mass broadcast alerts
+              </label>
+            </div>
+            <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 10px 20px; font-weight: bold; border-radius: 6px; margin-top: 0.5rem;">
+              Save Preferences
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  // Load controller directly to guarantee robust cross-browser routing and dynamic execution
+  import { initAccountPage } from './pages/account.js';
+  initAccountPage();
+</script>

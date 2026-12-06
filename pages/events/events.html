@@ -1,0 +1,195 @@
+<!-- pages/events/events.html -->
+<div class="events-page-wrapper" style="font-family: var(--theme-font-body, system-ui, sans-serif); line-height: 1.6; color: var(--theme-color-text-primary, #1a202c);">
+
+  <!-- Universal Hero Section — The Fabulous Comedy Experience -->
+  <section id="events-hero" class="events-hero-banner reveal-on-scroll" style="padding: 5rem 1.5rem; text-align: center; color: #F4F4F6; background: linear-gradient(135deg, rgba(14,16,18,0.95) 0%, rgba(74,34,12,0.88) 100%), url('https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat; margin-bottom: 3rem; border-bottom: 1px solid rgba(200,155,60,0.35);">
+    <div style="max-width: 820px; margin: 0 auto;">
+      <span class="fc-badge" style="margin-bottom: 1rem;">Every Friday Night &bull; 7:00 PM – 10:00 PM</span>
+      <h1 id="events-hero-title" style="font-size: clamp(2.1rem, 4.8vw, 3.3rem); font-weight: 900; margin-bottom: 1rem; color: #F4F4F6;">
+        The Fabulous Comedy Experience
+      </h1>
+      <p id="events-hero-subtitle" style="font-size: clamp(1.05rem, 2vw, 1.2rem); color: #D5DAE2; margin-bottom: 1.75rem; text-align: center !important;">
+        After the clippers power down, Fabulous Cuts transforms into an intimate, high-energy Scottsdale comedy lounge featuring stand-up headliners, local comics, crowd work, and barbershop banter at 20701 N. Scottsdale Rd, Suite 103C.
+      </p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="#events-grid" id="events-hero-primary-cta" class="fc-btn fc-btn-brass">Reserve Friday Seats</a>
+        <a href="/advertise" id="events-hero-secondary-cta" class="fc-btn fc-btn-outline" data-link>Sponsor Comedy Night (9 TVs)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Comedy Night Spotlight -->
+  <section style="max-width: var(--theme-layout-container-max-width, 1240px); margin: 0 auto 3.5rem auto; padding: 0 1.5rem;">
+    <div class="fc-card fc-card-featured" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: center;">
+      <div>
+        <span class="fc-kicker">Weekly Scottsdale Tradition</span>
+        <h2 style="font-size: 1.65rem; font-weight: 900; margin: 0 0 0.85rem 0; color: #F4F4F6;">Friday Night Stand-Up Lounge</h2>
+        <p style="font-size: 0.95rem; color: #A0A8B4; line-height: 1.65; margin: 0 0 1.25rem 0;">
+          Grab a fresh fade in the afternoon, then return at 7:00 PM as North Scottsdale's sharpest barbershop flips into an intimate comedy room. General Admission ($20), Front-Row Barber Chair VIP ($65), and 4-Guest VIP Lounge Tables ($120) — ready for instant reservation.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+          <span class="fc-badge">📅 Every Friday • 7:00 PM – 10:00 PM</span>
+          <span class="fc-badge fc-badge-cognac">📍 20701 N. Scottsdale Rd, Suite 103C</span>
+        </div>
+      </div>
+      <div style="aspect-ratio: 16/9; overflow: hidden; border-radius: 4px; border: 1px solid rgba(200,155,60,0.35);">
+        <img src="https://images.unsplash.com/photo-1527224857830-43a7acc85260?auto=format&fit=crop&w=900&q=80" alt="The Fabulous Comedy Experience Live Lounge" style="width:100%; height:100%; object-fit:cover;" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Event Grid Section -->
+  <section id="events-grid-section" style="max-width: 1200px; margin: 3rem auto; padding: 0 1.5rem;">
+    <!-- Event Grid Feed -->
+    <div id="events-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem;">
+      <p style="color: #a0aec0; text-align: center; grid-column: 1 / -1;">Loading event calendar...</p>
+    </div>
+  </section>
+
+  <!-- Verified Scottsdale Reviews -->
+  <div class="events-reviews-section" style="max-width: 1240px; margin: 4rem auto 3rem auto; padding: 3rem 1.5rem 0 1.5rem; border-top: 1px solid #1F242A;">
+    <h2 style="font-size: 1.75rem; font-weight: 900; color: #F4F4F6; margin-bottom: 1.25rem; text-align: center;">
+      Scottsdale Guest &amp; Comedy Night Reviews
+    </h2>
+    <google-reviews place-id="ChIJN1t_tDeuEmsRUsoyG83frY4" limit="3" theme="dark"></google-reviews>
+  </div>
+
+  <!-- Dynamic Event Interactive Registration Panel / Modal -->
+  <dialog id="booking-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 1.5rem; border: none; outline: none;">
+    <div style="background: var(--theme-color-surface, #ffffff); border-radius: 12px; width: 100%; max-width: 900px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); display: flex; flex-direction: column;">
+
+      <!-- Event Hero Banner Image (Wide optional) -->
+      <div id="modal-banner-container" style="display: none; width: 100%; height: 200px; background-size: cover; background-position: center; border-radius: 12px 12px 0 0;"></div>
+
+      <!-- Modal Header -->
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); background: var(--theme-color-background, #f7fafc);">
+        <div>
+          <h2 id="modal-event-title" style="margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--theme-color-text-primary, #1a202c);">Event Registration</h2>
+          <p id="modal-event-date" style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--theme-color-primary, #2b6cb0); font-weight: bold;"></p>
+        </div>
+        <button id="btn-close-booking" style="background: transparent; border: none; font-size: 2rem; line-height: 1; cursor: pointer; color: var(--theme-color-text-secondary, #a0aec0);">&times;</button>
+      </div>
+
+      <!-- Modal Body (Dynamic registration options) -->
+      <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 2rem;">
+
+        <!-- Event Promo Video (Optional) -->
+        <div id="modal-video-container" style="display: none; width: 100%;"></div>
+
+        <!-- Rich Event Details Container -->
+        <div id="modal-rich-details-container" style="display: none; grid-template-columns: 1fr 1.25fr; gap: 1.5rem; border-bottom: 1px solid var(--theme-color-border, #edf2f7); padding-bottom: 1.5rem;">
+          <!-- Flyer, Agenda & Lineup dynamically rendered -->
+        </div>
+
+        <!-- Tab selector for booking type -->
+        <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--theme-color-border, #e2e8f0); padding-bottom: 0.25rem;">
+          <button class="booking-tab-btn active" data-tab="tickets" style="padding: 10px 16px; font-weight: bold; font-size: 0.95rem; cursor: pointer; border: none; background: transparent; color: var(--theme-color-primary, #2b6cb0); border-bottom: 3px solid var(--theme-color-primary, #2b6cb0);">
+            1. Select Tickets
+          </button>
+          <button class="booking-tab-btn" data-tab="vendors" style="padding: 10px 16px; font-weight: bold; font-size: 0.95rem; cursor: pointer; border: none; background: transparent; color: var(--theme-color-text-secondary, #4a5568); border-bottom: 3px solid transparent;">
+            2. Vendor Spaces
+          </button>
+          <button class="booking-tab-btn" data-tab="sponsors" style="padding: 10px 16px; font-weight: bold; font-size: 0.95rem; cursor: pointer; border: none; background: transparent; color: var(--theme-color-text-secondary, #4a5568); border-bottom: 3px solid transparent;">
+            3. Sponsorship Packages
+          </button>
+        </div>
+
+        <!-- Section: Ticket Tiers -->
+        <div id="booking-sec-tickets" class="booking-section-panel" style="display: block;">
+          <h3 style="margin-top: 0; font-size: 1.2rem; margin-bottom: 1rem; color: var(--theme-color-text-primary, #2d3748);">Choose Ticket Tier</h3>
+          <div id="ticket-tiers-container" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Ticket cards rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Section: Vendor Packages -->
+        <div id="booking-sec-vendors" class="booking-section-panel" style="display: none;">
+          <h3 style="margin-top: 0; font-size: 1.2rem; margin-bottom: 1rem; color: var(--theme-color-text-primary, #2d3748);">Exhibition & Booth Spaces</h3>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--theme-color-border, #e2e8f0); font-size: 0.85rem; color: var(--theme-color-text-secondary, #4a5568);">
+                  <th style="padding: 10px;">Booth Package</th>
+                  <th style="padding: 10px;">Included Perks</th>
+                  <th style="padding: 10px;">Price</th>
+                  <th style="padding: 10px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="vendor-packages-tbody">
+                <!-- Vendor packages loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section: Sponsorship Packages -->
+        <div id="booking-sec-sponsors" class="booking-section-panel" style="display: none;">
+          <h3 style="margin-top: 0; font-size: 1.2rem; margin-bottom: 1rem; color: var(--theme-color-text-primary, #2d3748);">Corporate Sponsorship Packages</h3>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--theme-color-border, #e2e8f0); font-size: 0.85rem; color: var(--theme-color-text-secondary, #4a5568);">
+                  <th style="padding: 10px;">Sponsorship Tier</th>
+                  <th style="padding: 10px;">Logo Placement</th>
+                  <th style="padding: 10px; text-align: center;">Complimentary Passes</th>
+                  <th style="padding: 10px;">Price</th>
+                  <th style="padding: 10px; text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sponsorship-packages-tbody">
+                <!-- Sponsors packages loaded dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </dialog>
+
+  <!-- FLOATING / SLIDE-OUT CART OVERLAY -->
+  <div id="cart-sidebar" style="position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100%; background: var(--theme-color-surface, #ffffff); box-shadow: -10px 0 30px rgba(0,0,0,0.15); z-index: 1100; transition: right 0.3s ease-in-out; display: flex; flex-direction: column;">
+    <!-- Cart Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid var(--theme-color-border, #e2e8f0); background: var(--theme-color-background, #f7fafc);">
+      <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--theme-color-text-primary, #1a202c); display: flex; align-items: center; gap: 0.5rem;">
+        <span>🛒</span> <span data-i18n="Shopping Cart">Shopping Cart</span>
+      </h3>
+      <button id="btn-close-cart" style="background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: var(--theme-color-text-secondary, #a0aec0); font-weight: bold;">&times;</button>
+    </div>
+
+    <!-- Cart Items list -->
+    <div id="cart-items-container" style="flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+      <p style="color: #a0aec0; text-align: center; margin-top: 3rem; font-style: italic;" data-i18n="Your Shopping Cart is Empty">Your Shopping Cart is Empty.</p>
+    </div>
+
+    <!-- Cart Footer & Line Totals -->
+    <div style="padding: 1.5rem; border-top: 1px solid var(--theme-color-border, #e2e8f0); background: var(--theme-color-background, #f7fafc); display: flex; flex-direction: column; gap: 0.75rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--theme-color-text-secondary, #4a5568);">
+        <span data-i18n="Subtotal">Subtotal:</span>
+        <span id="cart-lbl-subtotal">$0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--theme-color-text-secondary, #4a5568);">
+        <span data-i18n="Estimated Tax">Estimated Tax (8.25%):</span>
+        <span id="cart-lbl-tax">$0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--theme-color-text-secondary, #4a5568);">
+        <span data-i18n="Platform Service Fee">Platform Service Fee:</span>
+        <span id="cart-lbl-fee">$0.00</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 1.25rem; color: var(--theme-color-text-primary, #1a202c); border-top: 1px solid var(--theme-color-border, #cbd5e0); padding-top: 0.5rem; margin-top: 0.25rem;">
+        <span data-i18n="Grand Total">Grand Total:</span>
+        <span id="cart-lbl-total">$0.00</span>
+      </div>
+
+      <button id="btn-cart-checkout" class="btn-primary" data-i18n="Proceed to Secure Checkout" style="margin-top: 0.5rem; padding: 12px; font-weight: bold; border-radius: 6px; text-align: center; font-size: 1rem; width: 100%;">
+        Proceed to Secure Checkout
+      </button>
+    </div>
+  </div>
+
+  <!-- FLOATING CART BUTTON TRIGGER (Hidden to eliminate collisions since relocated to Top Nav) -->
+  <button id="btn-floating-cart" style="display: none !important;">
+    <span>🛒</span>
+  </button>
+
+</div>

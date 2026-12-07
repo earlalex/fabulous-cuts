@@ -1,9 +1,9 @@
 // core/store.js
-import { __Protect__, createSignal, createReactiveStore, toPlain } from './protect.js';
+import { __Protect__, createSignal, createComputed, createReactiveStore, toPlain } from './protect.js';
 import { Type, validateSchema } from './validator.js';
 import { errorHandler } from './error-handler.js';
 
-export { createSignal, createReactiveStore, toPlain };
+export { createSignal, createComputed, createReactiveStore, toPlain };
 
 /**
  * Deep freeze an object to make it immutable.

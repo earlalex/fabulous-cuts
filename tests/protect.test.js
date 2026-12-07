@@ -6,7 +6,7 @@ import {
   getProtectConfig,
   toPlain,
 } from '../core/protect.js';
-import { Store, store, createSignal, createReactiveStore } from '../core/store.js';
+import { Store, store, createSignal, createComputed, createReactiveStore } from '../core/store.js';
 import { Router } from '../router/router.js';
 import { AuthManager, authManager } from '../core/auth.js';
 import { ConfigManager, configManager } from '../core/config.js';
@@ -18,6 +18,12 @@ import {
   compileSchema,
   validateBoundary,
   createBoundary,
+  literal,
+  oneOf,
+  arrayOf,
+  discriminatedUnion,
+  email,
+  range,
 } from '../core/validator.js';
 import { ContentDB, contentDB } from '../core/db.js';
 
@@ -52,9 +58,9 @@ export async function runProtectTests() {
     }
   }
 
-  await assertTest('ProtectJS v3.0.0 is registered on globalThis.__Protect__', () => {
-    if (VERSION !== '3.0.0') {
-      throw new Error(`Expected ProtectJS VERSION "3.0.0", got "${VERSION}".`);
+  await assertTest('ProtectJS v3.1.0 is registered on globalThis.__Protect__', () => {
+    if (VERSION !== '3.1.0') {
+      throw new Error(`Expected ProtectJS VERSION "3.1.0", got "${VERSION}".`);
     }
     if (globalThis.__Protect__ !== __Protect__) {
       throw new Error('globalThis.__Protect__ is not attached or mismatched.');
@@ -152,14 +158,16 @@ export async function runProtectTests() {
     }
 
     const count = createSignal(0, 'number');
+    const doubled = createComputed([count], () => count.get() * 2, 'number');
     let updates = 0;
     const unsub = count.subscribe(() => updates++);
     count.set(1);
     count.set(1); // Object.is no-op
-    if (count.get() !== 1 || updates !== 1) {
-      throw new Error('createSignal failed typed update or deduplication.');
+    if (count.get() !== 1 || doubled.get() !== 2 || updates !== 1) {
+      throw new Error('createSignal / createComputed failed typed update or deduplication.');
     }
     unsub();
+    doubled.dispose();
 
     const rStore = createReactiveStore({ count: 0, __secret: 'hidden' }, { count: 'number' });
     let batchedCalls = 0;
@@ -177,20 +185,37 @@ export async function runProtectTests() {
     }
   });
 
-  await assertTest('ProtectJS v3: Compiled boundary validation & non-throwing edge contracts', () => {
+  await assertTest('ProtectJS v3.1: Compiled boundary validation, combinators & non-throwing edge contracts', () => {
     const schemaDef = {
-      email: 'string',
-      role: 'string?',
-      tags: 'string[]?',
+      email: email(),
+      role: oneOf(['admin', 'member']),
+      age: range(18, 120),
+      items: arrayOf({ sku: 'string', qty: 'number' }),
+      event: discriminatedUnion('kind', {
+        click: { kind: literal('click'), x: 'number' },
+        key: { kind: literal('key'), code: 'string' },
+      }),
     };
     const checkUser = compileSchema(schemaDef, 'UserBoundary');
-    const ok = checkUser({ email: 'dev@foundation.local', tags: ['admin'] });
+    const ok = checkUser({
+      email: 'dev@foundation.local',
+      role: 'admin',
+      age: 30,
+      items: [{ sku: 'A1', qty: 2 }],
+      event: { kind: 'click', x: 10 },
+    });
     if (!ok.ok || ok.data.email !== 'dev@foundation.local') {
-      throw new Error('compileSchema rejected valid payload.');
+      throw new Error('compileSchema rejected valid combinator payload.');
     }
-    const bad = validateBoundary(schemaDef, { email: 12345 }, 'UserBoundary');
-    if (bad.ok || !bad.error || !Array.isArray(bad.issues) || bad.issues.length === 0) {
-      throw new Error('validateBoundary did not return structured failure for invalid payload.');
+    const bad = validateBoundary(schemaDef, {
+      email: 'not-email',
+      role: 'guest',
+      age: 10,
+      items: [{ sku: 123, qty: 2 }],
+      event: { kind: 'hover' },
+    }, 'UserBoundary');
+    if (bad.ok || !bad.error || !Array.isArray(bad.issues) || bad.issues.length < 4) {
+      throw new Error('validateBoundary did not return structured failures for invalid combinator payload.');
     }
 
     const safeHandler = createBoundary(
@@ -223,6 +248,8 @@ export async function runProtectTests() {
     }, { mode: 'fast' });
 
     const fm = new FastModel('alpha');
+    expectThrows(() => fm.__token, 'ReferenceError', 'fast mode real __token guard');
+    expectThrows(() => { fm.__token = 'hacked'; }, 'ReferenceError', 'fast mode real __token overwrite guard');
     if (Object.keys(fm).includes('__token')) {
       throw new Error('fast mode leaked __token into enumerable keys.');
     }

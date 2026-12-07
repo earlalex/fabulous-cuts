@@ -5,9 +5,40 @@ import {
   validateBoundary,
   createBoundary,
   compileValidator,
+  literal,
+  oneOf,
+  arrayOf,
+  optional,
+  nullable,
+  discriminatedUnion,
+  lazy,
+  refine,
+  pattern,
+  range,
+  minLength,
+  maxLength,
+  email,
 } from './protect.js';
 
-export { compileSchema, validateBoundary, createBoundary, compileValidator };
+export {
+  compileSchema,
+  validateBoundary,
+  createBoundary,
+  compileValidator,
+  literal,
+  oneOf,
+  arrayOf,
+  optional,
+  nullable,
+  discriminatedUnion,
+  lazy,
+  refine,
+  pattern,
+  range,
+  minLength,
+  maxLength,
+  email,
+};
 
 export class ValidationError extends Error {
   constructor(message, path = '') {

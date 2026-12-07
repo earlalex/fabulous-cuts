@@ -1,7 +1,9 @@
 // core/store.js
-import { __Protect__ } from './protect.js';
+import { __Protect__, createSignal, createReactiveStore, toPlain } from './protect.js';
 import { Type, validateSchema } from './validator.js';
 import { errorHandler } from './error-handler.js';
+
+export { createSignal, createReactiveStore, toPlain };
 
 /**
  * Deep freeze an object to make it immutable.
@@ -39,10 +41,12 @@ export const Store = __Protect__(false, class Store {
     this.__Interface__ = {
       state: 'object',
       registerAction: {
+        __boundary: true,
         __params: ['string', 'function'],
         __return: 'undefined',
       },
       dispatch: {
+        __boundary: true,
         __params: ['string', 'any?'],
         __before: (actionName) => {
           if (!actionName.trim()) {
@@ -61,8 +65,14 @@ export const Store = __Protect__(false, class Store {
         },
       },
       subscribe: {
+        __boundary: true,
         __params: ['function'],
         __return: 'function',
+      },
+      select: {
+        __boundary: true,
+        __params: ['string|function'],
+        __return: 'object',
       },
     };
   }
@@ -100,6 +110,37 @@ export const Store = __Protect__(false, class Store {
     this.__listeners.add(listener);
     return () => {
       this.__listeners.delete(listener);
+    };
+  }
+
+  /**
+   * Creates a ProtectJS v3 Zero-Proxy fine-grained signal synced to a state key or selector.
+   * Only notifies signal subscribers when the selected slice actually changes (Object.is).
+   * Call `sig.dispose()` to detach from the global Store.
+   */
+  select(keyOrSelector) {
+    const pick = typeof keyOrSelector === 'function'
+      ? keyOrSelector
+      : (state) => state?.[keyOrSelector];
+    const sig = createSignal(pick(this.__state));
+    const unsubs = [];
+    const listener = (nextState) => {
+      sig.set(pick(nextState));
+    };
+    this.__listeners.add(listener);
+    return {
+      get value() { return sig.get(); },
+      get: () => sig.get(),
+      subscribe: (fn) => {
+        const unsub = sig.subscribe(fn);
+        unsubs.push(unsub);
+        return unsub;
+      },
+      peek: () => sig.peek(),
+      dispose: () => {
+        this.__listeners.delete(listener);
+        while (unsubs.length > 0) unsubs.pop()();
+      },
     };
   }
 

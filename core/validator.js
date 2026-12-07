@@ -1,5 +1,13 @@
 // core/validator.js
-import { __Protect__ } from './protect.js';
+import {
+  __Protect__,
+  compileSchema,
+  validateBoundary,
+  createBoundary,
+  compileValidator,
+} from './protect.js';
+
+export { compileSchema, validateBoundary, createBoundary, compileValidator };
 
 export class ValidationError extends Error {
   constructor(message, path = '') {
@@ -43,10 +51,12 @@ export const Validator = __Protect__(false, class Validator {
     this.__strictMode = true;
     this.__Interface__ = {
       validateSchema: {
+        __boundary: true,
         __params: ['object', 'any', 'string?'],
         __return: 'boolean',
       },
       assert: {
+        __boundary: true,
         __params: ['boolean', 'string', 'string?'],
         __return: 'boolean',
       },

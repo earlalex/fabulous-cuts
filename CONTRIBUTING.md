@@ -9,7 +9,7 @@ Thank you for contributing to **Foundation**! We want contributing to be clear, 
 Before opening a PR, please keep these three foundational laws in mind:
 
 1. **Zero-Build Browser Runtime:** Everything loaded by `index.html` and `index.js` must execute directly as native browser ES Modules (`import ... from './...'`) with no frontend build or transpilation step. (`vitest` and `wrangler` are strictly dev/test tools.)
-2. **ProtectJS Hardening on Core Singletons:** Core services in `core/` and `router/` are wrapped with `__Protect__(false, class ...)` from `core/protect.js`. Preserve `__`-prefixed encapsulation and keep `this.__Interface__` contracts accurate when modifying public methods.
+2. **ProtectJS v3 Hardening on Core Singletons:** Core services in `core/` and `router/` are wrapped with `__Protect__(false, class ...)` from `core/protect.js` (ProtectJS v3.0.0). Preserve `__`-prefixed encapsulation, keep `this.__Interface__` contracts accurate, tag untrusted entry-point methods with `__boundary: true`, and prefer `store.select()` / `createSignal()` / `compileSchema()` for hot reactive UI and boundary validation.
 3. **Zero Secret Leakage:** Never commit `.dev.vars`, `.env`, real API keys, Firebase credentials, or Stripe secrets into any file. Always run `npm run handoff:clean` if you tested locally with real keys.
 
 ---

@@ -1,6 +1,6 @@
 # Fabulous Cuts — Scottsdale Barbershop, Friday Comedy Lounge & 9-TV Media Hub
 
-Built on **Foundation v2.0.0** (zero-build native ES Modules + **ProtectJS** runtime Design-by-Contract) with a refined masculine **Obsidian & Burnished Brass** design system.
+Built on **Foundation v2.1.0** (zero-build native ES Modules + **ProtectJS v3.0.0** compiled runtime contracts, boundary validation & zero-proxy reactive signals) with a refined masculine **Obsidian & Burnished Brass** design system.
 
 - **Location:** 20701 North Scottsdale Road, Suite 103C, Scottsdale, AZ 85255
 - **Phone:** (480) 513-1099

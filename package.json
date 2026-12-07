@@ -1,7 +1,7 @@
 {
   "name": "fabulous-cuts-scottsdale",
-  "version": "1.0.0",
-  "description": "Fabulous Cuts — Scottsdale Barbershop, Friday Night Comedy Lounge, Video Series & 9-TV Local Media Hub built on Foundation + ProtectJS.",
+  "version": "1.1.0",
+  "description": "Fabulous Cuts — Scottsdale Barbershop, Friday Night Comedy Lounge, Video Series & 9-TV Local Media Hub built on Foundation v2.1.0 + ProtectJS v3.0.0.",
   "type": "module",
   "private": true,
   "scripts": {

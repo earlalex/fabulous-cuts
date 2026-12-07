@@ -111,6 +111,7 @@ export const Router = __Protect__(false, class Router {
 
     this.__Interface__ = {
       navigateTo: {
+        __boundary: true,
         __params: ['string'],
         __before: (targetPath) => {
           if (!targetPath.trim()) {
@@ -124,6 +125,7 @@ export const Router = __Protect__(false, class Router {
         },
       },
       loadRoute: {
+        __boundary: true,
         __params: ['string'],
         __return: 'Promise',
         __after: () => {

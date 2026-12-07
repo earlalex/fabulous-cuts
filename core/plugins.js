@@ -42,6 +42,7 @@ export const PluginManager = __Protect__(false, class PluginManager {
         __return: 'Array',
       },
       togglePlugin: {
+        __boundary: true,
         __params: ['string', 'boolean'],
         __return: 'boolean',
       },

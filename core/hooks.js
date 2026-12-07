@@ -11,19 +11,23 @@ export const HookManager = __Protect__(false, class HookManager {
 
     this.__Interface__ = {
       addAction: {
+        __boundary: true,
         __params: ['string', 'function', 'number?'],
         __return: 'undefined',
       },
       doAction: {
+        __boundary: true,
         __params: ['string'],
         __allowExtraArgs: true,
         __return: 'Promise',
       },
       addFilter: {
+        __boundary: true,
         __params: ['string', 'function', 'number?'],
         __return: 'undefined',
       },
       applyFilters: {
+        __boundary: true,
         __params: ['string', 'any?'],
         __allowExtraArgs: true,
         __return: 'any',

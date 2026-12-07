@@ -1,12 +1,24 @@
-// tests/protect.test.js — ProtectJS Runtime Enforcement & Core Singleton Hardening Tests
-import { __Protect__ } from '../core/protect.js';
-import { Store, store } from '../core/store.js';
+// tests/protect.test.js — ProtectJS v3 Runtime Enforcement & Core Singleton Hardening Tests
+import {
+  __Protect__,
+  VERSION,
+  configureProtect,
+  getProtectConfig,
+  toPlain,
+} from '../core/protect.js';
+import { Store, store, createSignal, createReactiveStore } from '../core/store.js';
 import { Router } from '../router/router.js';
 import { AuthManager, authManager } from '../core/auth.js';
 import { ConfigManager, configManager } from '../core/config.js';
 import { HookManager, hookSystem, doAction, applyFilters } from '../core/hooks.js';
 import { PluginManager, pluginManager } from '../core/plugins.js';
-import { Validator, validator } from '../core/validator.js';
+import {
+  Validator,
+  validator,
+  compileSchema,
+  validateBoundary,
+  createBoundary,
+} from '../core/validator.js';
 import { ContentDB, contentDB } from '../core/db.js';
 
 export async function runProtectTests() {
@@ -40,9 +52,16 @@ export async function runProtectTests() {
     }
   }
 
-  await assertTest('ProtectJS is registered on globalThis.__Protect__', () => {
+  await assertTest('ProtectJS v3.0.0 is registered on globalThis.__Protect__', () => {
+    if (VERSION !== '3.0.0') {
+      throw new Error(`Expected ProtectJS VERSION "3.0.0", got "${VERSION}".`);
+    }
     if (globalThis.__Protect__ !== __Protect__) {
       throw new Error('globalThis.__Protect__ is not attached or mismatched.');
+    }
+    const cfg = getProtectConfig();
+    if (cfg.mode !== 'strict' || cfg.onViolation !== 'throw') {
+      throw new Error(`Unexpected default ProtectJS config: ${JSON.stringify(cfg)}`);
     }
   });
 
@@ -110,6 +129,146 @@ export async function runProtectTests() {
     expectThrows(() => doAction(42), 'TypeError', 'doAction non-string hookName');
     expectThrows(() => applyFilters(42, 'val'), 'TypeError', 'applyFilters non-string hookName');
     expectThrows(() => pluginManager.togglePlugin(123, true), 'TypeError', 'togglePlugin non-string id');
+  });
+
+  await assertTest('ProtectJS v3: Store.select(), createSignal & createReactiveStore zero-proxy reactivity', () => {
+    const themeSignal = store.select('theme');
+    const seen = [];
+    themeSignal.subscribe((val) => seen.push(val));
+
+    const prevTheme = store.state.theme;
+    store.dispatch('SET_HIGH_CONTRAST', !store.state.highContrast);
+    if (seen.length !== 0) {
+      throw new Error('store.select("theme") fired on unrelated state change.');
+    }
+    store.dispatch('TOGGLE_THEME');
+    if (seen.length !== 1 || themeSignal.value === prevTheme) {
+      throw new Error('store.select("theme") did not react to theme change.');
+    }
+    themeSignal.dispose();
+    store.dispatch('TOGGLE_THEME'); // restore
+    if (seen.length !== 1) {
+      throw new Error('Disposed store.select() signal still fired.');
+    }
+
+    const count = createSignal(0, 'number');
+    let updates = 0;
+    const unsub = count.subscribe(() => updates++);
+    count.set(1);
+    count.set(1); // Object.is no-op
+    if (count.get() !== 1 || updates !== 1) {
+      throw new Error('createSignal failed typed update or deduplication.');
+    }
+    unsub();
+
+    const rStore = createReactiveStore({ count: 0, __secret: 'hidden' }, { count: 'number' });
+    let batchedCalls = 0;
+    rStore.subscribe('count', () => batchedCalls++);
+    rStore.batch(() => {
+      rStore.set('count', 1);
+      rStore.set('count', 2);
+    });
+    if (batchedCalls !== 1 || rStore.get('count') !== 2) {
+      throw new Error('createReactiveStore batching failed.');
+    }
+    const snap = structuredClone(rStore.snapshot());
+    if ('__secret' in snap || snap.count !== 2) {
+      throw new Error('createReactiveStore snapshot leaked protected key or failed structuredClone.');
+    }
+  });
+
+  await assertTest('ProtectJS v3: Compiled boundary validation & non-throwing edge contracts', () => {
+    const schemaDef = {
+      email: 'string',
+      role: 'string?',
+      tags: 'string[]?',
+    };
+    const checkUser = compileSchema(schemaDef, 'UserBoundary');
+    const ok = checkUser({ email: 'dev@foundation.local', tags: ['admin'] });
+    if (!ok.ok || ok.data.email !== 'dev@foundation.local') {
+      throw new Error('compileSchema rejected valid payload.');
+    }
+    const bad = validateBoundary(schemaDef, { email: 12345 }, 'UserBoundary');
+    if (bad.ok || !bad.error || !Array.isArray(bad.issues) || bad.issues.length === 0) {
+      throw new Error('validateBoundary did not return structured failure for invalid payload.');
+    }
+
+    const safeHandler = createBoundary(
+      { email: 'string' },
+      (input) => `ok:${input.email}`,
+      { onViolation: 'silent', fallback: 'invalid' }
+    );
+    const res = safeHandler({ email: 'a@b.co' });
+    if (res !== 'ok:a@b.co') {
+      throw new Error('createBoundary failed on valid payload.');
+    }
+    const fail = safeHandler({ email: null });
+    if (fail !== 'invalid') {
+      throw new Error('createBoundary did not return fail-safe fallback on invalid payload.');
+    }
+  });
+
+  await assertTest('ProtectJS v3: fast Zero-Proxy mode, boundary mode, fail-safe onViolation & toPlain()', () => {
+    const FastModel = __Protect__(false, class FastModel {
+      constructor(name) {
+        this.name = name;
+        this.__token = 'secret-xyz';
+        this.__Interface__ = {
+          rename: { __boundary: true, __params: ['string'], __return: 'string', __fallback: () => 'fallback' },
+          internalCalc: { __params: ['number'], __return: 'number' },
+        };
+      }
+      rename(next) { this.name = next; return next; }
+      internalCalc(n) { return n * 2; }
+    }, { mode: 'fast' });
+
+    const fm = new FastModel('alpha');
+    if (Object.keys(fm).includes('__token')) {
+      throw new Error('fast mode leaked __token into enumerable keys.');
+    }
+    if (!Object.isSealed(fm)) {
+      throw new Error('fast mode locked instance should be Object.sealed.');
+    }
+    expectThrows(() => fm.rename(123), 'TypeError', 'fast mode contract enforcement');
+    const plain = structuredClone(toPlain(fm));
+    if (plain.name !== 'alpha' || '__token' in plain) {
+      throw new Error('toPlain() leaked __token or failed structuredClone.');
+    }
+    const serialized = JSON.parse(JSON.stringify(fm));
+    if (serialized.name !== 'alpha' || '__token' in serialized) {
+      throw new Error('toJSON() leaked __token.');
+    }
+
+    // Boundary mode + fail-safe onViolation
+    const violations = [];
+    const BoundaryModel = __Protect__(false, class BoundaryModel {
+      constructor() {
+        this.__Interface__ = {
+          edge: { __boundary: true, __params: ['string'], __return: 'string', __fallback: () => 'safe' },
+          internal: { __params: ['number'], __return: 'number' },
+        };
+      }
+      edge(v) { return v; }
+      internal(v) { return v; }
+    }, {
+      mode: 'boundary',
+      onViolation: (err, ctx) => {
+        violations.push(ctx);
+        return 'safe';
+      },
+    });
+
+    const bm = new BoundaryModel();
+    if (bm.internal('unchecked-in-boundary-mode') !== 'unchecked-in-boundary-mode') {
+      throw new Error('boundary mode unexpectedly checked non-boundary internal method.');
+    }
+    const safeOut = bm.edge(999);
+    if (safeOut !== 'safe' || violations.length !== 1) {
+      throw new Error('boundary mode fail-safe onViolation fallback failed.');
+    }
+
+    // Verify configureProtect restores cleanly
+    configureProtect({ mode: 'strict', onViolation: 'throw' });
   });
 
   const passedAll = totalTests === passedTests;

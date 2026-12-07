@@ -361,19 +361,19 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
     this.__resetGeneration = 0;
 
     this.__Interface__ = {
-      init: { __return: 'Promise<boolean>' },
-      saveToFirebase: { __params: ['object'], __return: 'Promise<boolean>' },
-      saveSetupCredentials: { __params: ['object'], __return: 'Promise<boolean>' },
+      init: { __boundary: true, __return: 'Promise<boolean>' },
+      saveToFirebase: { __boundary: true, __params: ['object'], __return: 'Promise<boolean>' },
+      saveSetupCredentials: { __boundary: true, __params: ['object'], __return: 'Promise<boolean>' },
       syncToFirestore: { __return: 'Promise<boolean>' },
       isSandboxMode: { __return: 'boolean' },
-      enableSandboxMode: { __params: ['object?'], __return: 'boolean' },
-      disableSandboxMode: { __return: 'boolean' },
-      setSandboxCredential: { __params: ['string', 'string'], __return: 'boolean' },
+      enableSandboxMode: { __boundary: true, __params: ['object?'], __return: 'boolean' },
+      disableSandboxMode: { __boundary: true, __return: 'boolean' },
+      setSandboxCredential: { __boundary: true, __params: ['string', 'string'], __return: 'boolean' },
       getSandboxOverrides: { __return: 'object' },
       isModuleConfigured: { __params: ['string'], __return: 'boolean' },
       getMissingConfigKeys: { __params: ['string'], __return: 'Array' },
-      resetPlatform: { __return: 'Promise' },
-      prepareCleanHandoff: { __return: 'Promise<boolean>' },
+      resetPlatform: { __boundary: true, __return: 'Promise' },
+      prepareCleanHandoff: { __boundary: true, __return: 'Promise<boolean>' },
     };
 
     this.__loadFromLocalStorage();

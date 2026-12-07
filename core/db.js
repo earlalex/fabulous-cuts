@@ -65,6 +65,7 @@ export const ContentDB = __Protect__(false, class ContentDB {
 
     this.__Interface__ = {
       registerOrMergeUser: {
+        __boundary: true,
         __params: ['object'],
         __before: (data) => {
           if (!data || typeof data.email !== 'string' || !data.email.trim()) {
@@ -79,6 +80,7 @@ export const ContentDB = __Protect__(false, class ContentDB {
         },
       },
       saveContent: {
+        __boundary: true,
         __params: ['object'],
         __before: (data) => {
           if (data && data.type && schemaRegistry && typeof schemaRegistry.validate === 'function') {
@@ -88,18 +90,22 @@ export const ContentDB = __Protect__(false, class ContentDB {
         __return: 'Promise',
       },
       saveUser: {
+        __boundary: true,
         __params: ['object'],
         __return: 'Promise',
       },
       saveChatLog: {
+        __boundary: true,
         __params: ['object'],
         __return: 'Promise',
       },
       getContentById: {
+        __boundary: true,
         __params: ['string'],
         __return: 'Promise',
       },
       deleteContent: {
+        __boundary: true,
         __params: ['string'],
         __return: 'Promise',
       },

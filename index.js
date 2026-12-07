@@ -1,6 +1,6 @@
 // index.js — Zero-Build ES Module Bootloader
-// 1. Load ProtectJS first before any core singletons initialize
-import { __Protect__ } from './core/protect.js';
+// 1. Load ProtectJS v3.0.0 first before any core singletons initialize
+import { __Protect__, configureProtect, getProtectConfig, VERSION as PROTECT_VERSION } from './core/protect.js';
 import { errorHandler } from './core/error-handler.js';
 import { store } from './core/store.js';
 import { authManager } from './core/auth.js';
@@ -47,7 +47,7 @@ window.addEventListener('unhandledrejection', (event) => {
   }
 });
 
-logger.info('Foundation Core initializing...');
+logger.info(`Foundation Core initializing (ProtectJS v${PROTECT_VERSION})...`);
 
 /**
  * Emergency Console Bypass for Local Development ONLY.
@@ -211,6 +211,8 @@ async function boot() {
   if (store.state.devMode) {
     window.store = store;
     window.logger = logger;
+    window.configureProtect = configureProtect;
+    window.getProtectConfig = getProtectConfig;
     if (window.location.search.includes('runTests=true') || window.location.search.includes('runTests=1')) {
       logger.group('Dev Mode Test Suite Execution');
       runSchemaTests();
@@ -224,12 +226,12 @@ async function boot() {
   // 3. Mount Router Instance
   window.router = new Router({
     '/home': {
-      title: 'Fabulous Cuts — Scottsdale Barbershop & Comedy Lounge',
+      title: 'Scottsdale Barbershop & Comedy Lounge',
       description: 'Crafting Timeless Hair Designs Just for You — Precision fades, straight-razor grooming, Friday night comedy, and 9-TV local media in North Scottsdale.',
       viewPath: './pages/home/home.html'
     },
     '/advertise': {
-      title: '9-TV In-Shop Advertising & Sponsorships | Fabulous Cuts',
+      title: '9-TV In-Shop Advertising & Sponsorships',
       description: 'Promote your Scottsdale business across 9 HD screens during daily grooming hours and Friday night Fabulous Comedy Experience shows.',
       viewPath: './pages/advertise/advertise.html'
     },
@@ -280,7 +282,7 @@ async function boot() {
       viewPath: './pages/login.html'
     },
     '/cart': {
-      title: 'Shopping Cart & Secure Checkout | Foundation',
+      title: 'Shopping Cart & Secure Checkout',
       description: 'Review your items, enter shipping details, and complete your purchase securely.',
       viewPath: './pages/cart/cart.html'
     },

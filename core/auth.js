@@ -129,14 +129,17 @@ export const AuthManager = __Protect__(false, class AuthManager {
 
     this.__Interface__ = {
       handleUserSession: {
+        __boundary: true,
         __params: ['object'],
         __return: 'Promise',
       },
       sendMagicLink: {
+        __boundary: true,
         __params: ['string'],
         __return: 'Promise',
       },
       logout: {
+        __boundary: true,
         __return: 'Promise',
       },
       isAdminAuthenticated: {
@@ -149,6 +152,7 @@ export const AuthManager = __Protect__(false, class AuthManager {
         __return: 'object|null',
       },
       activateDevBypass: {
+        __boundary: true,
         __params: ['object?'],
         __before: () => {
           if (!isLocalDevHost()) {

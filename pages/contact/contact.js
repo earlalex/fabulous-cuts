@@ -2,7 +2,7 @@
 import { contentDB } from '../../core/db.js';
 import { errorHandler } from '../../core/error-handler.js';
 import { toast } from '../../utils/toast.js';
-import { FABULOUS_SERVICES, FABULOUS_BARBERS } from '../../utils/seedFabulousCuts.js';
+import { FABULOUS_SERVICES, FABULOUS_BARBERS } from '../../site/seedFabulousCuts.js';
 
 const RESERVATIONS_KEY = 'fabulous_cuts_appointments';
 let calendarMonthOffset = 0;

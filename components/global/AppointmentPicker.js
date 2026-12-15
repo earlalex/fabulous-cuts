@@ -1,5 +1,5 @@
 // components/global/AppointmentPicker.js
-import { FABULOUS_SERVICES, FABULOUS_BARBERS } from '../../utils/seedFabulousCuts.js';
+import { FABULOUS_SERVICES, FABULOUS_BARBERS } from '../../site/seedFabulousCuts.js';
 
 export class AppointmentPicker extends HTMLElement {
   connectedCallback() {

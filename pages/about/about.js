@@ -1,5 +1,5 @@
 // pages/about/about.js — Fabulous Cuts About & Master Barber Crew Controller
-import { FABULOUS_BARBERS } from '../../utils/seedFabulousCuts.js';
+import { FABULOUS_BARBERS } from '../../site/seedFabulousCuts.js';
 
 function escapeHTML(str) {
   return String(str || '').replace(/[&<>'"]/g, (tag) => ({

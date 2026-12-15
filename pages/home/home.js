@@ -4,7 +4,7 @@ import { errorHandler } from '../../core/error-handler.js';
 import { toast } from '../../utils/toast.js';
 import { initScrollReveal } from '../../utils/observer.js';
 import { universalCart } from '../../utils/eventCart.js';
-import { FABULOUS_SERVICES, NINE_TV_AD_PACKAGES } from '../../utils/seedFabulousCuts.js';
+import { FABULOUS_SERVICES, NINE_TV_AD_PACKAGES } from '../../site/seedFabulousCuts.js';
 
 function escapeHTML(str) {
   return String(str || '').replace(/[&<>'"]/g, (tag) => ({

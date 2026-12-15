@@ -1,22 +1,11 @@
 {
   "name": "fabulous-cuts-scottsdale",
-  "version": "2.2.0",
-  "description": "Fabulous Cuts — Scottsdale Barbershop, Comedy Lounge, Video Hub & 9-TV Ad Platform on Foundation v2.2 (Edge AI Chat, Hybrid Workspace Drive+R2, LMS Badges & Certificates, Synced Audio/Video).",
-  "type": "module",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "description": "Fabulous Cuts Scottsdale — Thin Overlay Site powered by Foundation Framework (earlalex/foundation)",
   "scripts": {
-    "dev": "npx wrangler pages dev . --port 8788",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "handoff:clean": "node scripts/handoff-clean.mjs",
-    "verify:storage": "node scripts/verify-sample-media.mjs"
-  },
-  "devDependencies": {
-    "jsdom": "^26.0.0",
-    "vitest": "^3.1.0",
-    "wrangler": "^4.0.0"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "build": "node ./build.mjs",
+    "sync-core": "node ./build.mjs"
   }
 }

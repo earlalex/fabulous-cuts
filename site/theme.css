@@ -1,0 +1,11 @@
+/* site/theme.css — Fabulous Cuts Obsidian & Brass Barbershop Overlay */
+[data-foundation-theme="fabulous-cuts"],
+[data-foundation-theme="fabulous-cuts"] body {
+  background-color: #0E1012;
+  color: #F4F4F6;
+}
+[data-foundation-theme="fabulous-cuts"] #global-header {
+  position: sticky;
+  top: 0;
+  z-index: 10000 !important;
+}

@@ -62,33 +62,38 @@
         </a>
       </li>
       <li>
-        <a href="#setup-wizard" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Setup & Environment section">
-          ⚙️ 3. Setup & Environment
+        <a href="#setup-wizard" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Zero-Secret Setup & Environment section">
+          ⚙️ 3. Zero-Secret Setup &amp; Env
         </a>
       </li>
       <li>
-        <a href="#media-suite" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Media & Streaming Suite section">
-          🎬 4. Media & Streaming
+        <a href="#workspace-drive-r2" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Workspace Drive and R2 Manual Setup section">
+          ☁️ 4. Workspace Drive + R2 Manual Setup
+        </a>
+      </li>
+      <li>
+        <a href="#media-suite" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Media, Radio, Podcasts & Inventory section">
+          🎬 5. Media, Radio, Podcasts &amp; Inventory
         </a>
       </li>
       <li>
         <a href="#royalties" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Royalty Splits Engine section">
-          📊 5. Royalty Engine
+          📊 6. Royalty Engine
         </a>
       </li>
       <li>
         <a href="#crypto-payments" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Stripe & Web3 Payments section">
-          💳 6. Stripe & Web3 Payments
+          💳 7. Stripe &amp; Web3 Payments
         </a>
       </li>
       <li>
         <a href="#seo-rss" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to SEO, RSS & Server Rules section">
-          🌐 7. SEO, RSS & Server Rules
+          🌐 8. SEO, RSS &amp; Server Rules
         </a>
       </li>
       <li>
-        <a href="#admin-center" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Admin Control Center section">
-          🛠️ 8. Admin Control Center
+        <a href="#admin-center" class="docs-nav-link" style="display: block; padding: 0.6rem 0.8rem; font-size: 0.95rem; font-weight: 600; color: #1a202c; text-decoration: none; border-radius: 4px; border-left: 3px solid transparent; transition: all 0.2s ease-in-out;" aria-label="Go to Admin Control Center & RBAC section">
+          🛠️ 9. Admin Control Center &amp; RBAC
         </a>
       </li>
     </ul>
@@ -163,62 +168,204 @@
       </div>
     </section>
 
-    <!-- Section 3: Setup & Environment Variables -->
+    <!-- Section 3: Zero-Secret Setup & Environment Variables -->
     <section id="setup-wizard" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        3. Setup & Environment Variables
+        3. Zero-Secret Setup &amp; Environment Variables
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
-        Configuring your Foundation Business OS instance takes only a few minutes. If the system is not yet configured, launching the root application path will automatically invoke the integrated Master Onboarding Wizard.
+        Foundation enforces a strict <strong>Zero-Secret Client &amp; Git Law</strong>: private API keys and Service Account credentials are <strong>never</strong> stored in <code>localStorage</code>, public Firestore <code>settings/config</code>, <code>wrangler.json</code>, or Git. All secrets live exclusively as <strong>Cloudflare Pages Encrypted Secrets (<code>secret_text</code>)</strong>, while <code>/api/public-config</code> serves only browser-safe public IDs.
       </p>
-      <h3 style="font-size: 1.25rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem;">Wrangler & Cloudflare Page Variables</h3>
-      <p style="font-size: 0.95rem; margin-bottom: 1rem; line-height: 1.6;">
-        Before spinning up your serverless instance, set up the required environment variables in your local <code>wrangler.json</code> or your Cloudflare Pages dashboard settings:
-      </p>
-      <div style="background: #0f172a; color: #f1f5f9; padding: 1.25rem; border-radius: 6px; font-family: monospace; font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.5rem; overflow-x: auto;">
-        <span style="color: #64748b;">// System Environment Bindings Matrix</span><br/>
-        FOUNDATION_INSTALLED: "true",<br/>
-        FIREBASE_PROJECT_ID: "your-firebase-project-id",<br/>
-        FIREBASE_API_KEY: "AIzaSyYourApiKeyHere",<br/>
-        FIREBASE_AUTH_DOMAIN: "your-project.firebaseapp.com",<br/>
-        STRIPE_SECRET_KEY: "sk_live_...",<br/>
-        STRIPE_WEBHOOK_SECRET: "whsec_...",<br/>
-        VIRUSTOTAL_API_KEY: "vt_api_..."
+
+      <div style="background: #fff5f5; border: 1px solid #feb2b2; border-left: 4px solid #c53030; padding: 1rem 1.25rem; border-radius: 4px; margin-bottom: 1.25rem; font-size: 0.92rem; line-height: 1.6;">
+        <strong>Critical <code>wrangler.json</code> Persistence Rule:</strong> Keep <code>"vars"</code> completely <strong>out</strong> of <code>wrangler.json</code> so your encrypted secrets persist across every Git deployment. Only declare resource bindings such as <code>r2_buckets</code> inside <code>wrangler.json</code>.
       </div>
-      <h3 style="font-size: 1.25rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem;">Database Initialization</h3>
-      <p style="font-size: 0.95rem; margin-bottom: 1rem; line-height: 1.6;">
-        Foundation uses Firebase Firestore for metadata persistence and global content delivery. To secure your database from unauthorized reads and writes, the database establishes a strict Zero-Trust db boundary. You must copy the <code>firestore.rules</code> file from the root directory directly to your Firebase Console settings.
+
+      <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 1.25rem; margin-bottom: 0.6rem;">Clean <code>wrangler.json</code> Template (Bindings Only — Zero Secrets)</h3>
+      <pre style="background: #0f172a; color: #f1f5f9; padding: 1.25rem; border-radius: 6px; font-family: monospace; font-size: 0.85rem; line-height: 1.5; margin-bottom: 1.25rem; overflow-x: auto;">{
+  "name": "foundation",
+  "pages_build_output_dir": "./",
+  "compatibility_date": "2026-01-01",
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "foundation-media"
+    }
+  ]
+}</pre>
+
+      <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 1.25rem; margin-bottom: 0.6rem;">Binding Encrypted Secrets via Wrangler CLI</h3>
+      <pre style="background: #0f172a; color: #f1f5f9; padding: 1.25rem; border-radius: 6px; font-family: monospace; font-size: 0.83rem; line-height: 1.55; margin-bottom: 1.25rem; overflow-x: auto;">npx wrangler login
+
+# Core Firebase + Google Workspace Shared Drive secrets
+npx wrangler pages secret put FIREBASE_PROJECT_ID --project-name foundation
+npx wrangler pages secret put FIREBASE_API_KEY --project-name foundation
+npx wrangler pages secret put FIREBASE_APP_ID --project-name foundation
+npx wrangler pages secret put FIREBASE_AUTH_DOMAIN --project-name foundation
+npx wrangler pages secret put FIREBASE_SERVICE_ACCOUNT_JSON --project-name foundation
+npx wrangler pages secret put GOOGLE_SHARED_DRIVE_ID --project-name foundation
+npx wrangler pages secret put GOOGLE_DRIVE_ROOT_FOLDER_ID --project-name foundation
+
+# Optional service secrets (bind only modules you enable)
+npx wrangler pages secret put GEMINI_API_KEY --project-name foundation
+npx wrangler pages secret put STRIPE_SECRET_KEY --project-name foundation
+npx wrangler pages secret put STRIPE_WEBHOOK_SECRET --project-name foundation
+npx wrangler pages secret put RESEND_API_KEY --project-name foundation
+npx wrangler pages secret put VIRUSTOTAL_API_KEY --project-name foundation</pre>
+
+      <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 1.25rem; margin-bottom: 0.6rem;">Database Security Rules (<code>firestore.rules</code>)</h3>
+      <p style="font-size: 0.95rem; margin-bottom: 0; line-height: 1.6;">
+        Copy the root <code>firestore.rules</code> file directly into <strong>Firebase Console → Firestore Database → Rules → Publish</strong> (or run <code>npx firebase-tools deploy --only firestore:rules</code>). This locks down <code>users</code>, <code>settings/config</code>, <code>downloads</code>, <code>media_assets</code>, and <code>upload_audit_logs</code> across all 6 RBAC roles.
       </p>
     </section>
 
-    <!-- Section 4: Media & Streaming Suite -->
-    <section id="media-suite" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
+    <!-- Section 4: Google Workspace Shared Drive + Cloudflare R2 Hybrid Storage & Manual Setup -->
+    <section id="workspace-drive-r2" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        4. Media & Streaming Suite
+        4. Google Workspace Shared Drive + Cloudflare R2 Manual Setup
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
-        The system comes out-of-the-box with a high-performance, responsive media suite utilizing standard HTML5 capabilities:
+        Foundation uses a <strong>Zero-Trust Hybrid Storage Pipeline</strong> (<code>functions/api/drive-upload.js</code>, <code>functions/api/media.js</code>, <code>utils/drive-storage-edge.js</code>): every upload is archived privately inside your <strong>Google Workspace Shared Drive</strong> in a clean numbered folder tree, while approved public media (Podcasts, Radio Shows, Product Images, Blog/Video assets) is mirrored to <strong>Cloudflare R2 (<code>MEDIA_BUCKET</code>)</strong> for instant global streaming with <code>$0</code> egress fees and native <code>HTTP 206 Partial Content</code> seeking.
+      </p>
+
+      <div style="background: var(--theme-color-surface-alt, #f8fafc); border: 1px solid var(--theme-color-border, #cbd5e1); border-left: 4px solid #38a169; padding: 1.25rem; border-radius: 6px; margin-bottom: 1.5rem;">
+        <h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">Why This Architecture Beats Browser OAuth Popups:</h4>
+        <ul style="padding-left: 1.25rem; margin: 0; line-height: 1.65; font-size: 0.93rem;">
+          <li><strong>Zero Google Credentials in the Browser:</strong> Staff authenticate solely with their Firebase JWT. No Editor ever touches your Google Workspace login or uploads into a personal Drive.</li>
+          <li><strong>100% Private Google Drive:</strong> Foundation never sets <code>anyone with link</code> public sharing on your Shared Drive.</li>
+          <li><strong>No Expiring Static Tokens:</strong> Short-lived RS256 Google Drive OAuth2 tokens are minted dynamically on the edge from <code>FIREBASE_SERVICE_ACCOUNT_JSON</code>.</li>
+          <li><strong>Resumable Uploads up to 2 GB:</strong> Files <code>&lt;= 20 MB</code> upload in a single multipart hop; larger Podcasts, Radio Shows, and Videos automatically stream directly from the browser to Google via a server-minted single-file Resumable Upload URI.</li>
+        </ul>
+      </div>
+
+      <h3 style="font-size: 1.25rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem;">Step-by-Step Manual Setup Checklist (From Scratch)</h3>
+      <ol style="padding-left: 1.35rem; line-height: 1.75; font-size: 0.95rem; margin-bottom: 1.5rem;">
+        <li style="margin-bottom: 0.65rem;">
+          <strong>Enable Google Drive API &amp; Generate Service Account JSON (GCP / Firebase):</strong>
+          Open <strong>Google Cloud Console → APIs &amp; Services → Library</strong>, select your Firebase project, and enable <strong>Google Drive API</strong> (and Cloud Firestore API). Then go to <strong>Firebase Console → Project Settings → Service accounts → Generate new private key</strong>. Copy the <code>client_email</code> (e.g., <code>firebase-adminsdk-...@&lt;project&gt;.iam.gserviceaccount.com</code>) and keep the JSON file strictly out of Git.
+        </li>
+        <li style="margin-bottom: 0.65rem;">
+          <strong>Create a Google Workspace Shared Drive &amp; Grant Content Manager Role:</strong>
+          Sign into Google Drive as your <strong>Workspace Owner</strong> → <strong>Shared drives → + New</strong> (e.g., <code>Foundation Master Storage</code>). Copy the Shared Drive ID from the URL (<code>/drive/folders/&lt;SHARED_DRIVE_ID&gt;</code>). Open <strong>Manage members</strong>, add your Service Account <code>client_email</code>, and set its role strictly to <strong>Content Manager</strong> (<em>never Manager</em> — so the server cannot delete the Shared Drive or change Workspace membership). Uncheck <em>Notify people</em> and save.
+          <div style="font-size: 0.85rem; color: var(--theme-color-text-secondary, #4a5568); margin-top: 4px;">
+            <em>Note for Workspace Business Starter (no Shared Drives):</em> Configure Domain-Wide Delegation in <code>admin.google.com</code> for scope <code>https://www.googleapis.com/auth/drive</code>, pin a My Drive folder ID in <code>GOOGLE_DRIVE_ROOT_FOLDER_ID</code>, and set <code>GOOGLE_WORKSPACE_IMPERSONATE_EMAIL</code> to your Owner email.
+          </div>
+        </li>
+        <li style="margin-bottom: 0.65rem;">
+          <strong>Enable Cloudflare R2 &amp; Create Bucket:</strong>
+          In <strong>Cloudflare Dashboard → R2 Object Storage</strong>, click <strong>Enable R2</strong> (10 GB/mo free tier, <code>$0</code> egress) and create bucket <code>foundation-media</code>. Ensure <code>r2_buckets</code> is declared in <code>wrangler.json</code> (with <strong>no</strong> <code>"vars"</code> block) so Cloudflare Pages keeps the <code>MEDIA_BUCKET</code> binding on every Git push.
+        </li>
+        <li style="margin-bottom: 0.65rem;">
+          <strong>Bind Encrypted Secrets on Cloudflare Pages:</strong>
+          Add <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> (minified single-line JSON), <code>GOOGLE_SHARED_DRIVE_ID</code>, and <code>GOOGLE_DRIVE_ROOT_FOLDER_ID</code> (set equal to your Shared Drive ID so folders <code>01_</code>–<code>07_</code> sit directly at the top level) via Wrangler CLI or Cloudflare Dashboard → Pages → Settings → Variables &amp; Secrets, then trigger a deployment.
+        </li>
+        <li style="margin-bottom: 0.65rem;">
+          <strong>Publish <code>firestore.rules</code> &amp; Verify Live Diagnostics:</strong>
+          Publish <code>firestore.rules</code> in Firebase Console. Run <code>POST /api/complete-setup</code> with <code>{"action":"test_connection","provider":"workspace"}</code> and confirm all 4 checks return <code>pass: true</code> (Service Account OAuth2 Token, Shared Drive ID, R2 <code>MEDIA_BUCKET</code>, and Shared Drive Live Reachable <code>HTTP 200</code>).
+        </li>
+        <li>
+          <strong>Initialize Workspace Folders (01–07):</strong>
+          Sign in as Admin at <code>/admin</code> → <strong>Media &amp; Radio</strong>, confirm both <strong>🟢 Connected</strong> and <strong>⚡ Cloudflare R2 CDN Active</strong> badges, and click <strong>📁 Initialize Workspace Folders (01–07)</strong>.
+        </li>
+      </ol>
+
+      <h3 style="font-size: 1.25rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem;">Canonical Workspace Directory Tree &amp; Role Isolation</h3>
+      <pre style="background: #0f172a; color: #f1f5f9; padding: 1.25rem; border-radius: 6px; font-family: monospace; font-size: 0.82rem; line-height: 1.55; margin-bottom: 1.25rem; overflow-x: auto;">Foundation Master Storage/
+├── 01_Branding_&amp;_Site_Assets/        [Admin ONLY] Logos, favicons, banners (Public R2)
+├── 02_Products_&amp;_Inventory/          [Admin ONLY]
+│   ├── Master_Inventory_Ledger.csv   [PRIVATE] Auto-synced SKU, stock, prices, Stripe IDs
+│   ├── Product_Images/               [Public R2] Shop product photos
+│   └── Digital_Downloads/            [PRIVATE] Paid files via one-time /api/download tokens
+├── 03_Podcasts/                      [Admin Direct | Editor -&gt; Pending_Review/]
+│   ├── Episodes/YYYY/                [Public R2] Published MP3/M4A episodes
+│   ├── Artwork/                      [Public R2] Episode cover art
+│   └── Pending_Review/               [PRIVATE Quarantine] Awaits Owner approval
+├── 04_Radio_Shows/                   [Admin Direct | Editor -&gt; Pending_Review/]
+│   ├── Shows/YYYY/                   [Public R2] Recorded shows &amp; rotation tracks
+│   ├── Jingles_&amp;_Stingers/           [Public R2] Station promos &amp; bumpers
+│   ├── Artwork/                      [Public R2] Show cover art
+│   └── Pending_Review/               [PRIVATE Quarantine] Awaits Owner approval
+├── 05_Content_&amp;_Media/               [Admin Direct | Editor -&gt; Pending_Review/]
+│   ├── Blog_&amp;_Pages/YYYY/            [Public R2] CMS articles &amp; custom page media
+│   ├── Videos/YYYY/                  [Public R2] Video portal VOD media
+│   ├── Events/YYYY/                  [Public R2] Event flyers &amp; promos
+│   ├── Courses_H5P/                  [Admin ONLY] Course H5P/ZIP archives
+│   ├── AI_Generated/YYYY/            [Admin/System] Imagen AI assets
+│   └── Pending_Review/               [PRIVATE Quarantine] Awaits Owner approval
+├── 06_Operations_&amp;_Logs/             [Admin/System ONLY — PRIVATE] Comms Logs, Reports, Backups, VAs
+└── 07_Corporate_Binder/              [Admin/Owner ONLY — STRICTLY PRIVATE] Legal, EIN, Receipts</pre>
+
+      <h3 style="font-size: 1.25rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.75rem;">Editor Quarantine &amp; Owner Approval Workflow</h3>
+      <p style="font-size: 0.95rem; line-height: 1.65; margin-bottom: 1rem;">
+        Editors are hard-blocked (<code>HTTP 403</code>) from uploading Branding, Products/Inventory, Operations, or Corporate Binder assets, and cannot approve, reject, overwrite, or delete files. When an Editor uploads a Podcast, Radio Show, or Blog asset, the server quarantines it inside <code>Pending_Review/</code> with <code>status: 'pending_review'</code> and <strong>zero R2 mirror</strong>. In <strong>/admin → Media &amp; Radio → Pending Editor Uploads</strong>, the Workspace Owner can inspect the file directly in Google Drive and click <strong>✅ Approve &amp; Publish</strong> (moves the file to its live folder, mirrors to R2, and publishes the linked post) or <strong>✖ Reject</strong> (moves to Workspace Drive Trash).
+      </p>
+
+      <h3 style="font-size: 1.2rem; font-weight: bold; margin-top: 1.25rem; margin-bottom: 0.5rem;">Quick Troubleshooting</h3>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--theme-color-border, #cbd5e1); background: var(--theme-color-surface-alt, #f8fafc);">
+              <th style="padding: 8px;">Error / Symptom</th>
+              <th style="padding: 8px;">Cause &amp; Resolution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--theme-color-border, #e2e8f0);">
+              <td style="padding: 8px;"><code>Shared Drive Reachable (HTTP 404)</code></td>
+              <td style="padding: 8px;">Drive API is enabled, but Service Account is missing from the Shared Drive. Add its <code>client_email</code> as <strong>Content Manager</strong>.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--theme-color-border, #e2e8f0);">
+              <td style="padding: 8px;"><code>Shared Drive Reachable (HTTP 403)</code></td>
+              <td style="padding: 8px;">Enable <strong>Google Drive API</strong> in Google Cloud Console for your Firebase project and verify <code>GOOGLE_SHARED_DRIVE_ID</code>.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--theme-color-border, #e2e8f0);">
+              <td style="padding: 8px;"><code>MEDIA_BUCKET: false</code> after deploy</td>
+              <td style="padding: 8px;">Declare <code>r2_buckets</code> inside <code>wrangler.json</code> (never add <code>"vars"</code>) and redeploy.</td>
+            </tr>
+            <tr>
+              <td style="padding: 8px;"><code>HTTP 403</code> on <code>/api/media?id=...</code></td>
+              <td style="padding: 8px;">Fail-closed guard working: asset is either private (<code>07_Corporate_Binder</code> / <code>Digital_Downloads</code>) or an unapproved Editor draft in <code>Pending_Review/</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--theme-color-text-secondary, #4a5568); margin-top: 0.75rem;">
+        For the complete printable reference (including PowerShell &amp; Bash secret-minification commands and the full 22-slot MIME/size policy matrix), see <code>docs/WORKSPACE_DRIVE_R2_SETUP.md</code> in the repository.
+      </p>
+    </section>
+
+    <!-- Section 5: Media, Radio, Podcasts & Products/Inventory -->
+    <section id="media-suite" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
+      <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
+        5. Media, Radio, Podcasts &amp; Products/Inventory
+      </h2>
+      <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
+        All media, commerce, and broadcast tools integrate natively with the Hybrid Workspace Drive + R2 streaming pipeline (<code>/api/media</code>) and honor Editor draft filtering:
       </p>
       <ul style="padding-left: 1.5rem; line-height: 1.7; margin-bottom: 1.5rem;">
         <li>
-          <strong>Instagram-Style Photo Gallery (<code>&lt;photo-gallery&gt;</code>):</strong>
-          Masonry layouts designed using custom CSS grids. Implements responsive image display, dynamic lazy loading optimization (`lazyLoader.js`), overlay engagement stats, and localized social sharing dispatches.
-        </li>
-        <li>
-          <strong>YouTube-Style Video Portal (<code>&lt;video-library&gt;</code>):</strong>
-          Enables hosting HLS, MP4, or YouTube video catalogs. It supports a programmatically adjustable, client-side guest paywall timeout lock: guests are prompted to register or upgrade to premium memberships when video previews expire, while administrators and paid members skip gates automatically.
+          <strong>Podcast Portal (<code>/podcast</code>) &amp; Real HTML5 Audio Player:</strong>
+          Uploads stream directly from Cloudflare R2 (or verified Drive fallback) via <code>/api/media</code> with full <code>HTTP 206 Partial Content</code> byte-range seeking, real duration metadata, and automatic exclusion of unapproved <code>pending_review</code> / <code>draft</code> uploads.
         </li>
         <li>
           <strong>24/7 Web Radio Stream (<code>&lt;radio-stream-player&gt;</code>):</strong>
-          Sticky continuous audio broadcaster mounted completely outside the single-page application SPA navigation container (`index.html`). Users can browse, navigate routes, and complete actions without interrupting stream play. Admin can configure stream feeds and toggle active queue settings from the Admin Control Center.
+          Sticky continuous audio broadcaster mounted outside the SPA view container so visitors can browse pages uninterrupted. Upload Radio Shows directly in <strong>/admin → Media &amp; Radio</strong> (supporting Resumable Uploads up to 1 GB) and toggle rotation tracks with one click.
+        </li>
+        <li>
+          <strong>Products, Private Digital Deliverables &amp; Drive Inventory Ledger:</strong>
+          In <strong>/admin → Products &amp; Services</strong>, Admins upload catalog images to <code>02_Products_&amp;_Inventory/Product_Images/</code> (mirrored to R2), upload paid digital files strictly privately to <code>02_Products_&amp;_Inventory/Digital_Downloads/</code> (fulfilled via one-time <code>/api/download</code> tokens), and auto-sync stock counts, SKUs, and Stripe IDs to <code>02_Products_&amp;_Inventory/Master_Inventory_Ledger.csv</code>.
+        </li>
+        <li>
+          <strong>Video Portal (<code>&lt;video-library&gt;</code>) &amp; Masonry Photo Gallery (<code>&lt;photo-gallery&gt;</code>):</strong>
+          Supports HLS/MP4/VOD streams with configurable guest teaser paywall timers alongside responsive lazy-loaded galleries.
         </li>
       </ul>
     </section>
 
-    <!-- Section 5: Universal Royalty Engine & Splits -->
+    <!-- Section 6: Universal Royalty Engine & Splits -->
     <section id="royalties" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        5. Universal Royalty Engine & Splits
+        6. Universal Royalty Engine &amp; Splits
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
         Our custom-engineered Universal Royalty Splits Engine (managed inside <code>core/royalties.js</code>) is designed to model and enforce contributor equity payout structures across physical or digital media products:
@@ -233,10 +380,10 @@
       </div>
     </section>
 
-    <!-- Section 6: Stripe & Web3 Crypto Payments -->
+    <!-- Section 7: Stripe & Web3 Crypto Payments -->
     <section id="crypto-payments" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        6. Stripe & Web3 Crypto Payments
+        7. Stripe &amp; Web3 Crypto Payments
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
         Foundation handles monetization using a dual-gateway system supporting Stripe and Web3 crypto checkouts.
@@ -251,10 +398,10 @@
       </p>
     </section>
 
-    <!-- Section 7: SEO, RSS & Server Rules -->
+    <!-- Section 8: SEO, RSS & Server Rules -->
     <section id="seo-rss" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        7. SEO, RSS & Server Rules
+        8. SEO, RSS &amp; Server Rules
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
         Search Engine Optimization (SEO) and automated content syndication are critical to organic enterprise growth. Foundation manages this natively:
@@ -275,10 +422,10 @@
       </ul>
     </section>
 
-    <!-- Section 8: Admin Control Center -->
+    <!-- Section 9: Admin Control Center & 6-Role RBAC -->
     <section id="admin-center" style="scroll-margin-top: 5rem; margin-bottom: 4rem;">
       <h2 style="font-size: 1.85rem; font-weight: 800; border-bottom: 2px solid var(--theme-color-primary, #2b6cb0); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
-        8. Admin Control Center
+        9. Admin Control Center &amp; 6-Role RBAC
       </h2>
       <p style="font-size: 1rem; color: var(--theme-color-text-primary, #1a202c); line-height: 1.7; margin-bottom: 1rem;">
         Authenticated Administrators and Editors can access the core system dashboard at <code>/admin</code>.

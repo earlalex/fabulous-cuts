@@ -51,9 +51,9 @@ export function initBusinessProfileTab() {
     '454110': 'Electronic Shopping and Mail-Order Houses'
   };
 
-  // Load existing values
-  if (bizLegalNameInput) bizLegalNameInput.value = bizProfile.legalName || 'Ascension Avenue Academy';
-  if (bizDbaInput) bizDbaInput.value = bizProfile.dba || 'Ascension Avenue Academy';
+  // Load existing values (keep cleared fields blank rather than injecting hardcoded brand names)
+  if (bizLegalNameInput) bizLegalNameInput.value = bizProfile.legalName || '';
+  if (bizDbaInput) bizDbaInput.value = bizProfile.dba || '';
   if (bizEinInput) bizEinInput.value = bizProfile.ein || '';
   if (bizEntityTypeInput) bizEntityTypeInput.value = bizProfile.entityType || 'llc';
   if (bizAddressInput) bizAddressInput.value = bizProfile.address || '';
@@ -61,8 +61,8 @@ export function initBusinessProfileTab() {
   if (bizStateInput) bizStateInput.value = bizProfile.state || '';
   if (bizZipInput) bizZipInput.value = bizProfile.zip || '';
   if (bizCountryInput) bizCountryInput.value = bizProfile.country || '';
-  if (bizEmailInput) bizEmailInput.value = bizProfile.email || 'contact@ascensionavenue.com';
-  if (bizSupportEmailInput) bizSupportEmailInput.value = bizProfile.supportEmail || 'support@ascensionavenue.com';
+  if (bizEmailInput) bizEmailInput.value = bizProfile.email || '';
+  if (bizSupportEmailInput) bizSupportEmailInput.value = bizProfile.supportEmail || '';
   if (bizPhoneInput) bizPhoneInput.value = bizProfile.phone || '';
   if (bizPrivacyUrlInput) bizPrivacyUrlInput.value = bizProfile.privacyUrl || '/privacy';
   if (bizTermsUrlInput) bizTermsUrlInput.value = bizProfile.termsUrl || '/terms';
@@ -165,7 +165,7 @@ export function initBusinessProfileTab() {
 
       if (articlesFile) {
         articlesFile.isPrivateDoc = true;
-        const res = await uploadFileToDrive(articlesFile);
+        const res = await uploadFileToDrive(articlesFile, { slot: 'corporate_binder' });
         if (res) {
           articlesDocId = res.id;
           if (docArticlesStatus) docArticlesStatus.innerHTML = `Presence Verified ✅ (Drive ID: <code>${res.id}</code>)`;
@@ -173,7 +173,7 @@ export function initBusinessProfileTab() {
       }
       if (operatingFile) {
         operatingFile.isPrivateDoc = true;
-        const res = await uploadFileToDrive(operatingFile);
+        const res = await uploadFileToDrive(operatingFile, { slot: 'corporate_binder' });
         if (res) {
           operatingDocId = res.id;
           if (docOperatingStatus) docOperatingStatus.innerHTML = `Presence Verified ✅ (Drive ID: <code>${res.id}</code>)`;
@@ -181,7 +181,7 @@ export function initBusinessProfileTab() {
       }
       if (einFile) {
         einFile.isPrivateDoc = true;
-        const res = await uploadFileToDrive(einFile);
+        const res = await uploadFileToDrive(einFile, { slot: 'corporate_binder' });
         if (res) {
           einDocId = res.id;
           if (docEinStatus) docEinStatus.innerHTML = `Presence Verified ✅ (Drive ID: <code>${res.id}</code>)`;

@@ -1,6 +1,8 @@
 // pages/admin/admin-vas.js - VA Recruitment & Onboarding Hub Controller
 import { contentDB } from '../../core/db.js';
+import { configManager } from '../../core/config.js';
 import { sendGmailNotification } from '../../core/google-services.js';
+import { screenVaCandidateWithSpark } from '../../utils/ai-spark.js';
 import { toast } from '../../utils/toast.js';
 import { errorHandler } from '../../core/error-handler.js';
 
@@ -162,6 +164,10 @@ function renderCandidatesList() {
         <button onclick="window.updateCandidateStatus('${cand.id}', 'archived')"
                 style="padding: 6px 12px; font-size: 0.8rem; background: transparent; color: #e53e3e; border: 1px solid #e53e3e; border-radius: 4px; font-weight: bold; cursor: pointer;">
           Reject / Archive
+        </button>
+        <button onclick="window.screenCandidateWithSpark('${cand.id}')"
+                style="padding: 6px 12px; font-size: 0.8rem; background: #1a202c; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 4px; font-weight: bold; cursor: pointer;">
+          ⚡ AI Screen (Spark COO)
         </button>
         <button onclick="window.hireCandidateAsEditor('${cand.id}')"
                 class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem; background: #38a169; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; margin-left: auto;">
@@ -372,37 +378,49 @@ window.deleteJobListing = async function(listingId) {
   }
 };
 
+window.screenCandidateWithSpark = async function(candId) {
+  const candidate = candidates.find(c => c.id === candId);
+  if (!candidate) return;
+  toast.info(`Gemini Spark COO is screening ${candidate.name}...`);
+  try {
+    const activeJob = jobListings[jobListings.length - 1];
+    const reqs = activeJob ? `${activeJob.title}: ${activeJob.description}` : 'Operations, Content & Digital Marketing VA';
+    const screening = await screenVaCandidateWithSpark(candidate, reqs);
+    const summary = `Spark Fit Score: ${screening.fitScore}/100 (${screening.recommendation}) — Top Q: ${screening.interviewQuestions?.[0] || 'N/A'}`;
+    candidate.aiScreening = screening;
+    await contentDB.saveVaCandidate(candidate);
+    toast.success(summary);
+  } catch (err) {
+    toast.error(`Spark screening failed: ${err.message}`);
+  }
+};
+
 window.triggerJobDistributionPipeline = async function(listingId) {
   const listing = jobListings.find(j => j.id === listingId);
   if (!listing) return;
 
-  toast.info(`Triggering distribution pipeline for "${listing.title}"...`);
+  const formattedPost = [
+    listing.title,
+    `Budget: $${Number(listing.budget || 0).toFixed(2)}/hr`,
+    `Skills: ${(listing.skillsNeeded || []).join(', ')}`,
+    '',
+    listing.description
+  ].join('\n');
 
   try {
-    // Simulate webhook distribution ping directly to workflow trigger API
-    const response = await fetch('/api/workflow-trigger', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'publish_recruitment_job',
-        jobId: listingId,
-        title: listing.title,
-        description: listing.description,
-        budget: listing.budget,
-        targetPlatform: 'OnlineJobs.ph'
-      })
-    }).catch(() => null);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(formattedPost);
+    }
+    const postUrl = configManager.current?.ONLINE_JOBS_AFFILIATE_LINK || 'https://www.onlinejobs.ph/employers/post-a-job';
+    window.open(postUrl, '_blank', 'noopener,noreferrer');
 
-    // Provide friendly success feedback matching zero-build webhook integration patterns
-    toast.success(`Success! Listings for "${listing.title}" distributed and synced directly to OnlineJobs.ph and internal boards.`);
-
-    // Update listing status/pipeline inside database
-    listing.pipeline = 'Published & Distributed (OnlineJobs.ph)';
+    toast.success(`Job post copied to clipboard & opened OnlineJobs.ph so you can paste and publish "${listing.title}".`);
+    listing.pipeline = 'Ready & Copied for OnlineJobs.ph';
     await contentDB.saveContent(listing);
     await loadVAData();
   } catch (err) {
     errorHandler.handleError(err, 'Admin VAs - Pipeline Trigger');
-    toast.error('Pipeline distribution encountered an error.');
+    toast.error('Could not copy job listing for OnlineJobs.ph.');
   }
 };
 

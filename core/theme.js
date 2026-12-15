@@ -223,6 +223,32 @@ export class ThemeEngine {
     // Initialize High-Contrast Mode from local storage
     const highContrast = localStorage.getItem('foundation_high_contrast') === 'true';
     this.setHighContrastMode(highContrast);
+
+    // Restore Custom CSS overrides from local storage if present
+    try {
+      const savedCss = localStorage.getItem('foundation_custom_css');
+      if (savedCss) this.applyCustomCss(savedCss, true);
+    } catch { /* ignore */ }
+  }
+
+  /**
+   * Injects or updates site-wide Custom CSS overrides cleanly via a dedicated <style> element.
+   */
+  applyCustomCss(cssText = '', skipSync = false) {
+    const css = typeof cssText === 'string' ? cssText : '';
+    let styleEl = document.getElementById('foundation-custom-css');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'foundation-custom-css';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = css;
+    try {
+      localStorage.setItem('foundation_custom_css', css);
+    } catch { /* ignore */ }
+    if (!skipSync) {
+      this.syncThemeToFirestore(store.state.activeBrandGuide || defaultBrandTheme);
+    }
   }
 
   /**

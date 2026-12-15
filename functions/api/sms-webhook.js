@@ -243,7 +243,7 @@ export async function onRequestPost(context) {
 
     // --- Helper function to query Google Gemini ---
     const queryGemini = async (key) => {
-      const modelName = context.env.GEMINI_SMS_MODEL || "gemini-2.5-flash-lite"; // Preferred flash-lite for SMS latency
+      const modelName = context.env.GEMINI_SMS_MODEL || "gemini-3.5-flash-lite"; // Preferred flash-lite for SMS latency
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`;
 
       const response = await fetch(geminiUrl, {
@@ -262,8 +262,8 @@ export async function onRequestPost(context) {
 
       if (!response.ok) {
         console.warn('[SMS Webhook]: Primary Gemini model failed, trying fallback');
-        // Fallback to gemini-2.5-flash-lite explicitly
-        const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${key}`;
+        // Fallback to gemini-3.5-flash-lite explicitly
+        const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`;
         const fallbackRes = await fetch(fallbackUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -359,7 +359,8 @@ export async function onRequestPost(context) {
     const telnyxFrom = context.env.TELNYX_PHONE_NUMBER;
 
     const twilioSid = context.env.TWILIO_ACCOUNT_SID;
-    const twilioToken = context.env.TWILIO_AUTH_TOKEN;
+    const twilioAuthUser = context.env.TWILIO_API_KEY_SID || twilioSid;
+    const twilioAuthPass = context.env.TWILIO_API_KEY_SECRET || context.env.TWILIO_AUTH_TOKEN;
     const twilioFrom = context.env.TWILIO_PHONE_NUMBER;
 
     if (telnyxKey && telnyxFrom && provider === "telnyx") {
@@ -376,10 +377,10 @@ export async function onRequestPost(context) {
           text: replyText
         })
       });
-    } else if (twilioSid && twilioToken && twilioFrom) {
-      // Send Twilio Messaging reply back
+    } else if (twilioSid && twilioAuthUser && twilioAuthPass && twilioFrom) {
+      // Send Twilio Messaging reply back (supports both Standard API Keys SK... and Account Auth Token)
       const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`;
-      const basicAuth = btoa(`${twilioSid}:${twilioToken}`);
+      const basicAuth = btoa(`${twilioAuthUser}:${twilioAuthPass}`);
 
       const bodyParams = new URLSearchParams();
       bodyParams.set("From", twilioFrom);
@@ -424,7 +425,7 @@ export async function onRequestPost(context) {
         let summaryText = "SMS support conversation thread completed.";
         try {
           if (geminiKey) {
-            const summaryResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${geminiKey}`, {
+            const summaryResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({

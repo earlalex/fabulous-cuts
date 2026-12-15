@@ -4,7 +4,7 @@
  * Centered around a Conversational AI-First Prompt Flow (Mode A) with a Traditional Blueprint Form (Mode B) fallback.
  * Employs a house foundation structural analogy with a Live Blueprint Preview Sidebar.
  */
-import { configManager, isRealCredential } from '../../../core/config.js';
+import { configManager, defaultConfig, isRealCredential, sanitizePublicConfig } from '../../../core/config.js';
 import { toast } from '../../../utils/toast.js';
 import { store } from '../../../core/store.js';
 import { contentDB } from '../../../core/db.js';
@@ -575,54 +575,36 @@ export class AdminSetupWizards {
 export class MasterSetupWizard extends HTMLElement {
   constructor() {
     super();
-    this.currentMode = 'A'; // Mode A: Conversational AI, Mode B: Traditional multi-step
+    this.currentMode = 'B'; // Mode B: Guided 5-Step Safe Setup (default), Mode A: Conversational AI
     this.traditionalStep = 1;
-    this.totalTraditionalSteps = 7;
+    this.totalTraditionalSteps = 5;
+    this.serverHealth = {};
 
-    // Core state structure synchronizing both Mode A and Mode B configurations on-the-fly
+    // Core public-only state structure (NEVER persists server secrets to localStorage/Firestore)
     this.config = {
       siteTitle: "Foundation Framework",
+      siteTagline: "A zero-build web framework",
       siteDomain: window.location.origin,
       adminEmail: "admin@earlalex.com",
       supportEmail: "support@earlalex.com",
+      cloudflareProjectName: "foundation",
       firebaseApiKey: "",
       firebaseProjectId: "",
       googleClientId: "",
-      googleClientSecret: "",
-      googleServiceAccountToken: "",
-      geminiApiKey: "",
-      openaiApiKey: "",
       preferredModel: "gemini",
       voiceModel: "alloy",
-      stripeSecretKey: "",
       stripePublishableKey: "",
-      stripeWebhookSecret: "",
       stripeMembershipPriceId: "",
-      wiseApiKey: "",
       wiseProfileId: "",
-      telnyxApiKey: "",
-      telnyxPublicKey: "",
       telnyxPhoneNumber: "",
-      twilioAccountSid: "",
-      twilioAuthToken: "",
       twilioPhoneNumber: "",
-      vtApiKey: "",
       zapEndpoint: "",
-      lastpassCid: "",
-      lastpassHash: "",
       ga4Id: "",
       lookerUrl: "",
       googlePlaceId: "",
       adsensePub: "",
       features: {
-        chatWidget: true,
-        webRadioPlayer: true,
-        videoPortal: true,
-        photoGallery: true,
-        aiSparkAgent: true,
-        dummyDataGenerator: true,
-        adSenseUnits: false,
-        web3CryptoCheckout: true
+        ...defaultConfig.features
       },
       heroBannerUrl: ""
     };
@@ -638,52 +620,40 @@ export class MasterSetupWizard extends HTMLElement {
   connectedCallback() {
     this.isModal = this.getAttribute('mode') === 'modal';
 
-    // Fetch and populate configuration if pre-existing
-    const currentGlobal = configManager.current || {};
+    // Fetch and populate ONLY public, client-safe configuration if pre-existing
+    const currentGlobal = sanitizePublicConfig(configManager.current || {});
+    this.serverHealth = { ...(currentGlobal?.serverHealth || {}) };
     this.config = {
       ...this.config,
-      ...(currentGlobal || {}),
       siteTitle: currentGlobal?.siteTitle || this.config.siteTitle,
+      siteTagline: currentGlobal?.siteTagline || this.config.siteTagline,
       siteDomain: currentGlobal?.siteDomain || this.config.siteDomain,
       adminEmail: (currentGlobal?.adminEmails && currentGlobal?.adminEmails[0]) || currentGlobal?.adminEmail || this.config.adminEmail,
       supportEmail: currentGlobal?.businessProfile?.supportEmail || currentGlobal?.supportEmail || this.config.supportEmail,
+      cloudflareProjectName: currentGlobal?.cloudflare?.projectName || this.config.cloudflareProjectName,
       firebaseApiKey: currentGlobal?.firebase?.apiKey || this.config.firebaseApiKey,
       firebaseProjectId: currentGlobal?.firebase?.projectId || this.config.firebaseProjectId,
       googleClientId: currentGlobal?.google?.clientId || this.config.googleClientId,
-      googleClientSecret: currentGlobal?.google?.clientSecret || this.config.googleClientSecret,
-      googleServiceAccountToken: currentGlobal?.google?.serviceAccountToken || this.config.googleServiceAccountToken,
-      geminiApiKey: currentGlobal?.aiConfig?.geminiApiKey || this.config.geminiApiKey,
-      openaiApiKey: currentGlobal?.aiConfig?.openaiApiKey || this.config.openaiApiKey,
-      preferredModel: currentGlobal?.aiConfig?.preferredModel || this.config.preferredModel,
+      preferredModel: currentGlobal?.aiConfig?.preferredProvider || this.config.preferredModel,
       voiceModel: currentGlobal?.chatbot?.voiceModel || this.config.voiceModel,
-      stripeSecretKey: currentGlobal?.stripe?.secretKey || this.config.stripeSecretKey,
       stripePublishableKey: currentGlobal?.stripe?.publishableKey || this.config.stripePublishableKey,
-      stripeWebhookSecret: currentGlobal?.stripe?.webhookSecret || this.config.stripeWebhookSecret,
       stripeMembershipPriceId: currentGlobal?.stripe?.priceId || this.config.stripeMembershipPriceId,
-      wiseApiKey: currentGlobal?.wise?.apiKey || this.config.wiseApiKey,
       wiseProfileId: currentGlobal?.wise?.profileId || this.config.wiseProfileId,
-      telnyxApiKey: currentGlobal?.chatbot?.telnyxApiKey || this.config.telnyxApiKey,
-      telnyxPublicKey: currentGlobal?.chatbot?.telnyxPublicKey || this.config.telnyxPublicKey,
       telnyxPhoneNumber: currentGlobal?.chatbot?.telnyxPhoneNumber || this.config.telnyxPhoneNumber,
-      twilioAccountSid: currentGlobal?.chatbot?.twilioAccountSid || this.config.twilioAccountSid,
-      twilioAuthToken: currentGlobal?.chatbot?.twilioAuthToken || this.config.twilioAuthToken,
       twilioPhoneNumber: currentGlobal?.chatbot?.twilioPhoneNumber || this.config.twilioPhoneNumber,
-      vtApiKey: currentGlobal?.virustotal?.apiKey || this.config.vtApiKey,
       zapEndpoint: currentGlobal?.security?.zapApiUrl || this.config.zapEndpoint,
-      lastpassCid: currentGlobal?.lastpass?.companyId || this.config.lastpassCid,
-      lastpassHash: currentGlobal?.lastpass?.provisioningHash || this.config.lastpassHash,
       ga4Id: currentGlobal?.analytics?.googleAnalyticsId || this.config.ga4Id,
       lookerUrl: currentGlobal?.thirdParty?.lookerStudioEmbedUrl || this.config.lookerUrl,
       googlePlaceId: currentGlobal?.thirdParty?.googlePlaceId || this.config.googlePlaceId,
       adsensePub: currentGlobal?.thirdParty?.adsensePublisherId || this.config.adsensePub,
       features: {
-        ...(this.config.features || {}),
+        ...defaultConfig.features,
         ...(currentGlobal?.features || {})
       }
     };
 
-    // Initialize Chat History
-    this.addContractorMessage("✨ Conversational AI Architect", "Before you build the rooms and roof of your digital enterprise, we must lay a solid, reinforced foundation. Let's start by laying the concrete! What is the name of your enterprise or brand, and what primary domain or niche are we building on?");
+    // Initialize Chat History (Zero-Secret Guardrail built in)
+    this.addContractorMessage("✨ Conversational AI Architect", "Welcome to Foundation! Tell me your brand name and website domain first. <strong>Security Guarantee:</strong> Never paste private API keys or secrets here — I will generate exact Cloudflare Pages Encrypted Secret commands for you instead.");
 
     this.render();
     this.updateActiveModeDisplay();
@@ -734,11 +704,11 @@ export class MasterSetupWizard extends HTMLElement {
 
             <!-- Dual-Mode Toggle Buttons -->
             <div style="background: #edf2f7; padding: 3px; border-radius: 8px; display: flex; gap: 4px;">
-              <button id="toggle-mode-a" class="toggle-mode-btn" style="border: none; background: white; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
-                ✨ Conversational AI Architect
+              <button id="toggle-mode-b" class="toggle-mode-btn" style="border: none; background: white; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                🛡️ Guided Safe Setup (5 Steps)
               </button>
-              <button id="toggle-mode-b" class="toggle-mode-btn" style="border: none; background: transparent; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; color: #718096; cursor: pointer; transition: all 0.2s;">
-                📋 Traditional Blueprint Form
+              <button id="toggle-mode-a" class="toggle-mode-btn" style="border: none; background: transparent; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 6px; color: #718096; cursor: pointer; transition: all 0.2s;">
+                ✨ AI Architect Chat
               </button>
             </div>
           </div>
@@ -783,7 +753,7 @@ export class MasterSetupWizard extends HTMLElement {
                 <!-- Traditional Step Navigation Controls -->
                 <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--theme-color-border, #e2e8f0); background: #f8fafc; display: flex; justify-content: space-between; align-items: center;">
                   <span style="font-size: 0.8rem; font-weight: bold; color: #718096;" id="traditional-step-indicator">
-                    Step 1 of 7
+                    Step 1 of 5
                   </span>
                   <div style="display: flex; gap: 0.5rem;">
                     <button id="trad-back-btn" class="btn-secondary" style="padding: 6px 14px; font-size: 0.85rem;">Back</button>
@@ -1028,15 +998,15 @@ export class MasterSetupWizard extends HTMLElement {
       if (iconSlab) iconSlab.textContent = '⚪';
     }
 
-    // Turn 2 Checks (Utilities Connecting)
-    const isFirebaseSet = isRealCredential(this.config.firebaseApiKey) && isRealCredential(this.config.firebaseProjectId);
-    const isStripeSet = isRealCredential(this.config.stripeSecretKey) && isRealCredential(this.config.stripePublishableKey);
-    const isTelephonySet = isRealCredential(this.config.telnyxApiKey) || isRealCredential(this.config.twilioAccountSid);
+    // Turn 2 Checks (Public IDs + Cloudflare Server Health)
+    const isFirebaseSet = (isRealCredential(this.config.firebaseApiKey) && isRealCredential(this.config.firebaseProjectId)) || this.serverHealth?.firebase === true;
+    const isStripeSet = isRealCredential(this.config.stripePublishableKey) || this.serverHealth?.payments === true;
+    const isTelephonySet = Boolean(this.config.telnyxPhoneNumber || this.config.twilioPhoneNumber || this.serverHealth?.telephony === true);
 
     if (isFirebaseSet) {
       if (lineDb) lineDb.setAttribute('stroke', '#eab308'); // Neon Yellow
       if (valFirebase) {
-        valFirebase.textContent = this.config.firebaseProjectId;
+        valFirebase.textContent = this.config.firebaseProjectId || 'Verified on Cloudflare';
         valFirebase.style.color = '#f59e0b';
       }
     } else {
@@ -1046,7 +1016,7 @@ export class MasterSetupWizard extends HTMLElement {
     if (isStripeSet) {
       if (lineStripe) lineStripe.setAttribute('stroke', '#3b82f6'); // Neon Blue
       if (valStripe) {
-        valStripe.textContent = "Connected";
+        valStripe.textContent = this.serverHealth?.payments ? 'Live on Cloudflare' : 'Public Key Set';
         valStripe.style.color = '#3b82f6';
       }
     } else {
@@ -1056,14 +1026,14 @@ export class MasterSetupWizard extends HTMLElement {
     if (isTelephonySet) {
       if (lineTwilio) lineTwilio.setAttribute('stroke', '#22c55e'); // Neon Green
       if (valPhone) {
-        valPhone.textContent = this.config.telnyxPhoneNumber || this.config.twilioPhoneNumber;
+        valPhone.textContent = this.config.twilioPhoneNumber || this.config.telnyxPhoneNumber || 'Verified on Cloudflare';
         valPhone.style.color = '#22c55e';
       }
     } else {
       if (lineTwilio) lineTwilio.setAttribute('stroke', '#334155');
     }
 
-    const isUtilitiesConfigured = isFirebaseSet && isStripeSet;
+    const isUtilitiesConfigured = isFirebaseSet || Object.values(this.serverHealth || {}).some(Boolean);
     if (isUtilitiesConfigured) {
       if (iconUtil) {
         iconUtil.textContent = '🟢';
@@ -1074,8 +1044,8 @@ export class MasterSetupWizard extends HTMLElement {
     }
 
     // Turn 3 Checks (Framework Walls Raising Up)
-    const activeFeatures = Object.values(this.config.features).filter(Boolean).length;
-    if (activeFeatures >= 3) {
+    const activeFeatures = Object.values(this.config.features || {}).filter(Boolean).length;
+    if (activeFeatures >= 1) {
       if (roof) roof.setAttribute('stroke', '#f97316'); // Orange studs
       if (wallL) wallL.setAttribute('stroke', '#f97316');
       if (wallR) wallR.setAttribute('stroke', '#f97316');
@@ -1090,27 +1060,93 @@ export class MasterSetupWizard extends HTMLElement {
       if (iconFrame) iconFrame.textContent = '⚪';
     }
 
-    // Show or hide final lock installation button
+    // Show final save button whenever Site Identity is set (or on Final Review step)
     const finishBtn = this.querySelector('#master-finish-btn');
-    if (isSlabSet && isUtilitiesConfigured && finishBtn) {
-      finishBtn.style.display = 'block';
-    } else if (finishBtn) {
-      finishBtn.style.display = 'none';
+    if (finishBtn) {
+      finishBtn.style.display = (isSlabSet || this.traditionalStep === this.totalTraditionalSteps) ? 'inline-block' : 'none';
     }
+  }
+
+  /**
+   * Computes the exact Cloudflare Pages Encrypted Secrets needed for the user's enabled modules.
+   */
+  getRequiredCloudflareSecrets() {
+    const f = this.config.features || {};
+    const project = (this.config.cloudflareProjectName || 'foundation').trim() || 'foundation';
+    const items = [
+      { key: 'FOUNDATION_INSTALLED', group: 'Core Platform', note: 'Set value to true so public visitors see your live site', required: true },
+      { key: 'ADMIN_TOKEN', group: 'Core Platform', note: 'Strong random passphrase for admin API calls', required: true },
+      { key: 'FIREBASE_API_KEY', group: 'Core Auth & DB', note: 'Firebase Web API Key (from Project Settings)', required: true },
+      { key: 'FIREBASE_PROJECT_ID', group: 'Core Auth & DB', note: 'Firebase Project ID', required: true },
+      { key: 'FIREBASE_SERVICE_ACCOUNT_JSON', group: 'Core Auth & DB', note: 'Full JSON from Firebase Service Accounts (enables Edge Admin SDK)', required: true },
+      { key: 'RESEND_API_KEY', group: 'Core Email', note: 'Resend API Key (re_...) for transactional emails & receipts', required: false }
+    ];
+
+    if (f.chatWidget || f.aiSparkAgent || f.imagenAiGenerator) {
+      items.push({ key: 'GEMINI_API_KEY', group: 'AI Assistant / Spark COO / Imagen', note: 'Google AI Studio / Gemini API Key', required: true });
+    }
+    if (f.shop || f.events || f.education) {
+      items.push(
+        { key: 'STRIPE_PUBLISHABLE_KEY', group: 'Commerce & Memberships', note: 'Stripe Publishable Key (pk_live_...)', required: true },
+        { key: 'STRIPE_SECRET_KEY', group: 'Commerce & Memberships', note: 'Stripe Secret Key (sk_live_...)', required: true },
+        { key: 'STRIPE_WEBHOOK_SECRET', group: 'Commerce & Memberships', note: 'Stripe Webhook Signing Secret (whsec_...)', required: true }
+      );
+    }
+    if (f.vaHub) {
+      items.push(
+        { key: 'WISE_API_KEY', group: 'VA Payroll (Wise)', note: 'Wise Business API Token', required: false },
+        { key: 'WISE_PROFILE_ID', group: 'VA Payroll (Wise)', note: 'Wise Business Profile ID', required: false }
+      );
+    }
+    if (f.telephony) {
+      items.push(
+        { key: 'TWILIO_ACCOUNT_SID', group: 'Telephony (SMS / Voice)', note: 'Twilio Account SID (AC...)', required: false },
+        { key: 'TWILIO_API_KEY_SID', group: 'Telephony (SMS / Voice)', note: 'Twilio Standard API Key SID (SK...)', required: false },
+        { key: 'TWILIO_API_KEY_SECRET', group: 'Telephony (SMS / Voice)', note: 'Twilio API Key Secret', required: false },
+        { key: 'TWILIO_PHONE_NUMBER', group: 'Telephony (SMS / Voice)', note: 'Twilio Phone Number (+1...)', required: false }
+      );
+    }
+    if (f.securityScanners) {
+      items.push({ key: 'VIRUSTOTAL_API_KEY', group: 'Security Scanner', note: 'VirusTotal API Key for URL/file scanning', required: false });
+    }
+    if (this.config.ga4Id) {
+      items.push({ key: 'GA4_MEASUREMENT_ID', group: 'Analytics', note: `GA4 Measurement ID (${this.config.ga4Id})`, required: false });
+    }
+
+    const cliLines = [
+      `# 1. Authenticate Wrangler with your Cloudflare account`,
+      `npx wrangler login`,
+      ``,
+      `# 2. Bind each secret as an ENCRYPTED Cloudflare Pages secret (never stored in Git or browser):`,
+      ...items.map(i => `npx wrangler pages secret put ${i.key} --project-name=${project}`)
+    ];
+
+    return { items, cliScript: cliLines.join('\n') };
   }
 
   processConversationalTurn(userText) {
     const rawLower = userText.toLowerCase().trim();
     if (!rawLower) return;
 
+    // ZERO-SECRET GUARD: intercept if user accidentally pastes a private secret into chat
+    const hasPrivateSecret = /(sk_(?:test|live)_[A-Za-z0-9]+|whsec_[A-Za-z0-9]+|re_[A-Za-z0-9_]{16,}|GOCSPX-[A-Za-z0-9_-]+|-----BEGIN PRIVATE KEY-----|cfat_[A-Za-z0-9]+)/i.test(userText);
+    if (hasPrivateSecret) {
+      this.addUserMessage('[REDACTED — Private API secret detected and blocked from browser storage]');
+      const { cliScript } = this.getRequiredCloudflareSecrets();
+      this.addContractorMessage(
+        "🛡️ Zero-Secret Security Shield",
+        `I detected a private server secret in your message and <strong>blocked it from being stored in your browser or Firestore</strong>.<br><br>Switch to <strong>Step 4 of Guided Safe Setup</strong> or run these Cloudflare Pages Encrypted Secret commands locally:<pre style="background:#0f172a;color:#e2e8f0;padding:8px;border-radius:6px;font-size:0.72rem;overflow-x:auto;margin-top:6px;">${escapeHTML(cliScript)}</pre>`
+      );
+      this.renderChatHistory();
+      return;
+    }
+
     this.addUserMessage(userText);
 
     if (this.chatTurn === 1) {
-      // Heuristically extract site identity parameters
       let foundTitle = "";
       let foundDomain = "";
 
-      // Look for title quotes e.g. "My Brand"
       const titleQuotesMatch = userText.match(/"([^"]+)"/);
       if (titleQuotesMatch && titleQuotesMatch[1]) {
         foundTitle = titleQuotesMatch[1].trim();
@@ -1119,7 +1155,6 @@ export class MasterSetupWizard extends HTMLElement {
         if (titleIntroMatch && titleIntroMatch[1]) {
           foundTitle = titleIntroMatch[1].trim();
         } else {
-          // Fallback to first few capitalised words
           const caps = userText.match(/[A-Z][a-z]+/g);
           if (caps && caps.length > 0) {
             foundTitle = caps.slice(0, 3).join(' ');
@@ -1127,7 +1162,6 @@ export class MasterSetupWizard extends HTMLElement {
         }
       }
 
-      // Look for URL/domain
       const domainMatch = userText.match(/https?:\/\/[^\s]+|[a-zA-Z0-9-]+\.[a-zA-Z0-9.-]+/);
       if (domainMatch) {
         foundDomain = domainMatch[0].trim();
@@ -1139,7 +1173,6 @@ export class MasterSetupWizard extends HTMLElement {
       if (foundTitle) this.config.siteTitle = foundTitle;
       if (foundDomain) this.config.siteDomain = foundDomain;
 
-      // Autogenerate Local SEO Microdata & Tagline
       let seoCategory = "Enterprise Solutions";
       if (rawLower.includes('wellness') || rawLower.includes('health') || rawLower.includes('spa')) {
         seoCategory = "Wellness & Sovereign Health Studio";
@@ -1161,44 +1194,38 @@ export class MasterSetupWizard extends HTMLElement {
       this.chatTurn = 2;
       this.addContractorMessage(
         "✨ Conversational AI Architect",
-        `Wonderful! Concrete is poured for <strong>"${escapeHTML(this.config.siteTitle)}"</strong> at domain <code>${escapeHTML(this.config.siteDomain)}</code>. We have autogenerated sovereign <strong>"${escapeHTML(seoCategory)}"</strong> local SEO schemas!<br><br>Let's install the utility lines. Paste your Stripe, Telnyx, Twilio, Firebase, or Google keys, or describe what cloud services you want enabled!`
+        `Concrete is poured for <strong>"${escapeHTML(this.config.siteTitle)}"</strong> at <code>${escapeHTML(this.config.siteDomain)}</code>!<br><br>Next, tell me which optional modules you want ON or OFF (e.g., <em>"Enable shop, events, podcast, chat; disable adsense and radio"</em>). You can also switch to <strong>Guided Safe Setup</strong> at the top to toggle every module and set up Cloudflare Encrypted Secrets.`
       );
 
     } else if (this.chatTurn === 2) {
-      // Extract credentials and API connections
       let firebaseApiKey = userText.match(/AIzaSy[A-Za-z0-9_-]+/)?.[0];
-      let stripeSecret = userText.match(/sk_(?:test|live)_[A-Za-z0-9]+/)?.[0];
       let stripePublishable = userText.match(/pk_(?:test|live)_[A-Za-z0-9]+/)?.[0];
-      let twilioSid = userText.match(/AC[a-f0-9]{32}/i)?.[0];
-      let twilioToken = userText.match(/[a-f0-9]{32}/i)?.[0]; // 32 chars hex
-      let preferredModel = rawLower.includes('openai') || rawLower.includes('gpt') ? 'openai' : 'gemini';
+      let ga4 = userText.match(/G-[A-Z0-9]{6,}/i)?.[0];
 
       if (firebaseApiKey) this.config.firebaseApiKey = firebaseApiKey;
-      if (stripeSecret) this.config.stripeSecretKey = stripeSecret;
       if (stripePublishable) this.config.stripePublishableKey = stripePublishable;
-      if (twilioSid) this.config.twilioAccountSid = twilioSid;
-      if (twilioToken && twilioToken !== twilioSid) this.config.twilioAuthToken = twilioToken;
-      this.config.preferredModel = preferredModel;
+      if (ga4) this.config.ga4Id = ga4;
 
-      const hasStripe = this.config.stripeSecretKey && this.config.stripePublishableKey;
-      const hasFirebase = this.config.firebaseApiKey && this.config.firebaseProjectId;
+      const disableMode = rawLower.includes('disable') || rawLower.includes('off') || rawLower.includes('no ');
+      if (rawLower.includes('shop') || rawLower.includes('store')) this.config.features.shop = !disableMode || rawLower.includes('enable shop');
+      if (rawLower.includes('event')) this.config.features.events = !disableMode || rawLower.includes('enable event');
+      if (rawLower.includes('podcast')) this.config.features.podcast = !disableMode || rawLower.includes('enable podcast');
+      if (rawLower.includes('radio')) this.config.features.webRadioPlayer = !disableMode || rawLower.includes('enable radio');
+      if (rawLower.includes('video')) this.config.features.videoPortal = !disableMode || rawLower.includes('enable video');
+      if (rawLower.includes('gallery')) this.config.features.photoGallery = !disableMode || rawLower.includes('enable gallery');
+      if (rawLower.includes('chat')) this.config.features.chatWidget = !disableMode || rawLower.includes('enable chat');
+      if (rawLower.includes('spark') || rawLower.includes('coo')) this.config.features.aiSparkAgent = !disableMode || rawLower.includes('enable spark');
 
       this.chatTurn = 3;
       this.addContractorMessage(
         "✨ Conversational AI Architect",
-        `Perfect! Connected water lines (Stripe: ${hasStripe ? '✓ Live' : 'Fallback Active'}), power utilities (Firebase: ${hasFirebase ? '✓ Live' : 'Fallback Active'}), and voice/SMS communication links (Preferred model: <code>${preferredModel}</code>).<br><br>Now, let's raise the operational framework. Which modular features belong on your floorplan? Choose by clicking the chips below, or typing your choices!`
+        `Modules updated! Public IDs stay in site config, while private API secrets belong strictly in <strong>Cloudflare Pages Encrypted Secrets</strong>. Switch to <strong>Guided Safe Setup → Step 4</strong> to copy your Cloudflare setup commands and run a live verification check, or click <strong>Finish Installation</strong> below!`
       );
 
     } else {
-      // Toggle toggles based on text description
-      if (rawLower.includes('radio') || rawLower.includes('music')) this.config.features.webRadioPlayer = true;
-      if (rawLower.includes('video') || rawLower.includes('stream')) this.config.features.videoPortal = true;
-      if (rawLower.includes('chat') || rawLower.includes('assistant')) this.config.features.chatWidget = true;
-      if (rawLower.includes('spark') || rawLower.includes('coo')) this.config.features.aiSparkAgent = true;
-
       this.addContractorMessage(
         "✨ Conversational AI Architect",
-        "Our structural blueprint parameters look beautifully locked in! Click the green button below to pour the final concrete layers and lock state!"
+        "Your safe zero-secret blueprint is ready! Click the green <strong>Finish Installation & Lock State</strong> button below to save your public configuration cleanly."
       );
     }
 
@@ -1212,224 +1239,266 @@ export class MasterSetupWizard extends HTMLElement {
 
     const stepIndicator = this.querySelector('#traditional-step-indicator');
     if (stepIndicator) {
-      stepIndicator.textContent = `Step ${this.traditionalStep} of 7`;
+      stepIndicator.textContent = `Step ${this.traditionalStep} of ${this.totalTraditionalSteps}`;
     }
+
+    const backBtn = this.querySelector('#trad-back-btn');
+    const nextBtn = this.querySelector('#trad-next-btn');
+    if (backBtn) backBtn.disabled = this.traditionalStep <= 1;
+    if (nextBtn) nextBtn.textContent = this.traditionalStep >= this.totalTraditionalSteps ? 'Ready to Launch ✓' : 'Next Step →';
 
     let formContent = '';
 
     if (this.traditionalStep === 1) {
       formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">🏠 Step 1: Site Identity Base</h3>
-          <p style="font-size:0.8rem; color:#718096; margin-bottom:0.5rem;">"Configures core branding, metadata headers, and canonical URLs."</p>
+        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 0.9rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="margin:0; color:var(--theme-color-primary, #2b6cb0);">🏠 Step 1: Site Identity & Admin Account</h3>
+            <span style="font-size:0.72rem; background:#ebf8ff; color:#2b6cb0; padding:3px 8px; border-radius:12px; font-weight:700;">Public Config Only</span>
+          </div>
+          <p style="font-size:0.82rem; color:#4a5568; margin:0;">
+            Set up your brand name, domain, and primary owner email. No private passwords or API secrets are collected here.
+          </p>
           <div>
             <label for="m-site-title" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Website Title *</label>
             <input type="text" id="m-site-title" value="${escapeHTML(this.config.siteTitle)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
           </div>
           <div>
+            <label for="m-site-tagline" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Tagline / Subtitle</label>
+            <input type="text" id="m-site-tagline" value="${escapeHTML(this.config.siteTagline || '')}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+          </div>
+          <div>
             <label for="m-site-domain" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Base Domain *</label>
             <input type="url" id="m-site-domain" value="${escapeHTML(this.config.siteDomain)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
           </div>
-          <div>
-            <label for="m-admin-email" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Primary Admin Email *</label>
-            <input type="email" id="m-admin-email" value="${escapeHTML(this.config.adminEmail)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-support-email" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Support Email *</label>
-            <input type="email" id="m-support-email" value="${escapeHTML(this.config.supportEmail)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label for="m-admin-email" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Primary Admin Email *</label>
+              <input type="email" id="m-admin-email" value="${escapeHTML(this.config.adminEmail)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+            <div>
+              <label for="m-support-email" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Support Email *</label>
+              <input type="email" id="m-support-email" value="${escapeHTML(this.config.supportEmail)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
           </div>
         </div>
       `;
     } else if (this.traditionalStep === 2) {
+      const f = this.config.features || {};
+      const toggleItem = (key, label, desc) => `
+        <label style="display:flex; align-items:flex-start; gap:0.5rem; padding:0.55rem; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc; cursor:pointer;">
+          <input type="checkbox" class="wizard-feature-toggle" data-feature="${key}" ${f[key] !== false ? 'checked' : ''} style="margin-top:3px; cursor:pointer;" />
+          <span>
+            <strong style="display:block; font-size:0.82rem; color:#1a202c;">${label}</strong>
+            <span style="font-size:0.72rem; color:#718096;">${desc}</span>
+          </span>
+        </label>
+      `;
       formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">⚡ Step 2: Real-time NoSQL Database & Google Authentication</h3>
-          <p style="font-size:0.8rem; color:#718096; margin-bottom:0.5rem;">"Connect firestore connections and SSO logins."</p>
-          <div>
-            <label for="m-fb-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Firebase API Key *</label>
-            <input type="text" id="m-fb-key" value="${escapeHTML(this.config.firebaseApiKey)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-fb-project" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Firebase Project ID *</label>
-            <input type="text" id="m-fb-project" value="${escapeHTML(this.config.firebaseProjectId)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-google-id" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Google Client ID *</label>
-            <input type="text" id="m-google-id" value="${escapeHTML(this.config.googleClientId)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-google-secret" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Google Client Secret *</label>
-            <input type="password" id="m-google-secret" value="${escapeHTML(this.config.googleClientSecret)}" required style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-google-service-token" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Google Service Account Token *</label>
-            <textarea id="m-google-service-token" required style="width:100%; height:50px; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box; font-family:monospace;">${escapeHTML(this.config.googleServiceAccountToken)}</textarea>
+        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <h3 style="margin:0; color:var(--theme-color-primary, #2b6cb0);">🎛️ Step 2: Choose Your Optional Modules (On/Off)</h3>
+          <p style="font-size:0.8rem; color:#4a5568; margin:0;">
+            <strong>Core Services</strong> (Auth/RBAC, Router, Theme Engine, Legal Pages, Home/About/Contact, Admin Panel) are always active. Toggle any optional module below — Step 4 will only ask for Cloudflare secrets matching what you turn ON.
+          </p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.55rem;">
+            ${toggleItem('shop', '🛒 E-Commerce Shop & Cart', 'Storefront, cart, Stripe checkout')}
+            ${toggleItem('events', '🎟️ Events & Ticketing', 'Live events, seats, RSVPs')}
+            ${toggleItem('education', '🎓 Education / LMS', 'Courses, worksheets, member lessons')}
+            ${toggleItem('podcast', '🎙️ Podcast Hub', 'Episodes & audio player')}
+            ${toggleItem('docs', '📚 Documentation Portal', 'Guides & knowledge base')}
+            ${toggleItem('videoPortal', '🎬 Video Streaming Portal', 'Video library & streams')}
+            ${toggleItem('photoGallery', '🖼️ Photo Gallery', 'Visual portfolio & showcase')}
+            ${toggleItem('webRadioPlayer', '📻 Sticky Web Radio', 'Persistent bottom audio broadcaster')}
+            ${toggleItem('chatWidget', '💬 AI Chat Copilot Widget', 'Floating Gemini AI assistant')}
+            ${toggleItem('aiSparkAgent', '⚡ Gemini Spark (AI COO)', 'Autonomous ops & VA oversight')}
+            ${toggleItem('imagenAiGenerator', '🎨 AI Image Studio', 'Imagen hero & product mockups')}
+            ${toggleItem('googleReviews', '⭐ Google Reviews Widget', 'Live Google Business testimonials')}
+            ${toggleItem('web3CryptoCheckout', '🪙 Web3 Crypto Checkout', 'Optional crypto payment toggle')}
+            ${toggleItem('adSenseUnits', '📰 Google AdSense Units', 'Display ads for non-members')}
+            ${toggleItem('vaHub', '👥 VA Hub & Wise Payroll', 'OnlineJobs.ph + Wise payouts')}
+            ${toggleItem('marketingWorkflows', '📧 Email Marketing Studio', 'Campaigns & automated drips')}
+            ${toggleItem('securityScanners', '🛡️ Security Scanner', 'VirusTotal & OWASP ZAP audits')}
+            ${toggleItem('telephony', '📞 Telephony (SMS / Voice)', 'Twilio / Telnyx AI calls & SMS')}
           </div>
         </div>
       `;
     } else if (this.traditionalStep === 3) {
       formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">🧠 Step 3: AI Intelligence Models</h3>
-          <div>
-            <label for="m-gemini-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Gemini API Key</label>
-            <input type="password" id="m-gemini-key" value="${escapeHTML(this.config.geminiApiKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="margin:0; color:var(--theme-color-primary, #2b6cb0);">🌐 Step 3: Client-Safe Public Identifiers</h3>
+            <span style="font-size:0.72rem; background:#f0fff4; color:#22543d; padding:3px 8px; border-radius:12px; font-weight:700;">Zero Secrets Stored</span>
           </div>
-          <div>
-            <label for="m-openai-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">OpenAI API Key</label>
-            <input type="password" id="m-openai-key" value="${escapeHTML(this.config.openaiApiKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+          <p style="font-size:0.8rem; color:#4a5568; margin:0;">
+            These IDs are designed to be public in browsers (Firebase Web Config, Stripe Publishable Key, GA4 ID). All private secret keys (<code>sk_live_...</code>, <code>GEMINI_API_KEY</code>, etc.) go strictly into Cloudflare in Step 4.
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label for="m-fb-project" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Firebase Project ID</label>
+              <input type="text" id="m-fb-project" placeholder="my-firebase-project" value="${escapeHTML(this.config.firebaseProjectId)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+            <div>
+              <label for="m-fb-key" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Firebase Web API Key (Public)</label>
+              <input type="text" id="m-fb-key" placeholder="AIzaSy..." value="${escapeHTML(this.config.firebaseApiKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
           </div>
-          <div>
-            <label for="m-preferred-model" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Preferred Model</label>
-            <select id="m-preferred-model" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;">
-              <option value="gemini" ${this.config.preferredModel === 'gemini' ? 'selected' : ''}>Google Gemini</option>
-              <option value="openai" ${this.config.preferredModel === 'openai' ? 'selected' : ''}>OpenAI GPT-4</option>
-            </select>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label for="m-google-id" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Google OAuth Client ID (Public)</label>
+              <input type="text" id="m-google-id" placeholder="12345.apps.googleusercontent.com" value="${escapeHTML(this.config.googleClientId)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+            <div>
+              <label for="m-ga4-id" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">GA4 Measurement ID</label>
+              <input type="text" id="m-ga4-id" placeholder="G-XXXXXXXXXX" value="${escapeHTML(this.config.ga4Id)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label for="m-stripe-pub" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Stripe Publishable Key (pk_live_...)</label>
+              <input type="text" id="m-stripe-pub" placeholder="pk_live_..." value="${escapeHTML(this.config.stripePublishableKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+            <div>
+              <label for="m-stripe-price" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Stripe Membership Price ID</label>
+              <input type="text" id="m-stripe-price" placeholder="price_..." value="${escapeHTML(this.config.stripeMembershipPriceId)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label for="m-twilio-phone" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Public Support Phone Number</label>
+              <input type="text" id="m-twilio-phone" placeholder="+15551234567" value="${escapeHTML(this.config.twilioPhoneNumber || this.config.telnyxPhoneNumber)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
+            <div>
+              <label for="m-looker-url" style="font-weight:bold; font-size:0.82rem; display:block; margin-bottom:4px;">Looker Studio Embed URL (Optional)</label>
+              <input type="url" id="m-looker-url" placeholder="https://lookerstudio.google.com/embed/..." value="${escapeHTML(this.config.lookerUrl)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+            </div>
           </div>
         </div>
       `;
     } else if (this.traditionalStep === 4) {
+      const { items, cliScript } = this.getRequiredCloudflareSecrets();
       formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">💳 Step 4: E-Commerce & Payouts (Stripe / Wise / Crypto)</h3>
-          <div>
-            <label for="m-stripe-sec" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Stripe Secret Key</label>
-            <input type="password" id="m-stripe-sec" value="${escapeHTML(this.config.stripeSecretKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <h3 style="margin:0; color:var(--theme-color-primary, #2b6cb0);">☁️ Step 4: Create Cloudflare Pages & Add Encrypted Secrets</h3>
+          <div style="background:#fff5f5; border:1px solid #feb2b2; color:#9b2c2c; padding:0.7rem; border-radius:6px; font-size:0.78rem; line-height:1.45;">
+            <strong>🔒 Security Rule:</strong> Foundation NEVER stores private API keys in your browser or public Firestore. Add them directly as <strong>Encrypted Secrets (<code>secret_text</code>)</strong> in Cloudflare Pages so they stay server-side and survive every Git deploy.
           </div>
-          <div>
-            <label for="m-stripe-pub" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Stripe Publishable Key</label>
-            <input type="text" id="m-stripe-pub" value="${escapeHTML(this.config.stripePublishableKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:0.8rem; font-size:0.8rem; line-height:1.5;">
+            <strong style="display:block; margin-bottom:4px; color:#1e293b;">1. Create Free Cloudflare Account & Connect GitHub</strong>
+            <ol style="margin:0; padding-left:1.25rem; color:#334155;">
+              <li>Sign up free at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener noreferrer" style="color:#2b6cb0; font-weight:bold;">dash.cloudflare.com</a>.</li>
+              <li>Go to <strong>Workers &amp; Pages → Create → Pages → Connect to Git</strong> and select your forked repository.</li>
+              <li>Set <strong>Build command</strong>: <em>(leave empty)</em> and <strong>Build output directory</strong>: <code>./</code>, then click <strong>Save and Deploy</strong>.</li>
+            </ol>
           </div>
-          <div>
-            <label for="m-stripe-webhook" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Stripe Webhook Secret</label>
-            <input type="password" id="m-stripe-webhook" value="${escapeHTML(this.config.stripeWebhookSecret)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <label for="m-cf-project" style="font-weight:bold; font-size:0.82rem;">Cloudflare Pages Project Name:</label>
+            <input type="text" id="m-cf-project" value="${escapeHTML(this.config.cloudflareProjectName || 'foundation')}" style="width:180px; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-family:monospace;" />
+            <button type="button" id="btn-copy-cf-cli" style="padding:6px 12px; font-size:0.78rem; font-weight:bold; background:#0f172a; color:#f8fafc; border:none; border-radius:6px; cursor:pointer;">📋 Copy Wrangler Secret Commands</button>
           </div>
-          <div>
-            <label for="m-stripe-price" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Stripe Price ID</label>
-            <input type="text" id="m-stripe-price" value="${escapeHTML(this.config.stripeMembershipPriceId)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-wise-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Wise API Key (Optional Payouts)</label>
-            <input type="password" id="m-wise-key" value="${escapeHTML(this.config.wiseApiKey || '')}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-wise-profile" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Wise Profile ID (Optional)</label>
-            <input type="text" id="m-wise-profile" value="${escapeHTML(this.config.wiseProfileId || '')}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-        </div>
-      `;
-    } else if (this.traditionalStep === 5) {
-      formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">📞 Step 5: Comms & Telephony</h3>
-          <div>
-            <label for="m-telnyx-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Telnyx API Key</label>
-            <input type="password" id="m-telnyx-key" value="${escapeHTML(this.config.telnyxApiKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-telnyx-pubkey" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Telnyx Webhook Public Key</label>
-            <input type="text" id="m-telnyx-pubkey" value="${escapeHTML(this.config.telnyxPublicKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-telnyx-phone" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Telnyx Phone Number</label>
-            <input type="text" id="m-telnyx-phone" value="${escapeHTML(this.config.telnyxPhoneNumber)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-twilio-sid" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Twilio SID</label>
-            <input type="text" id="m-twilio-sid" value="${escapeHTML(this.config.twilioAccountSid)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-twilio-token" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Twilio Auth Token</label>
-            <input type="password" id="m-twilio-token" value="${escapeHTML(this.config.twilioAuthToken)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-        </div>
-      `;
-    } else if (this.traditionalStep === 6) {
-      formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">🛡️ Step 6: Cyber Security Vault</h3>
-          <div>
-            <label for="m-vt-key" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">VirusTotal API Key</label>
-            <input type="password" id="m-vt-key" value="${escapeHTML(this.config.vtApiKey)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
-          </div>
-          <div>
-            <label for="m-zap-endpoint" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">OWASP ZAP Endpoint</label>
-            <input type="url" id="m-zap-endpoint" value="${escapeHTML(this.config.zapEndpoint)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+
+          <div style="background:#0f172a; color:#e2e8f0; border-radius:6px; padding:0.75rem; font-family:monospace; font-size:0.74rem; max-height:145px; overflow-y:auto; white-space:pre;">${escapeHTML(cliScript)}</div>
+
+          <details style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:0.65rem; font-size:0.78rem;">
+            <summary style="cursor:pointer; font-weight:bold; color:#1e293b;">Or add secrets via Cloudflare Dashboard UI (${items.length} keys for your enabled modules)</summary>
+            <p style="margin:6px 0; color:#475569;">In Cloudflare Dashboard: <strong>Pages Project → Settings → Variables and Secrets → Add → Type: Secret (Encrypt)</strong>:</p>
+            <ul style="margin:0; padding-left:1.2rem; color:#334155;">
+              ${items.map(i => `<li><code>${escapeHTML(i.key)}</code> — <em>${escapeHTML(i.group)}</em>: ${escapeHTML(i.note)}</li>`).join('')}
+            </ul>
+          </details>
+
+          <div style="padding-top:0.5rem; border-top:1px dashed #cbd5e0; display:flex; flex-direction:column; gap:0.5rem;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+              <span style="font-size:0.8rem; color:#334155;">Already bound secrets on Cloudflare Pages? Verify live server health now:</span>
+              <button type="button" id="btn-test-step-connection" data-provider="all" style="padding:7px 14px; font-size:0.82rem; font-weight:bold; background:#2b6cb0; color:white; border:none; border-radius:6px; cursor:pointer;">
+                🔌 Verify All Cloudflare Secrets
+              </button>
+            </div>
+            <div id="wizard-conn-status" style="display:none; padding:0.75rem; border-radius:6px; font-size:0.8rem; line-height:1.5;"></div>
           </div>
         </div>
       `;
     } else {
+      const enabledCount = Object.values(this.config.features || {}).filter(Boolean).length;
+      const totalCount = Object.keys(this.config.features || {}).length;
+      const verifiedServices = Object.entries(this.serverHealth || {}).filter(([, ok]) => ok).map(([k]) => k);
       formContent = `
-        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 1rem;">
-          <h3 style="margin-top:0; color:var(--theme-color-primary, #2b6cb0);">📊 Step 7: Analytics & SEO Settings</h3>
-          <div>
-            <label for="m-ga4-id" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">GA4 Measurement ID</label>
-            <input type="text" id="m-ga4-id" value="${escapeHTML(this.config.ga4Id)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+        <div class="form-group-set" style="display: flex; flex-direction: column; gap: 0.9rem;">
+          <h3 style="margin:0; color:var(--theme-color-accent, #2f855a);">✅ Step 5: Review Safe Blueprint & Launch</h3>
+          <p style="font-size:0.84rem; color:#4a5568; margin:0;">
+            Your site configuration contains <strong>zero sensitive API keys</strong>. All public branding, enabled modules, and client IDs are ready to save.
+          </p>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1rem; font-size:0.84rem; display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+            <div><strong>Brand Title:</strong> ${escapeHTML(this.config.siteTitle)}</div>
+            <div><strong>Domain:</strong> ${escapeHTML(this.config.siteDomain)}</div>
+            <div><strong>Admin Email:</strong> ${escapeHTML(this.config.adminEmail)}</div>
+            <div><strong>Optional Modules:</strong> ${enabledCount} / ${totalCount} Enabled</div>
+            <div><strong>Firebase Project:</strong> ${escapeHTML(this.config.firebaseProjectId || 'Using Cloudflare Public Config')}</div>
+            <div><strong>Cloudflare Secrets Verified:</strong> ${verifiedServices.length > 0 ? verifiedServices.join(', ') : 'Run Step 4 verify anytime'}</div>
           </div>
-          <div>
-            <label for="m-looker-url" style="font-weight:bold; font-size:0.85rem; display:block; margin-bottom:4px;">Looker Studio Embed URL</label>
-            <input type="url" id="m-looker-url" value="${escapeHTML(this.config.lookerUrl)}" style="width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; box-sizing:border-box;" />
+          <div style="background:#f0fff4; border:1px solid #9ae6b4; color:#22543d; padding:0.75rem; border-radius:6px; font-size:0.82rem;">
+            Click <strong>"✨ Finish Installation &amp; Lock State"</strong> in the bottom-right corner to save your safe configuration and open your platform. You can adjust any module, theme token, plugin, or setting anytime from <strong>/admin</strong>.
           </div>
         </div>
       `;
     }
 
-    const stepProviderMap = {
-      2: 'firebase',
-      3: 'ai',
-      4: 'payments',
-      5: 'telephony',
-      6: 'security',
-      7: 'analytics'
-    };
-
-    const activeProvider = stepProviderMap[this.traditionalStep];
-    const testConnectionHtml = activeProvider ? `
-      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px dashed #cbd5e0; display: flex; flex-direction: column; gap: 0.6rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
-          <span style="font-size: 0.8rem; color: #4a5568;">Verify credentials live against backend <code>/api/complete-setup</code> (or local <code>.dev.vars</code>):</span>
-          <button type="button" id="btn-test-step-connection" data-provider="${activeProvider}" style="padding: 7px 14px; font-size: 0.82rem; font-weight: bold; background: #2b6cb0; color: white; border: none; border-radius: 6px; cursor: pointer;">
-            🔌 Test Connection
-          </button>
-        </div>
-        <div id="wizard-conn-status" style="display: none; padding: 0.75rem; border-radius: 6px; font-size: 0.82rem; line-height: 1.5;"></div>
-      </div>
-    ` : '';
-
-    pane.innerHTML = formContent + testConnectionHtml;
+    pane.innerHTML = formContent;
     this.setupTraditionalInputBindings();
 
-    const testBtn = pane.querySelector('#btn-test-step-connection');
-    if (testBtn && activeProvider) {
-      testBtn.onclick = async (e) => {
-        e.preventDefault();
-        await this.testStepConnection(activeProvider);
+    const copyBtn = pane.querySelector('#btn-copy-cf-cli');
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        const { cliScript } = this.getRequiredCloudflareSecrets();
+        try {
+          await navigator.clipboard.writeText(cliScript);
+          toast.success('Copied Wrangler secret commands to clipboard!');
+        } catch {
+          toast.info('Select and copy the commands directly from the box.');
+        }
       };
     }
+
+    const testBtn = pane.querySelector('#btn-test-step-connection');
+    if (testBtn) {
+      testBtn.onclick = async (e) => {
+        e.preventDefault();
+        await this.testStepConnection(testBtn.getAttribute('data-provider') || 'all');
+      };
+    }
+    this.updateBlueprintDisplay();
   }
 
   /**
-   * Pings /api/complete-setup with action='test_connection' to diagnose entered or .dev.vars keys.
+   * Pings /api/complete-setup with action='test_connection' to diagnose live Cloudflare Pages secrets
+   * without transmitting private API secrets from the browser.
    */
-  async testStepConnection(provider) {
+  async testStepConnection(provider = 'all') {
     const statusBox = this.querySelector('#wizard-conn-status');
     const btn = this.querySelector('#btn-test-step-connection');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = 'Testing...';
+      btn.textContent = 'Verifying Cloudflare Secrets...';
     }
     if (statusBox) {
       statusBox.style.display = 'block';
       statusBox.style.background = '#ebf8ff';
       statusBox.style.border = '1px solid #90cdf4';
       statusBox.style.color = '#2c5282';
-      statusBox.textContent = `Pinging backend diagnostics for "${provider}"...`;
+      statusBox.textContent = `Checking live Cloudflare Pages secrets for "${provider}"...`;
     }
 
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      try {
+        const idToken = await authManager.getIdToken?.();
+        if (idToken) headers.Authorization = `Bearer ${idToken}`;
+      } catch { /* optional for initial setup check */ }
+
       const res = await fetch('/api/complete-setup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           action: 'test_connection',
           provider,
@@ -1437,16 +1506,7 @@ export class MasterSetupWizard extends HTMLElement {
             firebaseApiKey: this.config.firebaseApiKey,
             firebaseProjectId: this.config.firebaseProjectId,
             googleClientId: this.config.googleClientId,
-            geminiApiKey: this.config.geminiApiKey,
-            openaiApiKey: this.config.openaiApiKey,
-            stripeSecretKey: this.config.stripeSecretKey,
             stripePublishableKey: this.config.stripePublishableKey,
-            wiseApiKey: this.config.wiseApiKey,
-            twilioAccountSid: this.config.twilioAccountSid,
-            twilioAuthToken: this.config.twilioAuthToken,
-            telnyxApiKey: this.config.telnyxApiKey,
-            vtApiKey: this.config.vtApiKey,
-            zapEndpoint: this.config.zapEndpoint,
             ga4Id: this.config.ga4Id,
             lookerUrl: this.config.lookerUrl
           }
@@ -1455,29 +1515,17 @@ export class MasterSetupWizard extends HTMLElement {
 
       const contentType = res.headers.get('content-type') || '';
       if (!res.ok || !contentType.includes('application/json')) {
-        // Static host fallback (e.g., GitHub Pages where /api/* serverless functions do not run)
-        const localOk =
-          (provider === 'firebase' && isRealCredential(this.config.firebaseApiKey) && isRealCredential(this.config.firebaseProjectId)) ||
-          (provider === 'ai' && (isRealCredential(this.config.geminiApiKey) || isRealCredential(this.config.openaiApiKey))) ||
-          (provider === 'payments' && (/^(sk|rk)_(test|live)_/.test(this.config.stripeSecretKey || '') && /^pk_(test|live)_/.test(this.config.stripePublishableKey || '') || isRealCredential(this.config.wiseApiKey))) ||
-          (provider === 'telephony' && (isRealCredential(this.config.telnyxApiKey) || (isRealCredential(this.config.twilioAccountSid) && isRealCredential(this.config.twilioAuthToken)))) ||
-          (provider === 'security' && (isRealCredential(this.config.vtApiKey) || /^https?:\/\//i.test(this.config.zapEndpoint || ''))) ||
-          (provider === 'analytics' && (/^G-[A-Z0-9]+$/i.test(this.config.ga4Id || '') || /^https:\/\//i.test(this.config.lookerUrl || '')));
-
         const staticData = {
-          ok: localOk,
+          ok: false,
           provider,
           source: 'static-client',
-          message: localOk
-            ? 'Format validated locally (Static host / GitHub Pages mode — deploy to Cloudflare Pages for live server verification).'
-            : `Missing or invalid credentials for "${provider}" (Static host mode).`,
+          message: 'Serverless /api/complete-setup is not running on this host yet. Deploy to Cloudflare Pages and re-run verification.'
         };
-
         if (statusBox) {
-          statusBox.style.background = localOk ? '#f0fff4' : '#fff5f5';
-          statusBox.style.border = `1px solid ${localOk ? '#9ae6b4' : '#feb2b2'}`;
-          statusBox.style.color = localOk ? '#22543d' : '#9b2c2c';
-          statusBox.innerHTML = `<strong>${localOk ? '✅ Format Verified (Static Mode)' : '❌ Check Failed'}:</strong> ${escapeHTML(staticData.message)}`;
+          statusBox.style.background = '#fffaf0';
+          statusBox.style.border = '1px solid #fbd38d';
+          statusBox.style.color = '#975a16';
+          statusBox.innerHTML = `<strong>☁️ Deploy to Cloudflare First:</strong> ${escapeHTML(staticData.message)}`;
         }
         return staticData;
       }
@@ -1485,20 +1533,34 @@ export class MasterSetupWizard extends HTMLElement {
       const data = await res.json();
       const passed = Boolean(res.ok && data.ok);
 
-      if (statusBox) {
-        statusBox.style.background = passed ? '#f0fff4' : '#fff5f5';
-        statusBox.style.border = `1px solid ${passed ? '#9ae6b4' : '#feb2b2'}`;
-        statusBox.style.color = passed ? '#22543d' : '#9b2c2c';
-        const checksHtml = Array.isArray(data.checks)
-          ? `<ul style="margin: 6px 0 0 0; padding-left: 18px;">${data.checks.map(c => `<li>${c.pass ? '✅' : (c.optional ? '⚪' : '❌')} ${escapeHTML(c.label)}</li>`).join('')}</ul>`
-          : '';
-        statusBox.innerHTML = `<strong>${passed ? '✅ Connected' : '❌ Check Failed'}:</strong> ${escapeHTML(data.message || 'Diagnostic complete.')}${checksHtml}`;
+      if (data.results && typeof data.results === 'object') {
+        Object.entries(data.results).forEach(([group, info]) => {
+          this.serverHealth[group] = Boolean(info?.ok);
+        });
+      } else if (provider !== 'all') {
+        this.serverHealth[provider] = passed;
       }
 
+      if (statusBox) {
+        statusBox.style.background = passed ? '#f0fff4' : '#fffaf0';
+        statusBox.style.border = `1px solid ${passed ? '#9ae6b4' : '#fbd38d'}`;
+        statusBox.style.color = passed ? '#22543d' : '#744210';
+        let detailHtml = '';
+        if (data.results && typeof data.results === 'object') {
+          detailHtml = `<ul style="margin:6px 0 0 0; padding-left:18px;">` + Object.entries(data.results).map(([k, v]) =>
+            `<li>${v?.ok ? '✅' : '⚪'} <strong>${escapeHTML(k.toUpperCase())}</strong>: ${escapeHTML(v?.message || (v?.ok ? 'Connected' : 'Not configured yet'))}</li>`
+          ).join('') + `</ul>`;
+        } else if (Array.isArray(data.checks)) {
+          detailHtml = `<ul style="margin:6px 0 0 0; padding-left:18px;">${data.checks.map(c => `<li>${c.pass ? '✅' : (c.optional ? '⚪' : '❌')} ${escapeHTML(c.label)}</li>`).join('')}</ul>`;
+        }
+        statusBox.innerHTML = `<strong>${passed ? '✅ Cloudflare Secrets Verified' : 'ℹ️ Partial / Pending Secrets'}:</strong> ${escapeHTML(data.message || 'Diagnostic complete.')}${detailHtml}`;
+      }
+
+      this.updateBlueprintDisplay();
       if (passed) {
-        toast.success(`${provider.toUpperCase()} connection verified!`);
+        toast.success('Cloudflare encrypted secrets verified live!');
       } else {
-        toast.warning(`${provider.toUpperCase()} check needs valid credentials.`);
+        toast.info('Live check complete — see which optional secrets remain unconfigured.');
       }
       return data;
     } catch (err) {
@@ -1506,45 +1568,31 @@ export class MasterSetupWizard extends HTMLElement {
         statusBox.style.background = '#fff5f5';
         statusBox.style.border = '1px solid #feb2b2';
         statusBox.style.color = '#9b2c2c';
-        statusBox.textContent = `Offline/Network Error: ${err.message}. Start local backend with "npm run dev" to test live endpoints.`;
+        statusBox.textContent = `Offline/Network Error: ${err.message}. Deploy to Cloudflare Pages or run "npm run dev" to verify live.`;
       }
       return { ok: false, error: err.message };
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '🔌 Test Connection';
+        btn.textContent = '🔌 Verify All Cloudflare Secrets';
       }
     }
   }
 
   setupTraditionalInputBindings() {
-    // Bind change/input handlers to instantly sync traditional fields with this.config state object
     const fieldsToMap = {
       'm-site-title': 'siteTitle',
+      'm-site-tagline': 'siteTagline',
       'm-site-domain': 'siteDomain',
       'm-admin-email': 'adminEmail',
       'm-support-email': 'supportEmail',
+      'm-cf-project': 'cloudflareProjectName',
       'm-fb-key': 'firebaseApiKey',
       'm-fb-project': 'firebaseProjectId',
       'm-google-id': 'googleClientId',
-      'm-google-secret': 'googleClientSecret',
-      'm-google-service-token': 'googleServiceAccountToken',
-      'm-gemini-key': 'geminiApiKey',
-      'm-openai-key': 'openaiApiKey',
-      'm-preferred-model': 'preferredModel',
-      'm-stripe-sec': 'stripeSecretKey',
       'm-stripe-pub': 'stripePublishableKey',
-      'm-stripe-webhook': 'stripeWebhookSecret',
       'm-stripe-price': 'stripeMembershipPriceId',
-      'm-wise-key': 'wiseApiKey',
-      'm-wise-profile': 'wiseProfileId',
-      'm-telnyx-key': 'telnyxApiKey',
-      'm-telnyx-pubkey': 'telnyxPublicKey',
-      'm-telnyx-phone': 'telnyxPhoneNumber',
-      'm-twilio-sid': 'twilioAccountSid',
-      'm-twilio-token': 'twilioAuthToken',
-      'm-vt-key': 'vtApiKey',
-      'm-zap-endpoint': 'zapEndpoint',
+      'm-twilio-phone': 'twilioPhoneNumber',
       'm-ga4-id': 'ga4Id',
       'm-looker-url': 'lookerUrl'
     };
@@ -1554,9 +1602,23 @@ export class MasterSetupWizard extends HTMLElement {
       if (el) {
         el.oninput = () => {
           this.config[configKey] = el.value.trim();
+          if (elId === 'm-cf-project') {
+            const pre = this.querySelector('#traditional-form-pane div[style*="font-family:monospace"]');
+            if (pre) pre.textContent = this.getRequiredCloudflareSecrets().cliScript;
+          }
           this.updateBlueprintDisplay();
         };
       }
+    });
+
+    this.querySelectorAll('.wizard-feature-toggle').forEach((chk) => {
+      chk.onchange = () => {
+        const key = chk.getAttribute('data-feature');
+        if (key) {
+          this.config.features[key] = chk.checked;
+          this.updateBlueprintDisplay();
+        }
+      };
     });
   }
 
@@ -1726,11 +1788,17 @@ export class MasterSetupWizard extends HTMLElement {
       };
     }
 
-    // Cancel / Exit Onboarding
+    // Cancel / Exit Onboarding -> allow browsing public preview instead of leaving <main> blank
     this.querySelector('#cancel-wizard-btn').onclick = (e) => {
       e.preventDefault();
       if (window.__FOUNDATION_DEV_BYPASS__ || confirm('Are you sure you want to exit? All unsaved credentials might be lost.')) {
+        try {
+          sessionStorage.setItem('foundation_wizard_dismissed', 'true');
+        } catch { /* ignore */ }
         this.remove();
+        if (window.router) {
+          window.router.init();
+        }
       }
     };
 
@@ -1745,13 +1813,22 @@ export class MasterSetupWizard extends HTMLElement {
   }
 
   async finishSetup() {
-    const currentGlobal = configManager.current || {};
-    const finalConfig = {
+    const currentGlobal = sanitizePublicConfig(configManager.current || {});
+    const finalConfig = sanitizePublicConfig({
       ...currentGlobal,
       siteTitle: this.config.siteTitle || "Foundation Framework",
+      siteTagline: this.config.siteTagline || currentGlobal.siteTagline || "A zero-build web framework",
       siteDomain: this.config.siteDomain || window.location.origin,
       adminEmails: [this.config.adminEmail || "admin@earlalex.com"],
       isInstalled: true,
+      serverHealth: {
+        ...(currentGlobal.serverHealth || {}),
+        ...(this.serverHealth || {})
+      },
+      cloudflare: {
+        ...(currentGlobal.cloudflare || {}),
+        projectName: this.config.cloudflareProjectName || 'foundation'
+      },
       site: {
         companyName: this.config.siteTitle || "Foundation Framework",
         siteName: this.config.siteTitle || "Foundation Framework",
@@ -1771,60 +1848,46 @@ export class MasterSetupWizard extends HTMLElement {
       },
       google: {
         clientId: this.config.googleClientId,
-        clientSecret: this.config.googleClientSecret,
-        serviceAccountToken: this.config.googleServiceAccountToken,
         ownerEmail: this.config.adminEmail,
         consentScreenCompleted: isRealCredential(this.config.googleClientId)
       },
       aiConfig: {
-        geminiApiKey: this.config.geminiApiKey,
-        openaiApiKey: this.config.openaiApiKey,
-        preferredProvider: this.config.preferredModel
+        preferredProvider: this.config.preferredModel || 'gemini'
       },
       chatbot: {
-        ...(configManager.current?.chatbot || {}),
-        enabled: true,
-        openaiApiKey: this.config.openaiApiKey,
-        telnyxApiKey: this.config.telnyxApiKey,
-        telnyxPublicKey: this.config.telnyxPublicKey,
-        telnyxPhoneNumber: this.config.telnyxPhoneNumber,
-        twilioAccountSid: this.config.twilioAccountSid,
-        twilioAuthToken: this.config.twilioAuthToken,
-        twilioPhoneNumber: this.config.twilioPhoneNumber
+        ...(currentGlobal?.chatbot || {}),
+        enabled: this.config.features?.chatWidget !== false,
+        telnyxPhoneNumber: this.config.telnyxPhoneNumber || '',
+        twilioPhoneNumber: this.config.twilioPhoneNumber || ''
       },
       stripe: {
-        ...(configManager.current?.stripe || {}),
-        secretKey: this.config.stripeSecretKey,
-        publishableKey: this.config.stripePublishableKey,
-        webhookSecret: this.config.stripeWebhookSecret,
-        priceId: this.config.stripeMembershipPriceId,
-        isConfigured: isRealCredential(this.config.stripeSecretKey) && isRealCredential(this.config.stripePublishableKey)
+        ...(currentGlobal?.stripe || {}),
+        publishableKey: this.config.stripePublishableKey || '',
+        priceId: this.config.stripeMembershipPriceId || '',
+        isConfigured: Boolean(isRealCredential(this.config.stripePublishableKey) || this.serverHealth?.payments)
       },
       wise: {
-        apiKey: this.config.wiseApiKey,
-        profileId: this.config.wiseProfileId,
-        sandbox: true
-      },
-      virustotal: {
-        apiKey: this.config.vtApiKey
+        ...(currentGlobal?.wise || {}),
+        profileId: this.config.wiseProfileId || ''
       },
       security: {
-        ...(configManager.current.security || {}),
-        zapApiUrl: this.config.zapEndpoint,
-        isConfigured: true
+        ...(currentGlobal?.security || {}),
+        zapApiUrl: this.config.zapEndpoint || currentGlobal?.security?.zapApiUrl || '',
+        isConfigured: Boolean(this.serverHealth?.security)
       },
       analytics: {
-        googleAnalyticsId: this.config.ga4Id
+        googleAnalyticsId: this.config.ga4Id || ''
       },
       thirdParty: {
-        ...(configManager.current.thirdParty || {}),
-        ga4PropertyId: this.config.ga4Id,
-        lookerStudioEmbedUrl: this.config.lookerUrl,
-        googlePlaceId: this.config.googlePlaceId,
-        adsensePublisherId: this.config.adsensePub
+        ...(currentGlobal?.thirdParty || {}),
+        ga4PropertyId: this.config.ga4Id || '',
+        lookerStudioEmbedUrl: this.config.lookerUrl || '',
+        googlePlaceId: this.config.googlePlaceId || '',
+        adsensePublisherId: this.config.adsensePub || ''
       },
       features: {
-        ...this.config.features
+        ...defaultConfig.features,
+        ...(this.config.features || {})
       },
       sectionWizards: {
         section1: true,
@@ -1832,10 +1895,9 @@ export class MasterSetupWizard extends HTMLElement {
         section3: true,
         section4: true
       }
-    };
+    });
 
     try {
-      // 1. Save all credentials to LocalStorage and commit payload to Cloud Firestore
       let saveResult = false;
       try {
         saveResult = await configManager.saveToFirebase(finalConfig);
@@ -1843,9 +1905,8 @@ export class MasterSetupWizard extends HTMLElement {
         console.warn("[MasterSetupWizard] Remote config save deferred/offline:", err);
       }
 
-      // Always write fallback to LocalStorage directly so setup is never blocked by remote timeouts
       try {
-        localStorage.setItem('foundation_config', JSON.stringify(finalConfig));
+        localStorage.setItem('foundation_config', JSON.stringify(sanitizePublicConfig(finalConfig)));
         saveResult = true;
       } catch (lsErr) {
         console.warn("[MasterSetupWizard] LocalStorage fallback write issue:", lsErr);

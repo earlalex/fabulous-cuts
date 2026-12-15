@@ -275,9 +275,36 @@ export async function onRequestPost(context) {
   const senderEmail = (fromEmail && emailRegex.test(fromEmail.trim())) ? fromEmail.trim() : defaultSender;
   const senderName = fromName || env.SITE_TITLE || 'Foundation System';
 
-  // 3. Determine Provider Order
+  // 3. Determine Provider Order (Resend -> Gmail -> MailChannels)
   const primaryProvider = (reqPrimaryProvider || env.PRIMARY_EMAIL_PROVIDER || '').toLowerCase();
-  const prefersGmail = primaryProvider.includes('google') || primaryProvider.includes('gmail');
+
+  const dispatchResend = async () => {
+    if (!env.RESEND_API_KEY) {
+      throw new Error('RESEND_API_KEY unconfigured for Resend API dispatch.');
+    }
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${env.RESEND_API_KEY}`
+      },
+      body: JSON.stringify({
+        from: `${senderName} <${senderEmail}>`,
+        to: [to.trim()],
+        subject: subject || 'Notification',
+        html: html || `<p>${text || ''}</p>`,
+        text: text || undefined
+      })
+    });
+    if (response.ok) {
+      const data = await response.json().catch(() => ({}));
+      return new Response(JSON.stringify({ success: true, provider: 'Resend', id: data.id || null }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    throw new Error(`Resend HTTP ${response.status}`);
+  };
 
   const dispatchMailChannels = async () => {
     const mailchannelsPayload = {
@@ -291,9 +318,14 @@ export async function onRequestPost(context) {
       ]
     };
 
+    const mcHeaders = { 'Content-Type': 'application/json' };
+    if (env.MAILCHANNELS_API_KEY) {
+      mcHeaders['X-Api-Key'] = env.MAILCHANNELS_API_KEY;
+    }
+
     const response = await fetch('https://api.mailchannels.net/tx/v1/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: mcHeaders,
       body: JSON.stringify(mailchannelsPayload)
     });
 
@@ -303,7 +335,7 @@ export async function onRequestPost(context) {
         headers: { 'Content-Type': 'application/json' }
       });
     }
-    throw new Error(await response.text());
+    throw new Error(`MailChannels HTTP ${response.status}`);
   };
 
   const dispatchGmail = async () => {
@@ -320,35 +352,29 @@ export async function onRequestPost(context) {
     throw new Error('Gmail API send returned failure.');
   };
 
-  if (prefersGmail) {
-    try {
-      return await dispatchGmail();
-    } catch (err) {
-      console.warn('[send-email Worker]: Gmail API primary provider failed. Falling back to MailChannels...', err);
-      try {
-        return await dispatchMailChannels();
-      } catch (mcErr) {
-        return new Response(JSON.stringify({ error: `Gmail primary and MailChannels fallback both failed: ${mcErr.message}` }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' }
-        });
-      }
-    }
+  const providerChain = [];
+  if (primaryProvider.includes('google') || primaryProvider.includes('gmail')) {
+    providerChain.push(dispatchGmail, dispatchResend, dispatchMailChannels);
+  } else if (primaryProvider.includes('mailchannels')) {
+    providerChain.push(dispatchMailChannels, dispatchResend, dispatchGmail);
   } else {
+    providerChain.push(dispatchResend, dispatchGmail, dispatchMailChannels);
+  }
+
+  let lastErr = null;
+  for (const attempt of providerChain) {
     try {
-      return await dispatchMailChannels();
+      return await attempt();
     } catch (err) {
-      console.warn('[send-email Worker]: MailChannels primary provider failed. Falling back to Gmail API...', err);
-      try {
-        return await dispatchGmail();
-      } catch (gmailErr) {
-        return new Response(JSON.stringify({ error: `MailChannels primary and Gmail fallback both failed: ${gmailErr.message}` }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' }
-        });
-      }
+      lastErr = err;
+      console.warn('[send-email Worker]: Provider attempt failed, trying next fallback:', err.message);
     }
   }
+
+  return new Response(JSON.stringify({ error: 'All configured email delivery providers failed. Configure RESEND_API_KEY, GOOGLE_SERVICE_ACCOUNT_TOKEN, or MAILCHANNELS_API_KEY.' }), {
+    status: 500,
+    headers: { 'Content-Type': 'application/json' }
+  });
 }
 
 async function sendViaGmailApi(token, to, subject, bodyContent) {

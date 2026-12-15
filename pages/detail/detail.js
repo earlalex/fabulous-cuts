@@ -1,4 +1,10 @@
 // pages/detail/detail.js - Dynamic Publication Details and Interactive Curriculum Course Player
+import { escapeHtml, sanitizeRichHtml, sanitizeCss, sanitizeUrl } from '../../utils/sanitize.js';
+import {
+  evaluateAndAwardProgress,
+  openCertificateModal,
+  getCourseBadgeConfig
+} from '../../core/achievements.js';
 import { contentDB } from '../../core/db.js';
 import { renderContent } from '../../utils/universalRenderer.js';
 import { authManager } from '../../core/auth.js';
@@ -164,6 +170,51 @@ async function initializeCurriculumPlayer(course, resumeParam) {
   });
 
   const totalLessons = allLessons.length;
+  let issuedCertificate = null;
+
+  if (hasUserSession && user?.uid) {
+    const existingCerts = await contentDB.getUserCertificates(user.uid);
+    issuedCertificate = (existingCerts || []).find((c) => c.courseId === course.id) || null;
+  }
+
+  function renderCompletionBanner() {
+    if (!progressBanner) return;
+    let banner = document.getElementById('course-completion-reward-banner');
+    const completedCount = progress.completedLessons?.length || 0;
+    const isComplete = totalLessons > 0 && completedCount >= totalLessons;
+    if (!isComplete) {
+      if (banner) banner.remove();
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'course-completion-reward-banner';
+      banner.style.cssText = 'margin-top: 0.85rem; padding: 0.85rem 1rem; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; color: #166534; font-size: 0.88rem;';
+      progressBanner.appendChild(banner);
+    }
+
+    const courseBadge = getCourseBadgeConfig(course);
+    banner.innerHTML = `
+      <div>
+        <strong>${escapeHtml(courseBadge.icon)} Course Completed!</strong>
+        ${courseBadge.enabled ? `<span style="margin-left: 0.5rem;">Badge Earned: <strong>${escapeHtml(courseBadge.title)}</strong> (+${courseBadge.xp} XP)</span>` : ''}
+        ${issuedCertificate ? `<div style="font-size: 0.75rem; color: #15803d; margin-top: 2px;">Certificate ID: <code>${escapeHtml(issuedCertificate.credentialId)}</code></div>` : ''}
+      </div>
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        ${issuedCertificate ? `<button type="button" id="btn-course-view-cert" style="padding: 6px 12px; background: #0f766e; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer;">🏆 View / Download Certificate</button>` : ''}
+        <button type="button" id="btn-course-open-portal" style="padding: 6px 12px; background: #1e3a8a; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 0.8rem; cursor: pointer;">Account Achievements →</button>
+      </div>
+    `;
+
+    banner.querySelector('#btn-course-view-cert')?.addEventListener('click', () => {
+      if (issuedCertificate) openCertificateModal(issuedCertificate);
+    });
+    banner.querySelector('#btn-course-open-portal')?.addEventListener('click', () => {
+      sessionStorage.setItem('foundation_account_initial_tab', 'achievements');
+      window.router?.navigateTo('/account');
+    });
+  }
 
   function updateProgressBar() {
     const completedCount = progress.completedLessons?.length || 0;
@@ -174,6 +225,7 @@ async function initializeCurriculumPlayer(course, resumeParam) {
 
     if (percentageLabel) percentageLabel.textContent = `${percentage}% Complete (${completedCount} of ${totalLessons} lessons)`;
     if (indicator) indicator.style.width = `${percentage}%`;
+    renderCompletionBanner();
   }
 
   updateProgressBar();
@@ -335,7 +387,7 @@ async function initializeCurriculumPlayer(course, resumeParam) {
     if (lesson.contentType === 'rich-text') {
       const bodyText = lesson.body || '';
       const paragraphs = bodyText.split('\n').filter(p => p.trim());
-      const bodyHtml = paragraphs.map(p => `<p style="line-height: 1.75; margin-bottom: 1.25rem; font-size: 1.05rem; color: #2d3748;">${p}</p>`).join('');
+      const bodyHtml = paragraphs.map(p => `<p style="line-height: 1.75; margin-bottom: 1.25rem; font-size: 1.05rem; color: #2d3748;">${escapeHtml(p)}</p>`).join('');
       contentHtml += `
         <div class="lesson-body-content" style="margin-bottom: 2rem;">
           ${bodyHtml || '<p style="font-style:italic; color:#cbd5e0;">No lesson body written yet.</p>'}
@@ -343,17 +395,29 @@ async function initializeCurriculumPlayer(course, resumeParam) {
       `;
     } else if (lesson.contentType === 'grapesjs') {
       contentHtml += `
-        <style>${lesson.compiledCss || ''}</style>
+        <style>${sanitizeCss(lesson.compiledCss || '')}</style>
         <div class="grapesjs-content" style="background: #ffffff; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; line-height: 1.75;">
-          ${lesson.compiledHtml || '<p style="font-style:italic; color:#cbd5e0;">No visual layout created yet.</p>'}
+          ${sanitizeRichHtml(lesson.compiledHtml || '') || '<p style="font-style:italic; color:#cbd5e0;">No visual layout created yet.</p>'}
         </div>
       `;
     } else if (lesson.contentType === 'video') {
-      contentHtml += `
-        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 2rem; background: black;">
-          <iframe src="${lesson.videoUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ'}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allowfullscreen></iframe>
-        </div>
-      `;
+      const safeVideoUrl = sanitizeUrl(lesson.videoUrl, './assets/sample-media/foundation-sample-video-demo.mp4');
+      const isDirectVideo = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(safeVideoUrl) || safeVideoUrl.includes('/api/media');
+      if (isDirectVideo) {
+        contentHtml += `
+          <div style="border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 2rem; background: #000;">
+            <video controls playsinline preload="metadata" style="width: 100%; max-height: 460px; display: block;">
+              <source src="${escapeHtml(safeVideoUrl)}" type="video/mp4" />
+            </video>
+          </div>
+        `;
+      } else {
+        contentHtml += `
+          <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin-bottom: 2rem; background: black;">
+            <iframe src="${escapeHtml(safeVideoUrl)}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allowfullscreen></iframe>
+          </div>
+        `;
+      }
     } else if (lesson.contentType === 'h5p') {
       const passingScore = lesson.passingScore || 80;
       contentHtml += `
@@ -453,9 +517,21 @@ async function initializeCurriculumPlayer(course, resumeParam) {
 
     toast.success('Awesome work! Lesson completed successfully.');
 
-    // Instant check on course completion!
-    if (progress.overallProgress === 100) {
-      toast.success('🏆 Congratulations! You have fully completed the entire course track! Download your completion badge in your Account Portal.');
+    // Evaluate all Admin-configured achievements, course badge, and verifiable certificate
+    try {
+      const awardResult = await evaluateAndAwardProgress(user, course, progress);
+      for (const ach of awardResult.newlyUnlockedAchievements || []) {
+        toast.success(`${ach.icon || '🏅'} Achievement Unlocked: "${ach.title}" (+${ach.xp || 0} XP)!`);
+      }
+      if (awardResult.newlyIssuedCertificate) {
+        issuedCertificate = awardResult.newlyIssuedCertificate;
+        toast.success(`🏆 Certificate Issued (${issuedCertificate.credentialId})! View or download it above or in your Account Portal.`);
+      } else if (progress.overallProgress === 100 && !issuedCertificate) {
+        const existing = (awardResult.certificates || []).find((c) => c.courseId === course.id);
+        if (existing) issuedCertificate = existing;
+      }
+    } catch (awardErr) {
+      console.warn('[Course Player]: Achievement evaluation failed:', awardErr?.message || awardErr);
     }
 
     // Refresh state

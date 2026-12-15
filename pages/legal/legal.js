@@ -1,5 +1,6 @@
 // pages/legal/legal.js - Dynamic Page Controller for Legal & Compliance Policies
 import { contentDB } from '../../core/db.js';
+import { escapeHtml, sanitizeRichHtml, sanitizeCss } from '../../utils/sanitize.js';
 
 export async function initLegalPage(path) {
   const container = document.getElementById('legal-page-content');
@@ -21,9 +22,9 @@ export async function initLegalPage(path) {
               &larr; Back to Home
             </a>
           </nav>
-          <style>${pageData.compiledCss || ''}</style>
+          <style>${sanitizeCss(pageData.compiledCss || '')}</style>
           <div class="grapesjs-page-content" style="background: #ffffff; border-radius: 8px; overflow: hidden; color: #1a202c; font-family: system-ui, sans-serif;">
-            ${pageData.compiledHtml || ''}
+            ${sanitizeRichHtml(pageData.compiledHtml || '')}
           </div>
         `;
       } else if (pageData.compiledHtml) {
@@ -33,16 +34,16 @@ export async function initLegalPage(path) {
               &larr; Back to Home
             </a>
           </nav>
-          ${pageData.compiledHtml}
+          ${sanitizeRichHtml(pageData.compiledHtml)}
         `;
       } else if (pageData.blocks) {
         // Fallback to block list rendering
         const blocks = pageData.blocks || [];
         const blocksHtml = blocks.map(b => {
           if (b.type === 'heading') {
-            return `<h2 style="font-size: 1.75rem; color: var(--theme-color-primary, #2b6cb0); margin-top: 2rem; margin-bottom: 0.75rem; font-weight: 800; border-bottom: 1px solid var(--theme-color-border, #edf2f7); padding-bottom: 0.5rem;">${b.value}</h2>`;
+            return `<h2 style="font-size: 1.75rem; color: var(--theme-color-primary, #2b6cb0); margin-top: 2rem; margin-bottom: 0.75rem; font-weight: 800; border-bottom: 1px solid var(--theme-color-border, #edf2f7); padding-bottom: 0.5rem;">${escapeHtml(b.value)}</h2>`;
           } else if (b.type === 'paragraph') {
-            return `<p style="line-height: 1.75; font-size: 1.05rem; color: var(--theme-color-text-secondary, #2d3748); margin-bottom: 1.25rem;">${b.value}</p>`;
+            return `<p style="line-height: 1.75; font-size: 1.05rem; color: var(--theme-color-text-secondary, #2d3748); margin-bottom: 1.25rem;">${escapeHtml(b.value)}</p>`;
           } else if (b.type === 'image') {
             return `<div style="text-align: center; margin: 2rem 0;"><img src="${b.value}" alt="${pageData.title}" style="max-width: 100%; border-radius: 8px;" /></div>`;
           } else if (b.type === 'cta') {

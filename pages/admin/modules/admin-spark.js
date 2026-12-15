@@ -74,7 +74,7 @@ async function renderSparkDashboard(container) {
               <span style="display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse 2s infinite;"></span>
               Live Shift Activity Terminal
             </h3>
-            <span style="font-size: 0.75rem; color: #64748b; font-family: monospace;">Gemini-1.5-Flash Pro Engine</span>
+            <span style="font-size: 0.75rem; color: #64748b; font-family: monospace;">Gemini 3.5 Flash COO Engine</span>
           </div>
           <div id="spark-terminal-feed" style="background: #020617; border: 1px solid #1e293b; border-radius: 6px; padding: 1rem; height: 250px; overflow-y: auto; color: #38bdf8; font-family: monospace; font-size: 0.85rem; line-height: 1.6; text-align: left; scroll-behavior: smooth;">
             <p style="color: #64748b;">[00:00:01] System boot complete. Spark COO loaded in standby mode...</p>

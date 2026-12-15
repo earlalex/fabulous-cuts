@@ -1,6 +1,7 @@
 // utils/universalRenderer.js
 import { store } from '../core/store.js';
 import { configManager } from '../core/config.js';
+import { sanitizeRichHtml, sanitizeCss } from './sanitize.js';
 
 // ⚡ Performance Optimizations:
 // Static map for escapeHTML avoids per-character replacement object allocation (~8% faster)
@@ -17,12 +18,14 @@ export function escapeHTML(str) {
   return str.replace(/[&<>'"]/g, (tag) => HTML_ESCAPE_MAP[tag] || tag);
 }
 
-const DANGEROUS_SCHEME_REGEX = /^(?:javascript|data|vbscript):/i;
+const DANGEROUS_SCHEME_REGEX = /^(?:javascript|vbscript):/i;
+const DANGEROUS_DATA_REGEX = /^data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif|svg\+xml)\b)/i;
 
 export function sanitizeUrl(url) {
   if (typeof url !== 'string') return '';
   const trimmed = url.trim();
-  if (DANGEROUS_SCHEME_REGEX.test(trimmed)) {
+  const normalized = trimmed.replace(/[\u0000-\u0020\u007f]+/g, '');
+  if (DANGEROUS_SCHEME_REGEX.test(normalized) || DANGEROUS_DATA_REGEX.test(normalized)) {
     return '#';
   }
   return trimmed;
@@ -211,9 +214,9 @@ export function renderContent(contentData) {
   let bodyContentHTML = '';
   if (contentData.editorType === 'grapesjs') {
     bodyContentHTML = `
-      <style>${contentData.compiledCss || ''}</style>
+      <style>${sanitizeCss(contentData.compiledCss || '')}</style>
       <div class="grapesjs-content" style="background: #ffffff; border-radius: 8px; overflow: hidden;">
-        ${contentData.compiledHtml || ''}
+        ${sanitizeRichHtml(contentData.compiledHtml || '')}
       </div>
     `;
   } else {
@@ -221,9 +224,9 @@ export function renderContent(contentData) {
       let adHtml = "";
       const pIdx = idx + 1; // paragraph index starting at 1
       if (enableInFeed && (pIdx === 3 || pIdx === 7)) {
-        adHtml = `<adsense-unit client-id="${adsClientId}" slot-id="${adsSlotId}" format="auto" responsive="true"></adsense-unit>`;
+        adHtml = `<adsense-unit client-id="${escapeHTML(adsClientId)}" slot-id="${escapeHTML(adsSlotId)}" format="auto" responsive="true"></adsense-unit>`;
       }
-      return `<p style="margin-bottom: 1.5rem;">${p}</p>${adHtml}`;
+      return `<p style="margin-bottom: 1.5rem;">${escapeHTML(p)}</p>${adHtml}`;
     }).join('');
   }
 

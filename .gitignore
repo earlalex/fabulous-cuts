@@ -8,6 +8,7 @@ dist/
 # Test & Verification Outputs
 test-results/
 coverage/
+assets/sample-media/sample-media-manifest.json
 __pycache__/
 **/__pycache__/
 verification/videos/*.webm

@@ -196,46 +196,144 @@ export async function saveUserCourseProgress(userId, courseId, progressData) {
 }
 
 export async function getUserCourseProgress(userId, courseId) {
+  const local = getLocalCourseProgress();
+  const key = `${userId}_${courseId}`;
   const dbInstance = getFirestoreDB();
   if (!dbInstance) {
-    const local = getLocalCourseProgress();
-    const key = `${userId}_${courseId}`;
     return local[key] || null;
   }
 
   try {
     const docRef = doc(dbInstance, USERS_COLLECTION, userId, 'course_progress', courseId);
-    const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? docSnap.data() : null;
+    const docSnap = await withTimeout(getDoc(docRef), 2000);
+    if (docSnap.exists()) return docSnap.data();
+    return local[key] || null;
   } catch (err) {
     console.warn('[DB]: Firestore course progress read error. Falling back to LocalStorage.', err.message);
-    const local = getLocalCourseProgress();
-    const key = `${userId}_${courseId}`;
     return local[key] || null;
   }
 }
 
 export async function getUserAllProgress(userId) {
+  const local = getLocalCourseProgress();
+  const localList = Object.values(local).filter(item => item.userId === userId);
   const dbInstance = getFirestoreDB();
   if (!dbInstance) {
-    const local = getLocalCourseProgress();
-    return Object.values(local).filter(item => item.userId === userId);
+    return localList;
   }
 
   try {
     const colRef = collection(dbInstance, USERS_COLLECTION, userId, 'course_progress');
-    const querySnapshot = await getDocs(colRef);
-    const results = [];
+    const querySnapshot = await withTimeout(getDocs(colRef), 2500);
+    const merged = new Map(localList.map(item => [item.courseId, item]));
     querySnapshot.forEach(docSnap => {
-      results.push(docSnap.data());
+      const data = docSnap.data();
+      if (data?.courseId) merged.set(data.courseId, data);
     });
-    if (results.length > 0) return results;
+    return [...merged.values()];
   } catch (err) {
     console.warn('[DB]: Firestore course progress query error. Falling back to LocalStorage.', err.message);
   }
 
-  const local = getLocalCourseProgress();
-  return Object.values(local).filter(item => item.userId === userId);
+  return localList;
+}
+
+// --- Achievements & Badges Persistence (Local-First + Firestore users/{uid}/achievements) ---
+export async function saveUserAchievement(userId, achievementData) {
+  if (!userId || !achievementData?.id) return null;
+  const payload = {
+    ...achievementData,
+    userId,
+    unlockedAt: achievementData.unlockedAt || new Date().toISOString()
+  };
+
+  const local = getLocalAchievements();
+  const key = `${userId}_${payload.id}`;
+  local[key] = payload;
+  saveLocalAchievements(local);
+
+  const dbInstance = getFirestoreDB();
+  if (!dbInstance) return payload;
+
+  try {
+    const docRef = doc(dbInstance, USERS_COLLECTION, userId, 'achievements', payload.id);
+    await withTimeout(setDoc(docRef, payload, { merge: true }), 2000);
+    return payload;
+  } catch (err) {
+    console.warn('[DB]: Firestore achievement write failed; saved locally.', err.message);
+    return payload;
+  }
+}
+
+export async function getUserAchievements(userId) {
+  if (!userId) return [];
+  const local = getLocalAchievements();
+  const localList = Object.values(local).filter(item => item.userId === userId);
+  const dbInstance = getFirestoreDB();
+  if (!dbInstance) return localList;
+
+  try {
+    const colRef = collection(dbInstance, USERS_COLLECTION, userId, 'achievements');
+    const snap = await withTimeout(getDocs(colRef), 2500);
+    const merged = new Map(localList.map(item => [item.id, item]));
+    snap.forEach(docSnap => {
+      const data = docSnap.data();
+      if (data?.id) merged.set(data.id, data);
+    });
+    return [...merged.values()];
+  } catch (err) {
+    console.warn('[DB]: Firestore achievements query error. Falling back to LocalStorage.', err.message);
+    return localList;
+  }
+}
+
+// --- Issued Certificates Persistence (Local-First + Firestore users/{uid}/certificates) ---
+export async function saveUserCertificate(userId, certificateData) {
+  if (!userId || !certificateData?.id) return null;
+  const payload = {
+    ...certificateData,
+    userId,
+    issuedAt: certificateData.issuedAt || new Date().toISOString()
+  };
+
+  const local = getLocalCertificates();
+  const key = `${userId}_${payload.id}`;
+  local[key] = payload;
+  saveLocalCertificates(local);
+
+  const dbInstance = getFirestoreDB();
+  if (!dbInstance) return payload;
+
+  try {
+    const docRef = doc(dbInstance, USERS_COLLECTION, userId, 'certificates', payload.id);
+    await withTimeout(setDoc(docRef, payload, { merge: true }), 2000);
+    return payload;
+  } catch (err) {
+    console.warn('[DB]: Firestore certificate write failed; saved locally.', err.message);
+    return payload;
+  }
+}
+
+export async function getUserCertificates(userId) {
+  if (!userId) return [];
+  const local = getLocalCertificates();
+  const localList = Object.values(local).filter(item => item.userId === userId);
+  const dbInstance = getFirestoreDB();
+  if (!dbInstance) return localList;
+
+  try {
+    const colRef = collection(dbInstance, USERS_COLLECTION, userId, 'certificates');
+    const snap = await withTimeout(getDocs(colRef), 2500);
+    const merged = new Map(localList.map(item => [item.id, item]));
+    snap.forEach(docSnap => {
+      const data = docSnap.data();
+      if (data?.id) merged.set(data.id, data);
+    });
+    return [...merged.values()];
+  } catch (err) {
+    console.warn('[DB]: Firestore certificates query error. Falling back to LocalStorage.', err.message);
+    return localList;
+  }
 }
 
 // Helpers
@@ -261,4 +359,32 @@ function getLocalCourseProgress() {
 
 function saveLocalCourseProgress(data) {
   localStorage.setItem('foundation_local_course_progress', JSON.stringify(data));
+}
+
+function getLocalAchievements() {
+  try {
+    return JSON.parse(localStorage.getItem('foundation_local_achievements') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalAchievements(data) {
+  try {
+    localStorage.setItem('foundation_local_achievements', JSON.stringify(data));
+  } catch { /* ignore */ }
+}
+
+function getLocalCertificates() {
+  try {
+    return JSON.parse(localStorage.getItem('foundation_local_certificates') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveLocalCertificates(data) {
+  try {
+    localStorage.setItem('foundation_local_certificates', JSON.stringify(data));
+  } catch { /* ignore */ }
 }

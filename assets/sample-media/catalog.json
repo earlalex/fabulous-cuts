@@ -1,0 +1,207 @@
+{
+  "description": "Portable Foundation Framework sample media pack covering all 17 Google Workspace Shared Drive + Cloudflare R2 content slots.",
+  "assets": [
+    {
+      "file": "foundation-sample-logo.jpg",
+      "mime": "image/jpeg",
+      "slot": "site_logo",
+      "title": "Foundation Brand Logo",
+      "expectedFolder": "01_Branding_&_Site_Assets",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-favicon.png",
+      "mime": "image/png",
+      "slot": "site_favicon",
+      "title": "Foundation Site Favicon",
+      "expectedFolder": "01_Branding_&_Site_Assets",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-product.png",
+      "mime": "image/png",
+      "slot": "product_image",
+      "title": "Sovereign Architecture Handbook Cover",
+      "expectedFolder": "02_Products_&_Inventory/Product_Images",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-digital-guide.pdf",
+      "mime": "application/pdf",
+      "slot": "product_digital",
+      "title": "Sovereign Architecture Handbook (Private PDF)",
+      "expectedFolder": "02_Products_&_Inventory/Digital_Downloads",
+      "expectPrivate": true
+    },
+    {
+      "file": "foundation-sample-podcast-ep01.mp3",
+      "mime": "audio/mpeg",
+      "slot": "podcast_episode",
+      "title": "Ep 01: Zero-Build Edge Architecture",
+      "expectedFolder": "03_Podcasts/Episodes",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-podcast-cover.jpg",
+      "mime": "image/jpeg",
+      "slot": "podcast_artwork",
+      "title": "Foundation Podcast Cover Art",
+      "expectedFolder": "03_Podcasts/Artwork",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-radio-show-01.mp3",
+      "mime": "audio/mpeg",
+      "slot": "radio_show",
+      "title": "Sovereign Beats Radio - Show #01",
+      "expectedFolder": "04_Radio_Shows/Shows",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-radio-jingle.mp3",
+      "mime": "audio/mpeg",
+      "slot": "radio_jingle",
+      "title": "Foundation Station ID Jingle",
+      "expectedFolder": "04_Radio_Shows/Jingles_&_Stingers",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-radio-cover.png",
+      "mime": "image/png",
+      "slot": "radio_artwork",
+      "title": "Sovereign Radio Cover Art",
+      "expectedFolder": "04_Radio_Shows/Artwork",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-blog-hero.jpg",
+      "mime": "image/jpeg",
+      "slot": "cms_media",
+      "title": "Modern Sovereign Architecture Hero",
+      "expectedFolder": "05_Content_&_Media/Blog_&_Pages",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-demo.mp4",
+      "mime": "video/mp4",
+      "slot": "video_media",
+      "title": "Foundation Platform VOD Demo (720p H.264)",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-keynote.mp4",
+      "mime": "video/mp4",
+      "slot": "video_media",
+      "title": "Zero-Build Platform Keynote (720p Sample)",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-keynote-poster.jpg",
+      "mime": "image/jpeg",
+      "slot": "video_media",
+      "title": "Zero-Build Platform Keynote Poster",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-architecture.mp4",
+      "mime": "video/mp4",
+      "slot": "video_media",
+      "title": "Sovereign Workspace Architecture (720p Sample)",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-architecture-poster.jpg",
+      "mime": "image/jpeg",
+      "slot": "video_media",
+      "title": "Sovereign Workspace Architecture Poster",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-security.mp4",
+      "mime": "video/mp4",
+      "slot": "video_media",
+      "title": "Zero-Trust Security & RBAC (720p Sample)",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-security-poster.jpg",
+      "mime": "image/jpeg",
+      "slot": "video_media",
+      "title": "Zero-Trust Security & RBAC Poster",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-course-lesson.mp4",
+      "mime": "video/mp4",
+      "slot": "video_media",
+      "title": "Academy Lesson: Edge Media & R2 Streaming (720p Sample)",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-video-course-lesson-poster.jpg",
+      "mime": "image/jpeg",
+      "slot": "video_media",
+      "title": "Academy Lesson Poster",
+      "expectedFolder": "05_Content_&_Media/Videos",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-event-poster.png",
+      "mime": "image/png",
+      "slot": "event_media",
+      "title": "Foundation Live Summit Poster",
+      "expectedFolder": "05_Content_&_Media/Events",
+      "expectPrivate": false
+    },
+    {
+      "file": "foundation-sample-course-module.zip",
+      "mime": "application/zip",
+      "slot": "course_h5p",
+      "title": "Zero-Build Mastery H5P Module 1",
+      "expectedFolder": "05_Content_&_Media/Courses_H5P/course_foundation_101/lesson_01",
+      "expectPrivate": false,
+      "courseId": "course_foundation_101",
+      "lessonId": "lesson_01"
+    },
+    {
+      "file": "foundation-sample-ops-report.csv",
+      "mime": "text/csv",
+      "slot": "report",
+      "title": "Operations Audit Report",
+      "expectedFolder": "06_Operations_&_Logs/Reports",
+      "expectPrivate": true
+    },
+    {
+      "file": "foundation-sample-snapshot.json",
+      "mime": "application/json",
+      "slot": "backup",
+      "title": "Foundation Site Backup Snapshot",
+      "expectedFolder": "06_Operations_&_Logs/Backups",
+      "expectPrivate": true
+    },
+    {
+      "file": "foundation-sample-articles.pdf",
+      "mime": "application/pdf",
+      "slot": "corporate_binder",
+      "title": "Sample Articles of Organization",
+      "expectedFolder": "07_Corporate_Binder/Articles_&_EIN",
+      "expectPrivate": true
+    },
+    {
+      "file": "foundation-sample-receipt.png",
+      "mime": "image/png",
+      "slot": "expense_receipt",
+      "title": "Sample Infrastructure Expense Receipt",
+      "expectedFolder": "07_Corporate_Binder/Receipts_&_Expenses",
+      "expectPrivate": true
+    }
+  ]
+}

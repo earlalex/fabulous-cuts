@@ -1,5 +1,6 @@
 // functions/api/stripe-proxy.js
 // Cloudflare Pages Serverless Proxy for Secure Stripe Client-Side Operations
+import { verifyAdminRequest } from '../../utils/backend-auth.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -7,8 +8,8 @@ export async function onRequestPost(context) {
   const stripeSecretKey = env.STRIPE_SECRET_KEY;
 
   try {
-    // 1. Authenticate Request
-    const authHeader = request.headers.get('Authorization') || '';
+    // 1. Authenticate Request (Fail-Closed: ADMIN_TOKEN or Cryptographically Verified Firebase JWT + Firestore Role)
+    const authHeader = request.headers.get('Authorization') || request.headers.get('X-Admin-Token') || '';
     if (!authHeader) {
       return new Response(JSON.stringify({ error: 'Authorization header missing' }), {
         status: 401,
@@ -16,73 +17,8 @@ export async function onRequestPost(context) {
       });
     }
 
-    let isAuthorized = false;
-    let userEmail = '';
-    let userRole = '';
-
-    const hostname = new URL(request.url).hostname;
-    const isDev = env.ENVIRONMENT === 'development' && (hostname === 'localhost' || hostname === '127.0.0.1');
-
-    // Handle Mock/Test Authorization for offline testing and dev flow
-    if (authHeader.includes('mock_') || authHeader === 'Bearer admin' || authHeader === 'Bearer editor' || authHeader.includes('admin') || authHeader.includes('editor')) {
-      if (isDev) {
-        isAuthorized = true;
-        if (authHeader.includes('admin')) userRole = 'admin';
-        if (authHeader.includes('editor')) userRole = 'editor';
-      }
-    } else {
-      // Decode JWT Firebase Token
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      try {
-        const parts = token.split('.');
-        if (parts.length === 3) {
-          const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-          userEmail = payload.email;
-        }
-      } catch (jwtErr) {
-        console.warn('[Stripe Proxy] JWT Decode failed, trying fallback checks:', jwtErr);
-      }
-
-      // Query Firestore for verification
-      const firebaseProjectId = env.FIREBASE_PROJECT_ID;
-      const firestoreApiKey = env.FIREBASE_API_KEY;
-
-      if (userEmail && firebaseProjectId && firestoreApiKey) {
-        try {
-          // Check config adminEmails first
-          const configRes = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseProjectId}/databases/(default)/documents/settings/config?key=${firestoreApiKey}`);
-          if (configRes.ok) {
-            const configData = await configRes.json();
-            const adminEmails = configData.fields?.adminEmails?.arrayValue?.values?.map(v => v.stringValue) || [];
-            if (adminEmails.includes(userEmail)) {
-              isAuthorized = true;
-              userRole = 'admin';
-            }
-          }
-
-          if (!isAuthorized) {
-            const docId = userEmail.replace(/[@.]/g, '_');
-            const userRes = await fetch(`https://firestore.googleapis.com/v1/projects/${firebaseProjectId}/databases/(default)/documents/users/${docId}?key=${firestoreApiKey}`);
-            if (userRes.ok) {
-              const userData = await userRes.json();
-              const role = userData.fields?.role?.stringValue || '';
-              if (role === 'admin' || role === 'editor') {
-                isAuthorized = true;
-                userRole = role;
-              }
-            }
-          }
-        } catch (dbErr) {
-          console.error('[Stripe Proxy] DB auth verification failed:', dbErr);
-          isAuthorized = false;
-        }
-      } else {
-        // Fail closed when user profile/email or configuration keys are missing
-        isAuthorized = false;
-      }
-    }
-
-    if (!isAuthorized) {
+    const authCheck = await verifyAdminRequest(request, env, { allowEditor: true, allowDevLocalhost: true });
+    if (!authCheck.authorized) {
       return new Response(JSON.stringify({ error: 'Forbidden: Insufficient privileges' }), {
         status: 403,
         headers: { 'Content-Type': 'application/json' }

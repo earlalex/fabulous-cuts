@@ -1,5 +1,7 @@
 // functions/api/complete-setup.js
 // Cloudflare Pages Serverless Endpoint for Master Setup Wizard Completion
+import { getFirebaseAdminAccessToken, getFirestoreAdminHeaders, getGoogleDriveAccessToken } from '../../utils/firebase-admin-edge.js';
+import { verifyAdminRequest } from '../../utils/backend-auth.js';
 
 function b64urlDecode(str) {
   let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -234,16 +236,23 @@ async function handleTestConnection(provider, credentials = {}, env = {}) {
     checks.push({ label: 'Firebase API Key', pass: !!apiKey });
     checks.push({ label: 'Google OAuth Client ID (optional)', pass: !!googleClientId, optional: true });
 
+    let adminToken = null;
+    if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+      adminToken = await getFirebaseAdminAccessToken(env);
+      checks.push({ label: 'Firebase Admin SDK Service Account (OAuth2)', pass: !!adminToken, optional: true });
+    }
+
     if (apiKey && projectId) {
       ok = true;
       // Optional lightweight Firestore REST reachability check for real non-local keys
-      if (apiKey.startsWith('AIza') && !/test|local|sample/i.test(projectId)) {
+      if (apiKey.startsWith('AIza') && !/local|sample/i.test(projectId)) {
         try {
           const ctrl = new AbortController();
           const t = setTimeout(() => ctrl.abort(), 3500);
+          const headers = adminToken ? { Authorization: `Bearer ${adminToken}` } : {};
           const res = await fetch(
             `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/settings/config?key=${encodeURIComponent(apiKey)}`,
-            { signal: ctrl.signal }
+            { headers, signal: ctrl.signal }
           );
           clearTimeout(t);
           // 200, 403 (rules protected), or 404 (doc not created yet) all prove valid Firebase project reachability
@@ -255,12 +264,91 @@ async function handleTestConnection(provider, credentials = {}, env = {}) {
         }
       }
     }
+  } else if (provider === 'all') {
+    const providers = ['firebase', 'workspace', 'ai', 'payments', 'telephony', 'security', 'analytics', 'email'];
+    const services = {};
+    let readyCount = 0;
+    for (const p of providers) {
+      services[p] = await handleTestConnection(p, credentials, env);
+      if (services[p].ok) readyCount++;
+    }
+    return {
+      ok: readyCount > 0,
+      provider: 'all',
+      readyCount,
+      totalProviders: providers.length,
+      services,
+      message: `${readyCount}/${providers.length} service groups verified live.`
+    };
+  } else if (provider === 'workspace' || provider === 'drive') {
+    const sharedDriveId = pick(credentials.googleSharedDriveId, 'GOOGLE_SHARED_DRIVE_ID');
+    const pinnedRootId = pick(credentials.googleDriveRootFolderId, 'GOOGLE_DRIVE_ROOT_FOLDER_ID');
+    const driveToken = await getGoogleDriveAccessToken(env);
+    const hasR2 = !!(env?.MEDIA_BUCKET && typeof env.MEDIA_BUCKET.put === 'function');
+
+    checks.push({ label: 'Service Account Drive OAuth2 Token', pass: !!driveToken });
+    checks.push({ label: 'Google Workspace Shared Drive ID', pass: !!(sharedDriveId || pinnedRootId) });
+    checks.push({ label: 'Cloudflare R2 Public Media CDN (MEDIA_BUCKET)', pass: hasR2, optional: true });
+
+    if (driveToken && sharedDriveId) {
+      try {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/drives/${encodeURIComponent(sharedDriveId)}?fields=id,name`, {
+          headers: { Authorization: `Bearer ${driveToken}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `Google Workspace Shared Drive Live Reachable (HTTP ${res.status})`, pass: res.ok });
+        ok = res.ok;
+      } catch {
+        checks.push({ label: 'Google Workspace Shared Drive Live Ping Failed', pass: false });
+        ok = false;
+      }
+    } else if (driveToken && pinnedRootId) {
+      try {
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(pinnedRootId)}?fields=id,name&supportsAllDrives=true`, {
+          headers: { Authorization: `Bearer ${driveToken}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `Pinned Workspace Folder Live Reachable (HTTP ${res.status})`, pass: res.ok });
+        ok = res.ok;
+      } catch {
+        checks.push({ label: 'Pinned Workspace Folder Live Ping Failed', pass: false });
+        ok = false;
+      }
+    } else {
+      ok = false;
+    }
   } else if (provider === 'ai') {
     const gemini = pick(credentials.geminiApiKey, 'GEMINI_API_KEY');
     const openai = pick(credentials.openaiApiKey, 'OPENAI_API_KEY');
     checks.push({ label: 'Gemini API Key', pass: !!gemini });
     checks.push({ label: 'OpenAI API Key', pass: !!openai, optional: true });
-    ok = !!(gemini || openai);
+    let livePassed = false;
+    if (gemini && (gemini.startsWith('AIza') || gemini.startsWith('AQ.')) && !/test|dummy|mock|valid_format/i.test(gemini)) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(gemini)}`, { signal: AbortSignal.timeout(4000) });
+        checks.push({ label: `Gemini Live API Reachable (HTTP ${res.status})`, pass: res.ok });
+        if (res.ok) livePassed = true;
+      } catch {
+        checks.push({ label: 'Gemini Live API Ping Failed', pass: false });
+      }
+    } else if (gemini) {
+      livePassed = true;
+    }
+    if (openai && openai.startsWith('sk-') && !/test|dummy|mock|valid_format/i.test(openai)) {
+      try {
+        const res = await fetch('https://api.openai.com/v1/models', {
+          headers: { Authorization: `Bearer ${openai}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `OpenAI Live API Reachable (HTTP ${res.status})`, pass: res.ok, optional: !!gemini });
+        if (res.ok) livePassed = true;
+      } catch {
+        checks.push({ label: 'OpenAI Live API Ping Failed', pass: false, optional: !!gemini });
+      }
+    } else if (openai) {
+      livePassed = true;
+    }
+    ok = livePassed;
   } else if (provider === 'payments') {
     const stripeSec = pick(credentials.stripeSecretKey, 'STRIPE_SECRET_KEY');
     const stripePub = pick(credentials.stripePublishableKey, 'STRIPE_PUBLISHABLE_KEY');
@@ -271,23 +359,89 @@ async function handleTestConnection(provider, credentials = {}, env = {}) {
     checks.push({ label: 'Stripe Secret Key (sk_test_/sk_live_)', pass: validStripeSec });
     checks.push({ label: 'Stripe Publishable Key (pk_test_/pk_live_)', pass: validStripePub });
     checks.push({ label: 'Wise Payouts API Key (optional)', pass: !!wiseKey, optional: true });
-    ok = (validStripeSec && validStripePub) || !!wiseKey;
+    if (validStripeSec && !/valid_format|simulated|dummy|mock/i.test(stripeSec) && stripeSec.length >= 24) {
+      try {
+        const res = await fetch('https://api.stripe.com/v1/balance', {
+          headers: { Authorization: `Bearer ${stripeSec}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `Stripe Live Balance API (HTTP ${res.status})`, pass: res.ok });
+        ok = res.ok || !!wiseKey;
+      } catch {
+        checks.push({ label: 'Stripe Live Ping Failed', pass: false });
+        ok = !!wiseKey;
+      }
+    } else {
+      ok = (validStripeSec && validStripePub) || !!wiseKey;
+    }
   } else if (provider === 'telephony') {
     const twilioSid = pick(credentials.twilioAccountSid, 'TWILIO_ACCOUNT_SID');
     const twilioToken = pick(credentials.twilioAuthToken, 'TWILIO_AUTH_TOKEN');
+    const twilioApiKeySid = pick(credentials.twilioApiKeySid, 'TWILIO_API_KEY_SID');
+    const twilioApiKeySecret = pick(credentials.twilioApiKeySecret, 'TWILIO_API_KEY_SECRET');
     const telnyxKey = pick(credentials.telnyxApiKey, 'TELNYX_API_KEY');
 
-    const hasTwilio = !!(twilioSid && twilioToken && /^AC[a-zA-Z0-9]{10,}$/.test(twilioSid));
+    const hasTwilioKeyPair = !!(twilioSid && /^AC[a-zA-Z0-9]{10,}$/.test(twilioSid) && ((twilioApiKeySid && twilioApiKeySecret) || twilioToken));
     const hasTelnyx = !!telnyxKey;
-    checks.push({ label: 'Twilio Account SID & Auth Token', pass: hasTwilio, optional: hasTelnyx });
-    checks.push({ label: 'Telnyx API Key', pass: hasTelnyx, optional: hasTwilio });
-    ok = hasTwilio || hasTelnyx;
+    checks.push({ label: 'Twilio Account SID & API Key / Auth Token', pass: hasTwilioKeyPair, optional: hasTelnyx });
+    checks.push({ label: 'Telnyx API Key', pass: hasTelnyx, optional: hasTwilioKeyPair });
+    let liveOk = hasTwilioKeyPair || hasTelnyx;
+    if (hasTwilioKeyPair && !/dummy|mock|test_format/i.test(twilioSid)) {
+      try {
+        const user = twilioApiKeySid || twilioSid;
+        const pass = twilioApiKeySecret || twilioToken;
+        const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(twilioSid)}/IncomingPhoneNumbers.json?PageSize=1`, {
+          headers: { Authorization: `Basic ${btoa(`${user}:${pass}`)}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `Twilio Live API Reachable (HTTP ${res.status})`, pass: res.ok });
+        liveOk = res.ok || hasTelnyx;
+      } catch {
+        checks.push({ label: 'Twilio Live Ping Failed', pass: false });
+        liveOk = hasTelnyx;
+      }
+    }
+    if (hasTelnyx && !/dummy|mock|test_format/i.test(telnyxKey) && telnyxKey.length >= 20) {
+      try {
+        const res = await fetch('https://api.telnyx.com/v2/balance', {
+          headers: { Authorization: `Bearer ${telnyxKey}` },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `Telnyx Live Balance API (HTTP ${res.status})`, pass: res.ok });
+        liveOk = res.ok || hasTwilioKeyPair;
+      } catch {
+        checks.push({ label: 'Telnyx Live Ping Failed', pass: false });
+      }
+    }
+    ok = liveOk;
   } else if (provider === 'security') {
     const vtKey = pick(credentials.vtApiKey, 'VIRUSTOTAL_API_KEY');
     const zapUrl = credentials.zapEndpoint || env.ZAP_API_BASE_URL || '';
     checks.push({ label: 'VirusTotal API Key', pass: !!vtKey });
     checks.push({ label: 'OWASP ZAP Endpoint URL', pass: /^https?:\/\//i.test(zapUrl), optional: true });
-    ok = !!vtKey || /^https?:\/\//i.test(zapUrl);
+    if (vtKey && !/dummy|mock|test/i.test(vtKey) && vtKey.length >= 32) {
+      try {
+        const res = await fetch('https://www.virustotal.com/api/v3/domains/cloudflare.com', {
+          headers: { 'x-apikey': vtKey },
+          signal: AbortSignal.timeout(4000)
+        });
+        checks.push({ label: `VirusTotal Live API (HTTP ${res.status})`, pass: res.ok });
+        ok = res.ok;
+      } catch {
+        checks.push({ label: 'VirusTotal Live Ping Failed', pass: false });
+        ok = false;
+      }
+    } else {
+      ok = !!vtKey || /^https?:\/\//i.test(zapUrl);
+    }
+  } else if (provider === 'email') {
+    const resend = pick(credentials.resendApiKey, 'RESEND_API_KEY');
+    const gmail = pick(credentials.googleServiceAccountToken, 'GOOGLE_SERVICE_ACCOUNT_TOKEN');
+    const mc = pick(credentials.mailchannelsApiKey, 'MAILCHANNELS_API_KEY');
+    checks.push({ label: 'Resend API Key', pass: !!resend, optional: !!(gmail || mc) });
+    checks.push({ label: 'Google Workspace / Gmail Token', pass: !!gmail, optional: !!(resend || mc) });
+    checks.push({ label: 'MailChannels API Key', pass: !!mc, optional: !!(resend || gmail) });
+    ok = !!(resend || gmail || mc);
   } else if (provider === 'analytics') {
     const ga4 = pick(credentials.ga4Id, 'GA4_MEASUREMENT_ID');
     const looker = credentials.lookerUrl || env.LOOKER_STUDIO_EMBED_URL || '';
@@ -347,6 +501,188 @@ export async function onRequestPost(context) {
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON request body.' }), {
       status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // Handle admin-only cleanup of Fake Filler / placeholder business & owner profiles in Firestore settings/config
+  if (payload?.action === 'clear_placeholder_profiles') {
+    const authCheck = await verifyAdminRequest(request, env || {}, { allowEditor: false, allowDevLocalhost: true });
+    if (!authCheck.authorized) {
+      return new Response(JSON.stringify({ error: 'Forbidden: Admin authorization required.' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    const projectId = env?.FIREBASE_PROJECT_ID;
+    if (!projectId) {
+      return new Response(JSON.stringify({ error: 'FIREBASE_PROJECT_ID is not configured.' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    const adminHeaders = await getFirestoreAdminHeaders(env, { 'Content-Type': 'application/json' });
+    if (!adminHeaders.Authorization) {
+      return new Response(JSON.stringify({ error: 'Firebase Admin service account credentials unavailable.' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    const strVal = (v = '') => ({ stringValue: String(v) });
+    const cleanPatch = {
+      fields: {
+        authorProfile: {
+          mapValue: {
+            fields: {
+              name: strVal(''),
+              role: strVal(''),
+              tagline: strVal(''),
+              avatarUrl: { nullValue: null },
+              signatureUrl: { nullValue: null },
+              shortBio: strVal(''),
+              fullBio: strVal(''),
+              customLinks: { arrayValue: { values: [] } },
+              socials: {
+                mapValue: {
+                  fields: {
+                    github: strVal(''),
+                    twitter: strVal(''),
+                    linkedin: strVal(''),
+                    facebook: strVal(''),
+                    instagram: strVal(''),
+                    tiktok: strVal(''),
+                    youtube: strVal(''),
+                    website: strVal('')
+                  }
+                }
+              }
+            }
+          }
+        },
+        businessProfile: {
+          mapValue: {
+            fields: {
+              legalName: strVal(''),
+              dba: strVal(''),
+              ein: strVal(''),
+              entityType: strVal('llc'),
+              address: strVal(''),
+              city: strVal(''),
+              state: strVal(''),
+              zip: strVal(''),
+              country: strVal(''),
+              email: strVal(''),
+              supportEmail: strVal(''),
+              phone: strVal(''),
+              privacyUrl: strVal('/privacy'),
+              termsUrl: strVal('/terms'),
+              refundUrl: strVal('/refunds'),
+              duns: strVal(''),
+              bankName: strVal(''),
+              bankRouting: strVal(''),
+              bankAccount: strVal(''),
+              naicsCode: strVal(''),
+              naicsDefinition: strVal(''),
+              articlesDocId: { nullValue: null },
+              operatingDocId: { nullValue: null },
+              einDocId: { nullValue: null },
+              isConfigured: { booleanValue: false }
+            }
+          }
+        }
+      }
+    };
+
+    const patchUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/settings/config?updateMask.fieldPaths=authorProfile&updateMask.fieldPaths=businessProfile`;
+    const patchRes = await fetch(patchUrl, {
+      method: 'PATCH',
+      headers: adminHeaders,
+      body: JSON.stringify(cleanPatch)
+    });
+    if (!patchRes.ok) {
+      const errTxt = await patchRes.text().catch(() => `HTTP ${patchRes.status}`);
+      return new Response(JSON.stringify({ error: `Firestore patch failed: ${errTxt}` }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    return new Response(JSON.stringify({
+      success: true,
+      cleared: ['authorProfile', 'businessProfile'],
+      message: 'Cleared placeholder owner and business profile fields in Firestore settings/config.'
+    }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // Handle admin-only publishing of content catalog records into Firestore content/{id}
+  if (payload?.action === 'publish_content_items') {
+    const authCheck = await verifyAdminRequest(request, env || {}, { allowEditor: false, allowDevLocalhost: true });
+    if (!authCheck.authorized) {
+      return new Response(JSON.stringify({ error: 'Forbidden: Admin authorization required.' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    const projectId = env?.FIREBASE_PROJECT_ID;
+    const items = Array.isArray(payload?.items) ? payload.items : [];
+    if (!projectId || items.length === 0) {
+      return new Response(JSON.stringify({ error: 'FIREBASE_PROJECT_ID and non-empty items[] are required.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    const adminHeaders = await getFirestoreAdminHeaders(env, { 'Content-Type': 'application/json' });
+    if (!adminHeaders.Authorization) {
+      return new Response(JSON.stringify({ error: 'Firebase Admin service account credentials unavailable.' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    const toFsVal = (v) => {
+      if (v === null || v === undefined) return { nullValue: null };
+      if (typeof v === 'boolean') return { booleanValue: v };
+      if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+      if (typeof v === 'string') return { stringValue: v };
+      if (Array.isArray(v)) return { arrayValue: { values: v.map(toFsVal) } };
+      if (typeof v === 'object') {
+        const fields = {};
+        for (const [k, val] of Object.entries(v)) {
+          if (val !== undefined) fields[k] = toFsVal(val);
+        }
+        return { mapValue: { fields } };
+      }
+      return { stringValue: String(v) };
+    };
+
+    const published = [];
+    for (const item of items.slice(0, 20)) {
+      if (!item || typeof item.id !== 'string' || !/^[a-zA-Z0-9_-]{3,80}$/.test(item.id)) continue;
+      const fields = {};
+      for (const [k, val] of Object.entries(item)) {
+        if (val !== undefined) fields[k] = toFsVal(val);
+      }
+      const docUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/content/${encodeURIComponent(item.id)}`;
+      const res = await fetch(docUrl, {
+        method: 'PATCH',
+        headers: adminHeaders,
+        body: JSON.stringify({ fields })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => `HTTP ${res.status}`);
+        return new Response(JSON.stringify({ error: `Failed to publish ${item.id}: ${errTxt}` }), {
+          status: 502,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      published.push(item.id);
+    }
+
+    return new Response(JSON.stringify({ success: true, published }), {
+      status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
   }

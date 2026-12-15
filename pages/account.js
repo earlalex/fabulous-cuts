@@ -5,6 +5,17 @@ import { authManager } from '../core/auth.js';
 import { toast } from '../utils/toast.js';
 import { stripeService } from '../core/stripe.js';
 import { cleanTitle, escapeHTML, sanitizeUrl } from '../utils/universalRenderer.js';
+import {
+  getLmsConfig,
+  getCourseBadgeConfig,
+  computeCourseStats,
+  describeAchievementRule,
+  renderCertificateSvg,
+  openCertificateModal,
+  downloadCertificateSvg,
+  printCertificatePdf,
+  TIER_STYLES
+} from '../core/achievements.js';
 
 export async function initAccountPage() {
   const user = store.state.user;
@@ -85,7 +96,13 @@ export async function initAccountPage() {
     });
   });
 
-  // Visually custom cards based on Persona role
+  // Support deep-linking into a specific account tab (e.g. from /education or course completion banner)
+  const requestedTab = sessionStorage.getItem('foundation_account_initial_tab');
+  if (requestedTab) {
+    sessionStorage.removeItem('foundation_account_initial_tab');
+    const targetBtn = document.querySelector(`.account-tab-btn[data-sec="${requestedTab}"]`);
+    if (targetBtn) targetBtn.click();
+  }
   const paywallCard = document.getElementById('acc-paywall-card');
   const affiliateInviteCard = document.getElementById('acc-affiliate-invite-card');
   const billingCard = document.getElementById('acc-billing-card');
@@ -211,6 +228,7 @@ export async function initAccountPage() {
   await loadPurchasedProducts(user);
   await loadUnlockedContent(currentRole);
   await loadCourseProgressDashboard(currentRole);
+  await loadAchievementsAndCertificatesDashboard(user);
   await loadInbox(user.uid);
   await loadOrdersLedger(user.email);
   await loadEventTicketsDashboard(user, currentRole);
@@ -307,14 +325,29 @@ export async function initAccountPage() {
     });
   }
 
-  // Manage Billing Portal redirects
+  // Manage Billing Portal redirects (authenticated via Firebase ID token)
   const btnManageBilling = document.getElementById('btn-manage-billing');
   if (btnManageBilling) {
-    btnManageBilling.addEventListener('click', () => {
-      toast.info('Linking to Stripe Customer Billing Portal...');
-      setTimeout(() => {
-        window.open('https://billing.stripe.com/p/session/demo', '_blank');
-      }, 800);
+    btnManageBilling.addEventListener('click', async () => {
+      toast.info('Opening Stripe Customer Billing Portal...');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        const idToken = await authManager.getIdToken?.();
+        if (idToken) headers.Authorization = `Bearer ${idToken}`;
+        const res = await fetch('/api/stripe-checkout', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'portal', userEmail: user.email })
+        });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          window.open(data.url, '_blank', 'noopener,noreferrer');
+        } else {
+          toast.error(data.error || 'No active Stripe billing profile found for your account.');
+        }
+      } catch (err) {
+        toast.error('Unable to reach Stripe Billing Portal: ' + err.message);
+      }
     });
   }
 
@@ -816,6 +849,8 @@ async function loadCourseProgressDashboard(role) {
       return;
     }
 
+    const existingCerts = (await contentDB.getUserCertificates(user.uid)) || [];
+    const certByCourse = new Map(existingCerts.map((c) => [c.courseId, c]));
     const cardsHtml = [];
     let showDashboard = false;
 
@@ -827,7 +862,6 @@ async function loadCourseProgressDashboard(role) {
         lastAccessedLesson: null
       };
 
-      // Extract all lessons list
       const allLessons = [];
       course.modules.forEach(m => {
         if (m.lessons) {
@@ -840,41 +874,37 @@ async function loadCourseProgressDashboard(role) {
 
       showDashboard = true;
 
-      const completedCount = progress.completedLessons?.length || 0;
-      const overallPercent = Math.min(100, Math.round((completedCount / totalLessons) * 100));
+      const stats = computeCourseStats(course, progress);
+      const completedCount = stats.completedCount;
+      const overallPercent = stats.percentage;
+      const scoreAvgText = stats.averageQuizScore !== null ? `${stats.averageQuizScore}% Average` : 'No quizzes taken';
 
-      // Calculate score average
-      let averageScore = 0;
-      let quizCount = 0;
-      if (progress.h5pScores) {
-        Object.values(progress.h5pScores).forEach(scoreRec => {
-          if (scoreRec.percentage !== undefined) {
-            averageScore += scoreRec.percentage;
-            quizCount++;
-          }
-        });
-      }
-      const scoreAvgText = quizCount > 0 ? `${Math.round(averageScore / quizCount)}% Average` : 'No quizzes taken';
-
-      // Find resume lesson
       let resumeLesson = allLessons[0];
       if (progress.lastAccessedLesson) {
-        const lastIncomplete = allLessons.find(l => !progress.completedLessons.includes(l.id));
+        const lastIncomplete = allLessons.find(l => !(progress.completedLessons || []).includes(l.id));
         if (lastIncomplete) {
           resumeLesson = lastIncomplete;
         }
       }
 
-      // Completion badge or certificate
+      const courseBadge = getCourseBadgeConfig(course);
+      const cert = certByCourse.get(course.id);
+
       let badgeHtml = '';
       if (overallPercent === 100) {
         badgeHtml = `
-          <div style="background: #e6fffa; border: 1px solid #319795; border-radius: 6px; padding: 10px; display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; color: #234e52; font-size: 0.85rem;">
-            <span>🏆</span>
-            <div>
-              <strong>Course Completed!</strong>
-              <a href="data:text/plain;charset=utf-8,${encodeURIComponent('Certificate of Excellence awarded to ' + user.displayName + ' for completing ' + course.title)}" download="${course.id}-certificate.txt" style="color: #319795; font-weight: bold; text-decoration: underline; margin-left: 0.5rem;">Download Completion Badge</a>
+          <div style="background: #f0fdfa; border: 1px solid #5eead4; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; color: #134e4a; font-size: 0.85rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-size: 1.25rem;">${escapeHTML(courseBadge.icon || '🏆')}</span>
+              <div>
+                <strong>Course Completed!</strong>
+                ${courseBadge.enabled ? `<span style="margin-left: 0.35rem;">Badge: <strong>${escapeHTML(courseBadge.title)}</strong></span>` : ''}
+                ${cert ? `<div style="font-size: 0.72rem; color: #0f766e;">Credential ID: <code>${escapeHTML(cert.credentialId)}</code></div>` : ''}
+              </div>
             </div>
+            ${cert
+              ? `<button type="button" class="btn-open-course-cert" data-course-id="${escapeHTML(course.id)}" style="padding: 6px 12px; background: #0f766e; color: white; border: none; border-radius: 6px; font-weight: 700; font-size: 0.78rem; cursor: pointer;">🏆 View / Download Certificate</button>`
+              : ''}
           </div>
         `;
       }
@@ -883,11 +913,11 @@ async function loadCourseProgressDashboard(role) {
         <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
             <div>
-              <h4 style="margin: 0; font-size: 1.1rem; color: var(--theme-color-text-primary, #1a202c); font-weight: bold;">${cleanTitle(course.title)}</h4>
+              <h4 style="margin: 0; font-size: 1.1rem; color: var(--theme-color-text-primary, #1a202c); font-weight: bold;">${escapeHTML(cleanTitle(course.title))}</h4>
               <p style="margin: 0.25rem 0 0.75rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">${completedCount} of ${totalLessons} lessons completed • ${scoreAvgText}</p>
             </div>
-            <button onclick="window.router.navigateTo('/detail?id=${course.id}&resume=${resumeLesson?.id || ""}')" class="btn-primary" style="padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 4px; background: var(--theme-color-accent, #38a169);">
-              ${completedCount > 0 ? 'Resume Lesson' : 'Start Course'}
+            <button onclick="window.router.navigateTo('/detail?id=${encodeURIComponent(course.id)}&resume=${encodeURIComponent(resumeLesson?.id || '')}')" class="btn-primary" style="padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 4px; background: var(--theme-color-accent, #38a169);">
+              ${completedCount > 0 ? (overallPercent === 100 ? 'Review Course' : 'Resume Lesson') : 'Start Course'}
             </button>
           </div>
 
@@ -908,6 +938,12 @@ async function loadCourseProgressDashboard(role) {
 
     if (showDashboard && cardsHtml.length > 0) {
       listEl.innerHTML = cardsHtml.join('');
+      listEl.querySelectorAll('.btn-open-course-cert').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cert = certByCourse.get(btn.dataset.courseId);
+          if (cert) openCertificateModal(cert);
+        });
+      });
       container.style.display = 'block';
     } else {
       container.style.display = 'none';
@@ -915,6 +951,142 @@ async function loadCourseProgressDashboard(role) {
   } catch (err) {
     console.error('[Course Progress Dashboard]: Load failed:', err);
     container.style.display = 'none';
+  }
+}
+
+// Dynamic Achievements, Badges & Verifiable Certificates Portal Section
+async function loadAchievementsAndCertificatesDashboard(user) {
+  const certsGrid = document.getElementById('acc-certificates-grid');
+  const achGrid = document.getElementById('acc-achievements-grid');
+  if (!certsGrid || !achGrid || !user?.uid) return;
+
+  try {
+    const [earnedAchievements, issuedCertificates, allProgress, allCourses] = await Promise.all([
+      contentDB.getUserAchievements(user.uid),
+      contentDB.getUserCertificates(user.uid),
+      contentDB.getUserAllProgress(user.uid),
+      contentDB.getContentByType('education', 50)
+    ]);
+
+    const { achievements: configuredRules } = getLmsConfig();
+    const earnedMap = new Map((earnedAchievements || []).map((a) => [a.id, a]));
+    const totalXp = (earnedAchievements || []).reduce((sum, a) => sum + Number(a?.xp || 0), 0);
+
+    // Count completed courses
+    const courseById = new Map((allCourses || []).map((c) => [c.id, c]));
+    let completedCoursesCount = 0;
+    (allProgress || []).forEach((p) => {
+      const c = courseById.get(p.courseId);
+      if (c && computeCourseStats(c, p).isCompleted) completedCoursesCount += 1;
+    });
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+    setTxt('acc-lms-xp', totalXp);
+    setTxt('acc-lms-badges-count', earnedAchievements.length);
+    setTxt('acc-lms-certs-count', issuedCertificates.length);
+    setTxt('acc-lms-courses-done', completedCoursesCount);
+
+    // 1. Render Issued Certificates Gallery
+    if (!issuedCertificates || issuedCertificates.length === 0) {
+      certsGrid.innerHTML = `
+        <div style="grid-column: 1 / -1; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 1.5rem; text-align: center; color: #64748b; font-size: 0.88rem;">
+          No certificates earned yet. Complete 100% of any course in <a href="/education" data-link style="color: #2563eb; font-weight: 700;">Education</a> to unlock your verifiable certificate!
+        </div>
+      `;
+    } else {
+      certsGrid.innerHTML = issuedCertificates.map((cert, idx) => {
+        const previewSvg = renderCertificateSvg(cert).replace(/width="1200" height="850"/, 'style="width:100%;height:auto;display:block;"');
+        const dateStr = cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString() : 'Verified';
+        return `
+          <div style="border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column;">
+            <div style="background: #e2e8f0; padding: 0.5rem; border-bottom: 1px solid #e2e8f0; cursor: pointer;" class="cert-thumb-open" data-cert-idx="${idx}">
+              ${previewSvg}
+            </div>
+            <div style="padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <strong style="font-size: 1rem; color: #0f172a;">${escapeHTML(cert.courseTitle || cert.certificateTitle)}</strong>
+              <div style="font-size: 0.78rem; color: #64748b;">
+                Issued: ${escapeHTML(dateStr)} · ID: <code>${escapeHTML(cert.credentialId)}</code>
+              </div>
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.25rem;">
+                <button type="button" class="btn-acc-cert-view" data-cert-idx="${idx}" style="padding: 6px 10px; background: #1e3a8a; color: white; border: none; border-radius: 5px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">👁 View</button>
+                <button type="button" class="btn-acc-cert-svg" data-cert-idx="${idx}" style="padding: 6px 10px; background: #2563eb; color: white; border: none; border-radius: 5px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">⬇ SVG</button>
+                <button type="button" class="btn-acc-cert-pdf" data-cert-idx="${idx}" style="padding: 6px 10px; background: #0f766e; color: white; border: none; border-radius: 5px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">🖨 Print / PDF</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      certsGrid.querySelectorAll('.cert-thumb-open, .btn-acc-cert-view').forEach((el) => {
+        el.addEventListener('click', () => {
+          const cert = issuedCertificates[Number(el.dataset.certIdx)];
+          if (cert) openCertificateModal(cert);
+        });
+      });
+      certsGrid.querySelectorAll('.btn-acc-cert-svg').forEach((el) => {
+        el.addEventListener('click', () => {
+          const cert = issuedCertificates[Number(el.dataset.certIdx)];
+          if (cert) downloadCertificateSvg(cert);
+        });
+      });
+      certsGrid.querySelectorAll('.btn-acc-cert-pdf').forEach((el) => {
+        el.addEventListener('click', () => {
+          const cert = issuedCertificates[Number(el.dataset.certIdx)];
+          if (cert) printCertificatePdf(cert);
+        });
+      });
+    }
+
+    // 2. Render All Configured Achievements + Earned Course Badges
+    const mergedDisplay = [];
+    const seenIds = new Set();
+
+    // Put earned achievements/course badges first
+    (earnedAchievements || []).forEach((earned) => {
+      seenIds.add(earned.id);
+      mergedDisplay.push({ ...earned, unlocked: true });
+    });
+
+    // Append locked admin-configured achievements so users see what milestones they can earn
+    (configuredRules || []).forEach((rule) => {
+      if (rule && rule.enabled !== false && !seenIds.has(rule.id)) {
+        seenIds.add(rule.id);
+        mergedDisplay.push({ ...rule, unlocked: false });
+      }
+    });
+
+    if (mergedDisplay.length === 0) {
+      achGrid.innerHTML = `<p style="color:#94a3b8;font-size:0.88rem;">No achievements configured yet.</p>`;
+      return;
+    }
+
+    achGrid.innerHTML = mergedDisplay.map((item) => {
+      const style = TIER_STYLES[item.tier] || TIER_STYLES.bronze;
+      const unlockedDate = item.unlockedAt ? new Date(item.unlockedAt).toLocaleDateString() : '';
+      const safeImg = item.imageUrl ? sanitizeUrl(item.imageUrl) : '';
+      const artwork = safeImg && safeImg !== '#'
+        ? `<img src="${escapeHTML(safeImg)}" alt="${escapeHTML(item.title)}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid ${style.border};" />`
+        : `<div style="width: 44px; height: 44px; border-radius: 50%; background: ${style.bg}; border: 2px solid ${style.border}; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">${escapeHTML(item.icon || '🏅')}</div>`;
+
+      return `
+        <div style="border: 1px solid ${item.unlocked ? style.border : '#e2e8f0'}; background: ${item.unlocked ? '#ffffff' : '#f8fafc'}; border-radius: 10px; padding: 1rem; display: flex; gap: 0.85rem; align-items: flex-start; opacity: ${item.unlocked ? '1' : '0.68'};">
+          <div style="flex-shrink: 0; filter: ${item.unlocked ? 'none' : 'grayscale(1)'};">${artwork}</div>
+          <div style="min-width: 0; flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;">
+              <strong style="font-size: 0.92rem; color: #0f172a;">${escapeHTML(item.title)}</strong>
+              <span style="font-size: 0.7rem; font-weight: 800; color: ${item.unlocked ? '#16a34a' : '#64748b'};">${item.unlocked ? '✓ EARNED' : '🔒 LOCKED'}</span>
+            </div>
+            <p style="margin: 0.25rem 0 0.5rem 0; font-size: 0.78rem; color: #475569; line-height: 1.4;">${escapeHTML(item.description || describeAchievementRule(item))}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #64748b;">
+              <span style="padding: 1px 6px; border-radius: 8px; background: ${style.bg}; color: ${style.text}; font-weight: 700;">${style.label} · +${Number(item.xp || 0)} XP</span>
+              <span>${item.unlocked && unlockedDate ? `Earned ${escapeHTML(unlockedDate)}` : escapeHTML(describeAchievementRule(item))}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    console.error('[Achievements Dashboard]: Failed to load:', err);
   }
 }
 

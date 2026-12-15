@@ -1323,8 +1323,8 @@
 
 <div id="tab-profile" class="admin-panel" style="display: none;">
     <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
-      <h2 style="margin-top: 0; font-size: 1.25rem;">Administrator & Public Author Persona</h2>
-      <p style="color: #718096; font-size: 0.85rem; margin-bottom: 1.25rem;">Powers the global <code>&lt;author-card&gt;</code> Web Component rendered across blog posts, the About page, and contact widgets.</p>
+      <h2 style="margin-top: 0; font-size: 1.25rem;">Main Entity Owner & Public Author Persona</h2>
+      <p style="color: #718096; font-size: 0.85rem; margin-bottom: 1.25rem;">Represents the primary site owner / executive leader. Powers the global <code>&lt;author-card&gt;</code> Web Component rendered under <strong>Our Executive Leadership</strong> on <code>/contact</code>, the <code>/about</code> hero, and article footers.</p>
       
       <form id="author-profile-form" style="display: flex; flex-direction: column; gap: 1rem;">
         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
@@ -1343,7 +1343,11 @@
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
           <div>
-            <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Avatar Photo Asset (Auto-Uploads to Drive):</label>
+            <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Avatar Photo Asset (Uploads to Workspace Drive + R2 CDN):</label>
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+              <img id="author-avatar-preview" alt="Current Avatar Preview" style="display: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--theme-color-primary, #2b6cb0);" />
+              <input type="text" id="author-avatar-url" placeholder="/api/media?r2=... or https://... (leave blank for Site Logo / Initials)" style="flex: 1; padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;" />
+            </div>
             <input type="file" id="author-avatar-file" accept="image/*" style="width: 100%; padding: 6px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;" />
           </div>
           <div>
@@ -1776,12 +1780,52 @@
             </div>
 
             <div style="min-width: 0; margin-top: 0.5rem; margin-bottom: 1rem;">
-              <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">Product Image URL:</label>
-              <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <input type="text" id="product-image-url" placeholder="https://unsplash.com/photo-..." style="flex: 1; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
-                <button type="button" id="btn-product-generate-media" class="btn-primary" style="background: #319795; font-size: 0.85rem; padding: 8px 14px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold; white-space: nowrap;">
-                  ✨ Generate AI Visual Asset with Imagen
+              <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">Product Image (Upload to Workspace Drive + R2 CDN, or URL / AI):</label>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="product-image-url" placeholder="/api/media?r2=... or https://..." style="flex: 1; min-width: 220px; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                <input type="file" id="product-image-file" accept="image/*" style="padding: 6px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; font-size: 0.8rem;" />
+                <button type="button" id="btn-product-upload-image" class="btn-primary" style="background: #2b6cb0; font-size: 0.82rem; padding: 8px 12px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold; white-space: nowrap;">
+                  ☁️ Upload Image
                 </button>
+                <button type="button" id="btn-product-generate-media" class="btn-primary" style="background: #319795; font-size: 0.82rem; padding: 8px 12px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold; white-space: nowrap;">
+                  ✨ Generate AI Visual
+                </button>
+              </div>
+              <div id="product-image-upload-status" style="font-size: 0.78rem; color: var(--theme-color-text-secondary, #718096); margin-top: 4px;"></div>
+            </div>
+
+            <!-- Inventory & Private Digital Deliverable (Workspace Drive) -->
+            <div style="background: var(--theme-color-background, #f7fafc); border: 1px solid var(--theme-color-border, #e2e8f0); border-radius: 6px; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <h3 style="margin: 0; font-size: 1rem;">Inventory Tracking & Private Digital Deliverable (Google Workspace Drive)</h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.82rem;">SKU:</label>
+                  <input type="text" id="product-sku" placeholder="SKU-001" style="width: 100%; padding: 7px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.82rem;">Stock Quantity:</label>
+                  <input type="number" id="product-stock-qty" min="0" value="0" style="width: 100%; padding: 7px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.82rem;">Low-Stock Alert Threshold:</label>
+                  <input type="number" id="product-low-stock-threshold" min="0" value="5" style="width: 100%; padding: 7px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px; margin-top: 1.35rem;">
+                  <input type="checkbox" id="product-track-inventory" style="cursor: pointer;" />
+                  <label for="product-track-inventory" style="font-size: 0.82rem; font-weight: 600; cursor: pointer;">Track Stock Levels</label>
+                </div>
+              </div>
+              <div>
+                <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.82rem;">Private Digital Deliverable (PDF/ZIP/Audio/Video — saved strictly private in <code>02_Products_&amp;_Inventory/Digital_Downloads/</code>):</label>
+                <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                  <input type="file" id="product-digital-file" style="flex: 1; padding: 6px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; font-size: 0.8rem; background: white;" />
+                  <button type="button" id="btn-product-upload-digital" class="btn-primary" style="background: #4a5568; font-size: 0.82rem; padding: 8px 12px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold;">
+                    🔒 Upload Private Deliverable
+                  </button>
+                </div>
+                <input type="hidden" id="product-digital-file-id" />
+                <input type="hidden" id="product-digital-file-name" />
+                <div id="product-digital-upload-status" style="font-size: 0.78rem; color: var(--theme-color-text-secondary, #718096); margin-top: 4px;"></div>
               </div>
             </div>
 
@@ -1795,9 +1839,14 @@
         <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
             <h2 style="margin: 0; font-size: 1.25rem;">Existing Products</h2>
-            <button type="button" id="btn-generate-ai-test-products" class="btn-primary" style="background: #38a169; font-size: 0.85rem; padding: 8px 14px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold;">
-              ✨ Generate AI Test Products
-            </button>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button type="button" id="btn-sync-inventory-drive" class="btn-primary" style="background: #2b6cb0; font-size: 0.85rem; padding: 8px 14px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold;">
+                📊 Sync Inventory Ledger to Google Drive
+              </button>
+              <button type="button" id="btn-generate-ai-test-products" class="btn-primary" style="background: #38a169; font-size: 0.85rem; padding: 8px 14px; border: none; cursor: pointer; border-radius: 4px; font-weight: bold;">
+                ✨ Generate AI Test Products
+              </button>
+            </div>
           </div>
           <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
             <thead>
@@ -1822,15 +1871,20 @@
     <!-- Sub-tab 2: Education Course Builder -->
     <div id="panel-subtab-courses" style="display: none;">
       <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-        <div style="background: #ebf8ff; border: 1px solid #bee3f8; padding: 1.5rem; border-radius: 8px;">
-          <h2 style="margin-top: 0; font-size: 1.25rem; color: #2b6cb0;">Education Course & Curriculum Builder</h2>
-          <p style="margin: 0; font-size: 0.9rem; color: #2c5282;">
-            Construct multi-module learning pathways, assign role permissions, set prerequisites, and embed interactive H5P learning materials or GrapesJS visual templates.
-          </p>
+        <div style="background: #ebf8ff; border: 1px solid #bee3f8; padding: 1.5rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="margin-top: 0; font-size: 1.25rem; color: #2b6cb0;">Education Course, Badges &amp; Certificates Builder</h2>
+            <p style="margin: 0; font-size: 0.9rem; color: #2c5282;">
+              Construct multi-module learning pathways, assign role gates &amp; prerequisites, configure custom completion badges and verifiable certificates, and manage platform-wide achievements.
+            </p>
+          </div>
+          <button type="button" id="btn-seed-sample-course" style="padding: 8px 14px; background: #2b6cb0; color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 0.82rem; cursor: pointer; white-space: nowrap;">
+            🧪 Seed Sample Test Course
+          </button>
         </div>
 
         <!-- Course Creation & List Grid -->
-        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; flex-wrap: wrap;">
+        <div style="display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 1.5rem; flex-wrap: wrap;">
           <!-- Course Creator Form -->
           <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px);">
             <h3 style="margin-top: 0; font-size: 1.15rem; margin-bottom: 1rem;" id="course-form-title">Create New Course</h3>
@@ -1838,20 +1892,84 @@
               <input type="hidden" id="course-id" />
               <div>
                 <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">Course Title:</label>
-                <input type="text" id="course-title" placeholder="e.g. Vanilla JS Masterclass" required style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                <input type="text" id="course-title" placeholder="e.g. Zero-Build Architecture Masterclass" required style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
               </div>
               <div>
                 <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">Description:</label>
-                <textarea id="course-description" placeholder="Short description of the curriculum..." required style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; min-height: 80px; box-sizing: border-box;"></textarea>
+                <textarea id="course-description" placeholder="Short description of the curriculum..." required style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; min-height: 70px; box-sizing: border-box;"></textarea>
               </div>
-              <div>
-                <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem;">Access Visibility:</label>
-                <select id="course-visibility" style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;">
-                  <option value="public">Public (Everyone)</option>
-                  <option value="subscriber">Subscriber (Free Registered)</option>
-                  <option value="member">Member / Affiliate (Paid Tier)</option>
-                </select>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Access Visibility:</label>
+                  <select id="course-visibility" style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;">
+                    <option value="public">Public (Everyone)</option>
+                    <option value="subscriber">Subscriber (Free Registered)</option>
+                    <option value="member">Member / Affiliate (Paid Tier)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Topics / Tags (comma-separated):</label>
+                  <input type="text" id="course-tags" placeholder="Zero-Build, Cloud, Security" style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+                </div>
               </div>
+
+              <!-- Per-Course Completion Badge Configuration -->
+              <details open style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.85rem; background: #f8fafc;">
+                <summary style="font-weight: 700; font-size: 0.88rem; cursor: pointer; color: #1e3a8a;">🏅 Course Completion Badge Settings</summary>
+                <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.75rem;">
+                  <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                    <input type="checkbox" id="course-badge-enabled" checked />
+                    Award custom Completion Badge when user reaches 100%
+                  </label>
+                  <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.5rem;">
+                    <input type="text" id="course-badge-title" placeholder="Badge Title (e.g. Zero-Build Architect)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="text" id="course-badge-icon" value="🏆" placeholder="Icon Emoji" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                  </div>
+                  <input type="text" id="course-badge-description" placeholder="Badge description (optional)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                    <select id="course-badge-tier" style="padding: 6px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                      <option value="bronze">Bronze Tier</option>
+                      <option value="silver">Silver Tier</option>
+                      <option value="gold" selected>Gold Tier</option>
+                      <option value="platinum">Platinum Tier</option>
+                    </select>
+                    <input type="number" id="course-badge-xp" value="250" min="0" step="25" placeholder="XP" title="XP Points" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="color" id="course-badge-color" value="#2563eb" title="Badge Accent Color" style="width: 100%; height: 32px; border: 1px solid #cbd5e0; border-radius: 4px; cursor: pointer;" />
+                  </div>
+                  <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="text" id="course-badge-image-url" placeholder="Optional Badge Image URL (/api/media?r2=...)" style="flex: 1; padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.8rem;" />
+                    <input type="file" id="course-badge-image-file" accept="image/*" style="max-width: 170px; font-size: 0.75rem;" />
+                  </div>
+                </div>
+              </details>
+
+              <!-- Per-Course Completion Certificate Configuration -->
+              <details open style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.85rem; background: #f8fafc;">
+                <summary style="font-weight: 700; font-size: 0.88rem; cursor: pointer; color: #0f766e;">📜 Course Completion Certificate Settings</summary>
+                <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.75rem;">
+                  <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                    <input type="checkbox" id="course-cert-enabled" checked />
+                    Auto-issue Verifiable Certificate on 100% completion
+                  </label>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <input type="text" id="course-cert-title" placeholder="Certificate Title (default: Certificate of Completion)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="text" id="course-cert-issuer" placeholder="Issuer Name (default: Global Issuer)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                    <input type="text" id="course-cert-signatory" placeholder="Signatory Name (optional override)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="text" id="course-cert-signatory-title" placeholder="Signatory Title (optional override)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                    <input type="text" id="course-cert-prefix" placeholder="ID Prefix (e.g. FND)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="number" id="course-cert-min-score" value="0" min="0" max="100" placeholder="Min Quiz %" title="Minimum Quiz Average % (0 = any)" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                    <input type="color" id="course-cert-color" value="#1e3a8a" title="Certificate Accent Color" style="width: 100%; height: 32px; border: 1px solid #cbd5e0; border-radius: 4px; cursor: pointer;" />
+                  </div>
+                  <button type="button" id="btn-preview-course-cert" style="align-self: flex-start; padding: 6px 12px; background: #0f766e; color: white; border: none; border-radius: 4px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                    👁 Preview Course Certificate
+                  </button>
+                </div>
+              </details>
+
               <div style="display: flex; gap: 0.5rem;">
                 <button type="submit" id="btn-save-course" class="btn-primary" style="padding: 10px 18px; font-weight: bold; border-radius: 6px;">Create Course</button>
                 <button type="button" id="btn-reset-course-form" style="display: none; padding: 10px 18px; border-radius: 6px; border: 1px solid #cbd5e0; background: transparent; cursor: pointer;">Cancel</button>
@@ -1963,10 +2081,10 @@
               <input type="hidden" id="lesson-gjs-project" />
             </div>
 
-            <!-- Content Area - Video Embed -->
+            <!-- Content Area - Video Embed or Self-Hosted / R2 MP4 -->
             <div id="lesson-content-video" class="lesson-content-block" style="display: none;">
-              <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Embedded Video URL (e.g. YouTube, Vimeo, Loom):</label>
-              <input type="url" id="lesson-video-url" placeholder="https://www.youtube.com/embed/..." style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
+              <label style="display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.85rem;">Video URL (YouTube/Vimeo embed, /api/media?r2=..., or MP4 URL):</label>
+              <input type="text" id="lesson-video-url" placeholder="https://www.youtube.com/embed/... or ./assets/sample-media/foundation-sample-video-demo.mp4" style="width: 100%; padding: 8px; border: 1px solid var(--theme-color-border, #cbd5e0); border-radius: 4px; box-sizing: border-box;" />
             </div>
 
             <!-- Content Area - H5P Standalone -->
@@ -1998,6 +2116,162 @@
               <button type="button" id="btn-cancel-lesson" style="padding: 10px 20px; border-radius: 6px; border: 1px solid #cbd5e0; background: transparent; cursor: pointer;">Cancel</button>
             </div>
           </form>
+        </div>
+
+        <!-- Achievements, Badges & Global Certificate Studio -->
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px); display: flex; flex-direction: column; gap: 1.75rem;">
+          <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.85rem;">
+            <h3 style="margin: 0; font-size: 1.25rem; color: #1e3a8a;">🏆 Achievements, Badges &amp; Certificate Studio</h3>
+            <p style="margin: 0.25rem 0 0 0; font-size: 0.86rem; color: #64748b;">
+              Configure platform-wide achievement milestones, custom badges, global certificate branding, and manual learner awards. Changes sync immediately to Firestore and reflect live in every authenticated user's Account Portal.
+            </p>
+          </div>
+
+          <!-- 1. Global Certificate Defaults Template -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+              <h4 style="margin: 0; font-size: 1rem; color: #0f766e;">📜 Global Certificate Branding &amp; Defaults</h4>
+              <button type="button" id="btn-preview-global-cert" style="padding: 6px 12px; background: #0f766e; color: white; border: none; border-radius: 4px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">👁 Live Certificate Preview</button>
+            </div>
+            <form id="lms-cert-defaults-form" style="display: flex; flex-direction: column; gap: 0.85rem;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Issuer / Academy Name:</label>
+                  <input type="text" id="cert-def-issuer" placeholder="Foundation Academy" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Default Certificate Title:</label>
+                  <input type="text" id="cert-def-title" placeholder="Certificate of Completion" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Subtitle Line:</label>
+                  <input type="text" id="cert-def-subtitle" placeholder="THIS RECOGNIZES THAT" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem;">
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Signatory Name:</label>
+                  <input type="text" id="cert-def-signatory" placeholder="Program Director" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Signatory Role / Title:</label>
+                  <input type="text" id="cert-def-signatory-title" placeholder="Lead Instructor & Principal" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Seal Text:</label>
+                  <input type="text" id="cert-def-seal" placeholder="VERIFIED" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Credential ID Prefix:</label>
+                  <input type="text" id="cert-def-prefix" placeholder="FND" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Accent Color:</label>
+                  <input type="color" id="cert-def-color" value="#1e3a8a" style="width: 100%; height: 34px; border: 1px solid #cbd5e0; border-radius: 4px; cursor: pointer;" />
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 0.75rem;">
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Body Recognition Statement:</label>
+                  <input type="text" id="cert-def-body" placeholder="Has successfully completed all curriculum requirements for" style="width: 100%; padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; box-sizing: border-box; font-size: 0.85rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 3px;">Signature Image URL / Upload (Optional):</label>
+                  <div style="display: flex; gap: 0.4rem;">
+                    <input type="text" id="cert-def-sig-url" placeholder="/api/media?r2=..." style="flex: 1; padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.8rem;" />
+                    <input type="file" id="cert-def-sig-file" accept="image/*" style="max-width: 130px; font-size: 0.72rem;" />
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary" style="align-self: flex-start; padding: 8px 16px; font-weight: bold; font-size: 0.85rem; border-radius: 6px;">Save Global Certificate Defaults</button>
+            </form>
+          </div>
+
+          <!-- 2. Global & Course-Linked Achievements / Badges Manager -->
+          <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem;">
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem;">
+              <h4 style="margin: 0 0 0.85rem 0; font-size: 1rem; color: #1e3a8a;" id="ach-form-heading">Create Achievement / Badge</h4>
+              <form id="lms-achievement-form" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <input type="hidden" id="ach-id" />
+                <div style="display: grid; grid-template-columns: 3fr 1fr; gap: 0.5rem;">
+                  <input type="text" id="ach-title" placeholder="Achievement Title (e.g. Speed Runner)" required style="padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem;" />
+                  <input type="text" id="ach-icon" value="🏅" placeholder="Emoji" style="padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem; text-align: center;" />
+                </div>
+                <textarea id="ach-description" placeholder="What earns this badge?" required style="padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.85rem; min-height: 56px; box-sizing: border-box;"></textarea>
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.5rem;">
+                  <select id="ach-rule-type" style="padding: 7px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                    <option value="first_lesson">First Lesson Completed</option>
+                    <option value="lessons_completed_count">Lessons Completed Count</option>
+                    <option value="module_completed">Module Completed Count</option>
+                    <option value="quiz_score_threshold">Quiz Score Threshold (%)</option>
+                    <option value="course_completed">Course Completed (100%)</option>
+                    <option value="courses_completed_count">Courses Completed Count</option>
+                    <option value="manual_award">Manual Admin Award Only</option>
+                  </select>
+                  <input type="number" id="ach-threshold" value="1" min="1" max="1000" placeholder="Threshold" title="Numeric threshold (count or %)" style="padding: 7px 9px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                </div>
+                <div>
+                  <label style="display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 3px;">Optional Linked Course Scope:</label>
+                  <select id="ach-course-id" style="width: 100%; padding: 7px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                    <option value="">Any Course (Platform-Wide)</option>
+                  </select>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+                  <select id="ach-tier" style="padding: 6px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                    <option value="bronze">Bronze</option>
+                    <option value="silver">Silver</option>
+                    <option value="gold">Gold</option>
+                    <option value="platinum">Platinum</option>
+                  </select>
+                  <input type="number" id="ach-xp" value="100" min="0" step="25" placeholder="XP" style="padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;" />
+                  <input type="color" id="ach-color" value="#2563eb" style="width: 100%; height: 32px; border: 1px solid #cbd5e0; border-radius: 4px; cursor: pointer;" />
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="text" id="ach-image-url" placeholder="Optional Custom Badge Artwork URL" style="flex: 1; padding: 6px 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.8rem;" />
+                  <input type="file" id="ach-image-file" accept="image/*" style="max-width: 145px; font-size: 0.74rem;" />
+                </div>
+                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                  <input type="checkbox" id="ach-enabled" checked />
+                  Active (Auto-evaluated for authenticated users)
+                </label>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="submit" id="btn-save-ach" class="btn-primary" style="padding: 8px 14px; font-weight: bold; font-size: 0.82rem; border-radius: 6px;">Save Achievement</button>
+                  <button type="button" id="btn-reset-ach" style="display: none; padding: 8px 12px; border: 1px solid #cbd5e0; background: transparent; border-radius: 6px; font-size: 0.82rem; cursor: pointer;">Cancel</button>
+                </div>
+              </form>
+            </div>
+
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem;">
+              <h4 style="margin: 0; font-size: 1rem; color: #1e293b;">Configured Achievements &amp; Badges</h4>
+              <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+                  <thead>
+                    <tr style="border-bottom: 2px solid #e2e8f0; text-align: left;">
+                      <th style="padding: 8px;">Badge</th>
+                      <th style="padding: 8px;">Unlock Rule</th>
+                      <th style="padding: 8px;">Tier / XP</th>
+                      <th style="padding: 8px; text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lms-achievements-tbody"></tbody>
+                </table>
+              </div>
+
+              <!-- 3. Manual Award to Authenticated User -->
+              <div style="border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: auto;">
+                <h5 style="margin: 0 0 0.5rem 0; font-size: 0.88rem; color: #5b21b6;">🎁 Manually Award Badge to a User</h5>
+                <form id="lms-manual-award-form" style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                  <select id="manual-award-user" required style="flex: 1; min-width: 170px; padding: 7px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                    <option value="">Select Registered User...</option>
+                  </select>
+                  <select id="manual-award-ach" required style="flex: 1; min-width: 170px; padding: 7px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 0.82rem;">
+                    <option value="">Select Achievement / Badge...</option>
+                  </select>
+                  <button type="submit" style="padding: 7px 14px; background: #7c3aed; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 0.82rem; cursor: pointer;">Award Badge</button>
+                </form>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Optional standalone GrapesJS Modal popup overlay for Lesson design -->

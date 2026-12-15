@@ -81,6 +81,7 @@
     <nav class="account-sidebar">
       <button class="account-tab-btn active" data-sec="overview">Overview & Profile</button>
       <button class="account-tab-btn" data-sec="content">My Content</button>
+      <button class="account-tab-btn" data-sec="achievements">🏆 Achievements & Certificates</button>
       <button class="account-tab-btn" id="tab-btn-affiliate" data-sec="affiliate" style="display: none;">Affiliate & Referral Hub</button>
       <button class="account-tab-btn" data-sec="messages">Message Center</button>
       <button class="account-tab-btn" data-sec="purchases">Billing</button>
@@ -201,6 +202,54 @@
 
           <div id="acc-content-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
             <!-- Unlocked courses load here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2B: ACHIEVEMENTS, BADGES & CERTIFICATES -->
+      <div id="sec-achievements" class="account-panel-view" style="display: none;">
+        <div style="background: var(--theme-color-surface, #ffffff); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 1.5rem; border-radius: var(--theme-layout-border-radius, 8px); display: flex; flex-direction: column; gap: 1.75rem;">
+          <div>
+            <h2 style="margin: 0; font-size: 1.35rem; color: var(--theme-color-primary, #1e3a8a);">🏆 My Achievements, Badges &amp; Certificates</h2>
+            <p style="margin: 0.25rem 0 0 0; color: var(--theme-color-text-secondary, #64748b); font-size: 0.88rem;">
+              Track earned XP, course badges, unlocked milestones, and verifiable completion certificates.
+            </p>
+          </div>
+
+          <!-- Learner KPI Strip -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 1rem; text-align: center;">
+              <span style="font-size: 0.72rem; font-weight: 800; color: #1d4ed8; text-transform: uppercase;">Total XP</span>
+              <strong id="acc-lms-xp" style="display: block; font-size: 1.85rem; color: #1e3a8a; margin-top: 4px;">0</strong>
+            </div>
+            <div style="background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 1rem; text-align: center;">
+              <span style="font-size: 0.72rem; font-weight: 800; color: #a16207; text-transform: uppercase;">Badges Unlocked</span>
+              <strong id="acc-lms-badges-count" style="display: block; font-size: 1.85rem; color: #854d0e; margin-top: 4px;">0</strong>
+            </div>
+            <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 1rem; text-align: center;">
+              <span style="font-size: 0.72rem; font-weight: 800; color: #0f766e; text-transform: uppercase;">Certificates</span>
+              <strong id="acc-lms-certs-count" style="display: block; font-size: 1.85rem; color: #115e59; margin-top: 4px;">0</strong>
+            </div>
+            <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 1rem; text-align: center;">
+              <span style="font-size: 0.72rem; font-weight: 800; color: #6d28d9; text-transform: uppercase;">Courses Completed</span>
+              <strong id="acc-lms-courses-done" style="display: block; font-size: 1.85rem; color: #5b21b6; margin-top: 4px;">0</strong>
+            </div>
+          </div>
+
+          <!-- Issued Certificates Gallery -->
+          <div>
+            <h3 style="margin: 0 0 0.85rem 0; font-size: 1.1rem; color: var(--theme-color-text-primary, #1a202c);">📜 My Verifiable Certificates</h3>
+            <div id="acc-certificates-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem;">
+              <p style="color: #94a3b8; font-size: 0.88rem;">Complete 100% of any certified course to earn your verifiable certificate.</p>
+            </div>
+          </div>
+
+          <!-- Earned & Available Badges / Achievements -->
+          <div>
+            <h3 style="margin: 0 0 0.85rem 0; font-size: 1.1rem; color: var(--theme-color-text-primary, #1a202c);">🏅 Achievements &amp; Badges</h3>
+            <div id="acc-achievements-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem;">
+              <p style="color: #94a3b8; font-size: 0.88rem;">Loading achievements...</p>
+            </div>
           </div>
         </div>
       </div>

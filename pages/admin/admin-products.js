@@ -1,11 +1,21 @@
 // pages/admin/admin-products.js - Products & Services management + Education Course Builder
 import { contentDB } from '../../core/db.js';
+import { configManager } from '../../core/config.js';
 import { toast } from '../../utils/toast.js';
 import { FormValidator } from '../../utils/validation.js';
 import { errorHandler } from '../../core/error-handler.js';
-import { uploadFileToDrive } from '../../core/drive-upload.js';
+import { uploadFileToDrive, syncInventoryToDrive } from '../../core/drive-upload.js';
 import { stripeService } from '../../core/stripe.js';
 import { getAssetSplits, saveAssetSplits, DEFAULT_ADMIN_SPLIT } from '../../core/royalties.js';
+import {
+  getLmsConfig,
+  getCourseBadgeConfig,
+  getCourseCertificateConfig,
+  describeAchievementRule,
+  openCertificateModal,
+  TIER_STYLES
+} from '../../core/achievements.js';
+import { escapeHtml } from '../../utils/sanitize.js';
 
 let selectedCourse = null;
 let grapesLessonEditor = null;
@@ -63,6 +73,74 @@ export function initProductsTab() {
   if (productForm && !document.getElementById('product-splits-card')) {
     injectProductSplitsCard(productForm);
   }
+
+  // Product Image Upload to Workspace Drive (02_Products_&_Inventory/Product_Images/) + R2 CDN
+  document.getElementById('btn-product-upload-image')?.addEventListener('click', async () => {
+    const fileInput = document.getElementById('product-image-file');
+    const urlInput = document.getElementById('product-image-url');
+    const statusDiv = document.getElementById('product-image-upload-status');
+    if (!fileInput || fileInput.files.length === 0) {
+      toast.warning('Select a product image file first.');
+      return;
+    }
+    const file = fileInput.files[0];
+    if (statusDiv) statusDiv.textContent = 'Uploading product image to 02_Products_&_Inventory/Product_Images/...';
+    const res = await uploadFileToDrive(file, {
+      slot: 'product_image',
+      title: document.getElementById('product-title')?.value?.trim() || file.name
+    });
+    if (res && res.src) {
+      if (urlInput) urlInput.value = res.src;
+      if (statusDiv) statusDiv.innerHTML = `✅ Stored in <code>${res.folderPath}</code>${res.r2Mirrored ? ' + ⚡ R2 CDN' : ''}`;
+      toast.success('Product image uploaded to Workspace Drive!');
+    } else if (statusDiv) {
+      statusDiv.textContent = 'Upload failed. Check Workspace Drive connection.';
+    }
+  });
+
+  // Private Digital Product Deliverable Upload (02_Products_&_Inventory/Digital_Downloads/)
+  document.getElementById('btn-product-upload-digital')?.addEventListener('click', async () => {
+    const fileInput = document.getElementById('product-digital-file');
+    const idInput = document.getElementById('product-digital-file-id');
+    const nameInput = document.getElementById('product-digital-file-name');
+    const statusDiv = document.getElementById('product-digital-upload-status');
+    if (!fileInput || fileInput.files.length === 0) {
+      toast.warning('Select a digital product file first.');
+      return;
+    }
+    const file = fileInput.files[0];
+    if (statusDiv) statusDiv.textContent = 'Uploading private deliverable to 02_Products_&_Inventory/Digital_Downloads/...';
+    const res = await uploadFileToDrive(file, {
+      slot: 'product_digital',
+      title: document.getElementById('product-title')?.value?.trim() || file.name,
+      onProgress: (pct) => {
+        if (statusDiv) statusDiv.textContent = `Uploading private deliverable... ${pct}%`;
+      }
+    });
+    if (res && res.id) {
+      if (idInput) idInput.value = res.id;
+      if (nameInput) nameInput.value = file.name;
+      if (statusDiv) statusDiv.innerHTML = `🔒 Private Deliverable locked in <code>${res.folderPath}</code> (Drive ID: <code>${res.id}</code>)`;
+      toast.success('Private digital deliverable uploaded to Workspace Drive!');
+    } else if (statusDiv) {
+      statusDiv.textContent = 'Upload failed. Check Workspace Drive connection.';
+    }
+  });
+
+  // Manual Inventory Ledger CSV Sync to Google Workspace Drive
+  document.getElementById('btn-sync-inventory-drive')?.addEventListener('click', async () => {
+    const btn = document.getElementById('btn-sync-inventory-drive');
+    const orig = btn?.textContent;
+    if (btn) { btn.disabled = true; btn.textContent = 'Syncing Ledger...'; }
+    try {
+      const res = await syncInventoryToDrive();
+      toast.success(`Inventory Ledger synced (${res.productCount} products) -> ${res.folderPath}`);
+    } catch (err) {
+      toast.error(`Inventory Drive sync failed: ${err.message}`);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = orig; }
+    }
+  });
 
   // Handle payment type change to show/hide retainer fields
   paymentTypeSelect?.addEventListener('change', () => {
@@ -219,6 +297,24 @@ export function initProductsTab() {
           if (document.getElementById('product-image-url')) {
             document.getElementById('product-image-url').value = product.image || '';
           }
+          if (document.getElementById('product-sku')) {
+            document.getElementById('product-sku').value = product.sku || '';
+          }
+          if (document.getElementById('product-track-inventory')) {
+            document.getElementById('product-track-inventory').checked = !!product.inventory?.trackInventory;
+          }
+          if (document.getElementById('product-stock-qty')) {
+            document.getElementById('product-stock-qty').value = product.inventory?.stockQuantity ?? 0;
+          }
+          if (document.getElementById('product-low-stock-threshold')) {
+            document.getElementById('product-low-stock-threshold').value = product.inventory?.lowStockThreshold ?? 5;
+          }
+          if (document.getElementById('product-digital-file-id')) {
+            document.getElementById('product-digital-file-id').value = product.digitalDeliverable?.driveFileId || '';
+          }
+          if (document.getElementById('product-digital-file-name')) {
+            document.getElementById('product-digital-file-name').value = product.digitalDeliverable?.fileName || '';
+          }
 
           // Load Royalty splits
           const splits = await getAssetSplits(productId);
@@ -302,6 +398,12 @@ export function initProductsTab() {
       const googleContact = document.getElementById('product-google-contact').value;
       const paymentTerms = document.getElementById('product-payment-terms').value;
       const imageUrl = document.getElementById('product-image-url')?.value || '';
+      const sku = document.getElementById('product-sku')?.value?.trim() || '';
+      const trackInventory = document.getElementById('product-track-inventory')?.checked || false;
+      const stockQuantity = parseInt(document.getElementById('product-stock-qty')?.value || '0', 10) || 0;
+      const lowStockThreshold = parseInt(document.getElementById('product-low-stock-threshold')?.value || '5', 10) || 5;
+      const digitalFileId = document.getElementById('product-digital-file-id')?.value?.trim() || '';
+      const digitalFileName = document.getElementById('product-digital-file-name')?.value?.trim() || '';
 
       // Convert price to cents for Stripe compatibility
       const basePrice = Math.round(price * 100);
@@ -329,6 +431,18 @@ export function initProductsTab() {
         category,
         description,
         image: imageUrl,
+        sku: sku || productId,
+        inventory: {
+          trackInventory,
+          stockQuantity,
+          lowStockThreshold
+        },
+        digitalDeliverable: digitalFileId ? {
+          driveFileId: digitalFileId,
+          fileName: digitalFileName || `${title}.bin`,
+          isPrivate: true
+        } : null,
+        updatedAt: new Date().toISOString(),
         longFormText: description ? [description] : [],
         pricing: {
           basePrice,
@@ -380,8 +494,11 @@ export function initProductsTab() {
         totalDisp.style.color = '#718096';
       }
       
-      // Reload products list
+      // Reload products list & background-sync Master_Inventory_Ledger.csv to Google Drive
       loadProducts();
+      syncInventoryToDrive().catch((syncErr) => {
+        console.warn('[Products -> Drive Ledger]: Background sync skipped:', syncErr.message);
+      });
     } catch (err) {
       errorHandler.handleError(err, 'Admin Products - Create Product');
       toast.error(`Failed to create product: ${err.message}`);
@@ -415,26 +532,107 @@ export function initProductsTab() {
 
       coursesTbody.innerHTML = courses.map(course => {
         const moduleCount = course.modules?.length || 0;
+        const lessonCount = (course.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
+        const badgeCfg = getCourseBadgeConfig(course);
+        const certCfg = getCourseCertificateConfig(course);
         return `
           <tr style="border-bottom: 1px solid var(--theme-color-border, #e2e8f0);">
-            <td style="padding: 10px; font-weight: bold; color: var(--theme-color-text-primary, #2d3748);">${course.title}</td>
-            <td style="padding: 10px;">${moduleCount} Modules</td>
-            <td style="padding: 10px; text-transform: capitalize;">${course.access?.visibility || 'public'}</td>
-            <td style="padding: 10px; text-align: right;">
-              <button class="btn-manage-course" data-course-id="${course.id}" style="padding: 4px 8px; background: var(--theme-color-primary, #2b6cb0); color: white; border-radius: 4px; font-size: 0.75rem; border: none; cursor: pointer; font-weight: bold; margin-right: 4px;">Manage</button>
-              <button class="btn-delete-course" data-course-id="${course.id}" style="padding: 4px 8px; background: #e53e3e; color: white; border-radius: 4px; font-size: 0.75rem; border: none; cursor: pointer; font-weight: bold;">Delete</button>
+            <td style="padding: 10px;">
+              <div style="font-weight: bold; color: var(--theme-color-text-primary, #2d3748);">${escapeHtml(course.title)}</div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
+                ${badgeCfg.enabled ? `<span>${escapeHtml(badgeCfg.icon)} ${escapeHtml(badgeCfg.title)}</span>` : '<span>No Badge</span>'}
+                · ${certCfg.enabled ? '<span>📜 Cert On</span>' : '<span>Cert Off</span>'}
+              </div>
+            </td>
+            <td style="padding: 10px; font-size: 0.85rem;">${moduleCount} Mod · ${lessonCount} Lessons</td>
+            <td style="padding: 10px; text-transform: capitalize; font-size: 0.85rem;">${escapeHtml(course.access?.visibility || 'public')}</td>
+            <td style="padding: 10px; text-align: right; white-space: nowrap;">
+              <button class="btn-edit-course" data-course-id="${escapeHtml(course.id)}" style="padding: 4px 8px; background: #475569; color: white; border-radius: 4px; font-size: 0.75rem; border: none; cursor: pointer; font-weight: bold; margin-right: 4px;">Edit</button>
+              <button class="btn-manage-course" data-course-id="${escapeHtml(course.id)}" style="padding: 4px 8px; background: var(--theme-color-primary, #2b6cb0); color: white; border-radius: 4px; font-size: 0.75rem; border: none; cursor: pointer; font-weight: bold; margin-right: 4px;">Modules</button>
+              <button class="btn-delete-course" data-course-id="${escapeHtml(course.id)}" style="padding: 4px 8px; background: #e53e3e; color: white; border-radius: 4px; font-size: 0.75rem; border: none; cursor: pointer; font-weight: bold;">Delete</button>
             </td>
           </tr>
         `;
       }).join('');
 
       attachCourseListHandlers();
+      populateAchievementCourseSelector(courses);
     } catch (err) {
       console.error('Failed to load courses:', err);
     }
   }
 
+  function resetCourseFormUI() {
+    courseForm?.reset();
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    setVal('course-id', '');
+    setChk('course-badge-enabled', true);
+    setVal('course-badge-icon', '🏆');
+    setVal('course-badge-tier', 'gold');
+    setVal('course-badge-xp', '250');
+    setVal('course-badge-color', '#2563eb');
+    setChk('course-cert-enabled', true);
+    setVal('course-cert-min-score', '0');
+    setVal('course-cert-color', '#1e3a8a');
+    const titleEl = document.getElementById('course-form-title');
+    if (titleEl) titleEl.textContent = 'Create New Course';
+    const saveBtn = document.getElementById('btn-save-course');
+    if (saveBtn) saveBtn.textContent = 'Create Course';
+    const cancelBtn = document.getElementById('btn-reset-course-form');
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  }
+
+  function populateCourseFormForEdit(course) {
+    if (!course) return;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    const badge = getCourseBadgeConfig(course);
+    const cert = course.certificateConfig || {};
+
+    setVal('course-id', course.id);
+    setVal('course-title', course.title || '');
+    setVal('course-description', course.description || '');
+    setVal('course-visibility', course.access?.visibility || 'public');
+    setVal('course-tags', Array.isArray(course.tags) ? course.tags.join(', ') : '');
+
+    setChk('course-badge-enabled', badge.enabled);
+    setVal('course-badge-title', course.badgeConfig?.title || '');
+    setVal('course-badge-icon', badge.icon || '🏆');
+    setVal('course-badge-description', course.badgeConfig?.description || '');
+    setVal('course-badge-tier', badge.tier || 'gold');
+    setVal('course-badge-xp', String(badge.xp ?? 250));
+    setVal('course-badge-color', badge.color || '#2563eb');
+    setVal('course-badge-image-url', badge.imageUrl || '');
+
+    setChk('course-cert-enabled', cert.enabled !== false);
+    setVal('course-cert-title', cert.certificateTitle || '');
+    setVal('course-cert-issuer', cert.issuerName || '');
+    setVal('course-cert-signatory', cert.signatoryName || '');
+    setVal('course-cert-signatory-title', cert.signatoryTitle || '');
+    setVal('course-cert-prefix', cert.idPrefix || '');
+    setVal('course-cert-min-score', String(cert.minQuizScore ?? 0));
+    setVal('course-cert-color', cert.accentColor || '#1e3a8a');
+
+    const formTitle = document.getElementById('course-form-title');
+    if (formTitle) formTitle.textContent = `Edit Course: ${course.title}`;
+    const saveBtn = document.getElementById('btn-save-course');
+    if (saveBtn) saveBtn.textContent = 'Save Course Changes';
+    const cancelBtn = document.getElementById('btn-reset-course-form');
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    courseForm?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   function attachCourseListHandlers() {
+    coursesTbody.querySelectorAll('.btn-edit-course').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.dataset.courseId;
+        const courses = await contentDB.getContentByType('education');
+        const target = courses.find(c => c.id === id);
+        if (target) populateCourseFormForEdit(target);
+      };
+    });
+
     coursesTbody.querySelectorAll('.btn-manage-course').forEach(btn => {
       btn.onclick = async () => {
         const id = btn.dataset.courseId;
@@ -461,6 +659,98 @@ export function initProductsTab() {
     });
   }
 
+  // Preview Course Certificate straight from form inputs
+  document.getElementById('btn-preview-course-cert')?.addEventListener('click', () => {
+    const { certificateDefaults } = getLmsConfig();
+    const title = document.getElementById('course-title')?.value.trim() || 'Sample Masterclass Course';
+    openCertificateModal({
+      ...certificateDefaults,
+      recipientName: 'Alex Rivera (Sample Learner)',
+      courseTitle: title,
+      certificateTitle: document.getElementById('course-cert-title')?.value.trim() || certificateDefaults.certificateTitle,
+      issuerName: document.getElementById('course-cert-issuer')?.value.trim() || certificateDefaults.issuerName,
+      signatoryName: document.getElementById('course-cert-signatory')?.value.trim() || certificateDefaults.signatoryName,
+      signatoryTitle: document.getElementById('course-cert-signatory-title')?.value.trim() || certificateDefaults.signatoryTitle,
+      accentColor: document.getElementById('course-cert-color')?.value || certificateDefaults.accentColor,
+      credentialId: `${(document.getElementById('course-cert-prefix')?.value.trim() || certificateDefaults.idPrefix || 'FND').toUpperCase()}-${new Date().getFullYear()}-PREVIEW`,
+      averageQuizScore: 95
+    });
+  });
+
+  // 1-Click Sample Test Course Seeder for End-to-End LMS Testing
+  document.getElementById('btn-seed-sample-course')?.addEventListener('click', async () => {
+    const sampleId = 'course_foundation_lms_demo';
+    const sampleCourse = {
+      type: 'education',
+      id: sampleId,
+      title: 'Zero-Build Architecture & Cloud Mastery',
+      description: 'Complete end-to-end interactive course with prerequisites, rich text, MP4 video lesson, completion badge, and verifiable certificate.',
+      tags: ['Zero-Build', 'Cloudflare', 'Security'],
+      access: { visibility: 'public' },
+      badgeConfig: {
+        enabled: true,
+        title: 'Zero-Build Certified Architect',
+        description: 'Completed all modules of Zero-Build Architecture & Cloud Mastery.',
+        icon: '🏅',
+        imageUrl: '',
+        tier: 'gold',
+        xp: 300,
+        color: '#2563eb'
+      },
+      certificateConfig: {
+        enabled: true,
+        certificateTitle: 'Certificate of Mastery',
+        idPrefix: 'ZBA',
+        accentColor: '#1e3a8a',
+        minQuizScore: 0
+      },
+      modules: [
+        {
+          id: 'mod_foundations',
+          title: 'Module 1: Core Architecture',
+          lessons: [
+            {
+              id: 'l1-zero-build',
+              title: 'Why Zero-Build Native ES Modules Win',
+              contentType: 'rich-text',
+              requiredRole: 'subscriber',
+              body: 'Foundation runs directly in the browser using native ES Modules, Web Components, and Cloudflare Pages Functions.\n\nNo Webpack, no Vite build pipelines, and instant global edge deployment with strict zero-secret client boundaries.\n\nClick "Mark Lesson Complete" below to unlock your First Step badge and open Lesson 2!'
+            },
+            {
+              id: 'l2-video-walkthrough',
+              title: 'Edge Media & R2 Streaming Walkthrough',
+              contentType: 'video',
+              requiredRole: 'subscriber',
+              prerequisiteLessonId: 'l1-zero-build',
+              videoUrl: './assets/sample-media/foundation-sample-video-course-lesson.mp4'
+            }
+          ]
+        },
+        {
+          id: 'mod_capstone',
+          title: 'Module 2: Graduation & Verification',
+          lessons: [
+            {
+              id: 'l3-capstone-checkpoint',
+              title: 'Final Capstone & Certificate Issuance',
+              contentType: 'rich-text',
+              requiredRole: 'subscriber',
+              prerequisiteLessonId: 'l2-video-walkthrough',
+              body: 'Completing this final lesson triggers automatic evaluation of all Admin-configured achievements, awards your Course Completion Badge, and issues your verifiable SVG/PDF Certificate directly into your Account Portal.'
+            }
+          ]
+        }
+      ]
+    };
+    try {
+      await contentDB.saveContent(sampleCourse);
+      toast.success('Sample Test Course created! Open /education or click "Modules" to inspect it.');
+      await loadCourses();
+    } catch (err) {
+      toast.error(`Failed to seed sample course: ${err.message}`);
+    }
+  });
+
   // Course Form Saving
   courseForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -468,18 +758,55 @@ export function initProductsTab() {
     const title = document.getElementById('course-title').value.trim();
     const desc = document.getElementById('course-description').value.trim();
     const visibility = document.getElementById('course-visibility').value;
+    const tagsRaw = document.getElementById('course-tags')?.value || '';
+    const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
 
     try {
+      // Optional badge artwork upload to Workspace Drive + R2
+      let badgeImageUrl = (document.getElementById('course-badge-image-url')?.value || '').trim();
+      const badgeFile = document.getElementById('course-badge-image-file')?.files?.[0];
+      if (badgeFile) {
+        const uploaded = await uploadFileToDrive(badgeFile, { slot: 'site_branding' });
+        if (uploaded?.src) badgeImageUrl = uploaded.src;
+      }
+
+      const badgeConfig = {
+        enabled: document.getElementById('course-badge-enabled')?.checked !== false,
+        title: (document.getElementById('course-badge-title')?.value || '').trim() || `${title} Graduate`,
+        description: (document.getElementById('course-badge-description')?.value || '').trim() || `Awarded for completing ${title}.`,
+        icon: (document.getElementById('course-badge-icon')?.value || '').trim() || '🏆',
+        imageUrl: badgeImageUrl,
+        tier: document.getElementById('course-badge-tier')?.value || 'gold',
+        xp: Math.max(0, parseInt(document.getElementById('course-badge-xp')?.value || '250', 10) || 250),
+        color: document.getElementById('course-badge-color')?.value || '#2563eb'
+      };
+
+      const certificateConfig = {
+        enabled: document.getElementById('course-cert-enabled')?.checked !== false,
+        certificateTitle: (document.getElementById('course-cert-title')?.value || '').trim(),
+        issuerName: (document.getElementById('course-cert-issuer')?.value || '').trim(),
+        signatoryName: (document.getElementById('course-cert-signatory')?.value || '').trim(),
+        signatoryTitle: (document.getElementById('course-cert-signatory-title')?.value || '').trim(),
+        idPrefix: (document.getElementById('course-cert-prefix')?.value || '').trim(),
+        minQuizScore: Math.min(100, Math.max(0, parseInt(document.getElementById('course-cert-min-score')?.value || '0', 10) || 0)),
+        accentColor: document.getElementById('course-cert-color')?.value || '#1e3a8a'
+      };
+
       let courseData = {};
       if (idInput) {
         // Edit existing course
         const courses = await contentDB.getContentByType('education');
-        const existing = courses.find(c => c.id === idInput);
+        const existing = courses.find(c => c.id === idInput) || {};
         courseData = {
           ...existing,
+          id: idInput,
+          type: 'education',
           title,
           description: desc,
-          access: { visibility }
+          tags: tags.length > 0 ? tags : (existing.tags || ['Education']),
+          access: { visibility },
+          badgeConfig,
+          certificateConfig
         };
       } else {
         // Create new course
@@ -488,17 +815,17 @@ export function initProductsTab() {
           id: 'course_' + Date.now(),
           title,
           description: desc,
+          tags: tags.length > 0 ? tags : ['Education'],
           access: { visibility },
+          badgeConfig,
+          certificateConfig,
           modules: []
         };
       }
 
       await contentDB.saveContent(courseData);
-      toast.success(idInput ? 'Course updated successfully!' : 'Course created successfully!');
-      courseForm.reset();
-      document.getElementById('course-id').value = '';
-      document.getElementById('course-form-title').textContent = 'Create New Course';
-      document.getElementById('btn-reset-course-form').style.display = 'none';
+      toast.success(idInput ? 'Course, badge & certificate settings updated!' : 'Course created with badge & certificate settings!');
+      resetCourseFormUI();
 
       loadCourses();
       if (selectedCourse && selectedCourse.id === courseData.id) {
@@ -510,12 +837,7 @@ export function initProductsTab() {
     }
   });
 
-  document.getElementById('btn-reset-course-form')?.addEventListener('click', () => {
-    courseForm.reset();
-    document.getElementById('course-id').value = '';
-    document.getElementById('course-form-title').textContent = 'Create New Course';
-    document.getElementById('btn-reset-course-form').style.display = 'none';
-  });
+  document.getElementById('btn-reset-course-form')?.addEventListener('click', resetCourseFormUI);
 
   // Curriculum Modules & Lessons builder UI rendering
   function openCourseWorkspace() {
@@ -767,7 +1089,11 @@ export function initProductsTab() {
     if (statusDiv) statusDiv.textContent = 'Uploading H5P archive to secure Site Folder...';
 
     try {
-      const res = await uploadFileToDrive(file);
+      const res = await uploadFileToDrive(file, {
+        slot: 'course_h5p',
+        courseId: selectedCourse.id,
+        lessonId: lessonCode
+      });
       if (res && res.src) {
         // Strip out direct CDN thumbnail, provide dynamic directory location path for stand-alone player setup options
         const cdnDir = res.src.substring(0, res.src.lastIndexOf('/')) + '/';
@@ -904,8 +1230,298 @@ export function initProductsTab() {
     }
   });
 
+  // =========================================================================
+  // --- ACHIEVEMENTS, BADGES & GLOBAL CERTIFICATES STUDIO CONTROLLER ---
+  // =========================================================================
+
+  function populateAchievementCourseSelector(courses = []) {
+    const sel = document.getElementById('ach-course-id');
+    if (!sel) return;
+    const current = sel.value;
+    sel.innerHTML = `<option value="">Any Course (Platform-Wide)</option>` + courses
+      .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`)
+      .join('');
+    if (current) sel.value = current;
+  }
+
+  function loadGlobalCertificateDefaultsForm() {
+    const { certificateDefaults } = getLmsConfig();
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+    setVal('cert-def-issuer', certificateDefaults.issuerName);
+    setVal('cert-def-title', certificateDefaults.certificateTitle);
+    setVal('cert-def-subtitle', certificateDefaults.subtitle);
+    setVal('cert-def-body', certificateDefaults.bodyTemplate);
+    setVal('cert-def-signatory', certificateDefaults.signatoryName);
+    setVal('cert-def-signatory-title', certificateDefaults.signatoryTitle);
+    setVal('cert-def-seal', certificateDefaults.sealText);
+    setVal('cert-def-prefix', certificateDefaults.idPrefix);
+    setVal('cert-def-color', certificateDefaults.accentColor || '#1e3a8a');
+    setVal('cert-def-sig-url', certificateDefaults.signatureUrl || '');
+  }
+
+  document.getElementById('btn-preview-global-cert')?.addEventListener('click', () => {
+    openCertificateModal({
+      issuerName: document.getElementById('cert-def-issuer')?.value.trim() || 'Foundation Academy',
+      certificateTitle: document.getElementById('cert-def-title')?.value.trim() || 'Certificate of Completion',
+      subtitle: document.getElementById('cert-def-subtitle')?.value.trim() || 'THIS RECOGNIZES THAT',
+      bodyTemplate: document.getElementById('cert-def-body')?.value.trim() || 'Has successfully completed all curriculum requirements for',
+      signatoryName: document.getElementById('cert-def-signatory')?.value.trim() || 'Program Director',
+      signatoryTitle: document.getElementById('cert-def-signatory-title')?.value.trim() || 'Lead Instructor',
+      sealText: document.getElementById('cert-def-seal')?.value.trim() || 'VERIFIED',
+      accentColor: document.getElementById('cert-def-color')?.value || '#1e3a8a',
+      signatureUrl: document.getElementById('cert-def-sig-url')?.value.trim() || '',
+      recipientName: 'Alex Rivera (Sample Learner)',
+      courseTitle: 'Zero-Build Architecture Masterclass',
+      credentialId: `${(document.getElementById('cert-def-prefix')?.value.trim() || 'FND').toUpperCase()}-${new Date().getFullYear()}-SAMPLE`,
+      averageQuizScore: 96
+    });
+  });
+
+  document.getElementById('lms-cert-defaults-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      let sigUrl = (document.getElementById('cert-def-sig-url')?.value || '').trim();
+      const sigFile = document.getElementById('cert-def-sig-file')?.files?.[0];
+      if (sigFile) {
+        const up = await uploadFileToDrive(sigFile, { slot: 'site_branding' });
+        if (up?.src) {
+          sigUrl = up.src;
+          const urlInput = document.getElementById('cert-def-sig-url');
+          if (urlInput) urlInput.value = sigUrl;
+        }
+      }
+
+      const { achievements } = getLmsConfig();
+      const updatedCertDefaults = {
+        enabled: true,
+        issuerName: document.getElementById('cert-def-issuer')?.value.trim() || 'Foundation Academy',
+        certificateTitle: document.getElementById('cert-def-title')?.value.trim() || 'Certificate of Completion',
+        subtitle: document.getElementById('cert-def-subtitle')?.value.trim() || 'THIS RECOGNIZES THAT',
+        bodyTemplate: document.getElementById('cert-def-body')?.value.trim() || 'Has successfully completed all curriculum requirements for',
+        signatoryName: document.getElementById('cert-def-signatory')?.value.trim() || 'Program Director',
+        signatoryTitle: document.getElementById('cert-def-signatory-title')?.value.trim() || 'Lead Instructor',
+        sealText: document.getElementById('cert-def-seal')?.value.trim() || 'VERIFIED',
+        idPrefix: (document.getElementById('cert-def-prefix')?.value.trim() || 'FND').toUpperCase(),
+        accentColor: document.getElementById('cert-def-color')?.value || '#1e3a8a',
+        signatureUrl: sigUrl
+      };
+
+      const ok = await configManager.saveToFirebase({
+        ...configManager.current,
+        lmsConfig: {
+          ...(configManager.current.lmsConfig || {}),
+          achievements,
+          certificateDefaults: updatedCertDefaults
+        }
+      });
+      if (ok) toast.success('Global certificate branding defaults saved to Firestore!');
+      else toast.error('Failed to save certificate defaults.');
+    } catch (err) {
+      toast.error(`Error saving certificate defaults: ${err.message}`);
+    }
+  });
+
+  function resetAchievementForm() {
+    const form = document.getElementById('lms-achievement-form');
+    form?.reset();
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('ach-id', '');
+    setVal('ach-icon', '🏅');
+    setVal('ach-threshold', '1');
+    setVal('ach-xp', '100');
+    setVal('ach-color', '#2563eb');
+    const en = document.getElementById('ach-enabled');
+    if (en) en.checked = true;
+    const h = document.getElementById('ach-form-heading');
+    if (h) h.textContent = 'Create Achievement / Badge';
+    const b = document.getElementById('btn-save-ach');
+    if (b) b.textContent = 'Save Achievement';
+    const c = document.getElementById('btn-reset-ach');
+    if (c) c.style.display = 'none';
+  }
+
+  function renderAchievementsTable() {
+    const tbody = document.getElementById('lms-achievements-tbody');
+    const awardSelect = document.getElementById('manual-award-ach');
+    const { achievements } = getLmsConfig();
+
+    if (awardSelect) {
+      awardSelect.innerHTML = `<option value="">Select Achievement / Badge...</option>` + achievements
+        .map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.icon || '🏅')} ${escapeHtml(a.title)} (${Number(a.xp || 0)} XP)</option>`)
+        .join('');
+    }
+
+    if (!tbody) return;
+    if (achievements.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:1rem;">No achievements configured.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = achievements.map(ach => {
+      const style = TIER_STYLES[ach.tier] || TIER_STYLES.bronze;
+      return `
+        <tr style="border-bottom: 1px solid #edf2f7; opacity: ${ach.enabled === false ? '0.55' : '1'};">
+          <td style="padding: 8px;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              ${ach.imageUrl
+                ? `<img src="${escapeHtml(ach.imageUrl)}" alt="" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;" />`
+                : `<span style="font-size: 1.2rem;">${escapeHtml(ach.icon || '🏅')}</span>`}
+              <div>
+                <strong style="color: #0f172a;">${escapeHtml(ach.title)}</strong>
+                <div style="font-size: 0.72rem; color: #64748b;">${escapeHtml(ach.description || '')}</div>
+              </div>
+            </div>
+          </td>
+          <td style="padding: 8px; color: #334155;">${escapeHtml(describeAchievementRule(ach))}</td>
+          <td style="padding: 8px; white-space: nowrap;">
+            <span style="padding: 2px 7px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; background: ${style.bg}; color: ${style.text}; border: 1px solid ${style.border};">${style.label}</span>
+            <span style="font-size: 0.75rem; font-weight: 700; color: #2563eb; margin-left: 4px;">+${Number(ach.xp || 0)} XP</span>
+          </td>
+          <td style="padding: 8px; text-align: right; white-space: nowrap;">
+            <button type="button" class="btn-edit-ach" data-ach-id="${escapeHtml(ach.id)}" style="padding: 3px 7px; background: #2b6cb0; color: white; border: none; border-radius: 4px; font-size: 0.72rem; cursor: pointer; font-weight: bold; margin-right: 4px;">Edit</button>
+            <button type="button" class="btn-del-ach" data-ach-id="${escapeHtml(ach.id)}" style="padding: 3px 7px; background: #e53e3e; color: white; border: none; border-radius: 4px; font-size: 0.72rem; cursor: pointer; font-weight: bold;">Delete</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('.btn-edit-ach').forEach(btn => {
+      btn.onclick = () => {
+        const target = getLmsConfig().achievements.find(a => a.id === btn.dataset.achId);
+        if (!target) return;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+        setVal('ach-id', target.id);
+        setVal('ach-title', target.title);
+        setVal('ach-icon', target.icon || '🏅');
+        setVal('ach-description', target.description || '');
+        setVal('ach-rule-type', target.ruleType || 'first_lesson');
+        setVal('ach-threshold', String(target.threshold || 1));
+        setVal('ach-course-id', target.courseId || '');
+        setVal('ach-tier', target.tier || 'bronze');
+        setVal('ach-xp', String(target.xp || 50));
+        setVal('ach-color', target.color || '#2563eb');
+        setVal('ach-image-url', target.imageUrl || '');
+        const en = document.getElementById('ach-enabled');
+        if (en) en.checked = target.enabled !== false;
+        const h = document.getElementById('ach-form-heading');
+        if (h) h.textContent = `Edit Achievement: ${target.title}`;
+        const b = document.getElementById('btn-save-ach');
+        if (b) b.textContent = 'Update Achievement';
+        const c = document.getElementById('btn-reset-ach');
+        if (c) c.style.display = 'inline-block';
+      };
+    });
+
+    tbody.querySelectorAll('.btn-del-ach').forEach(btn => {
+      btn.onclick = async () => {
+        if (!confirm('Delete this achievement rule?')) return;
+        const { achievements, certificateDefaults } = getLmsConfig();
+        const nextList = achievements.filter(a => a.id !== btn.dataset.achId);
+        await configManager.saveToFirebase({
+          ...configManager.current,
+          lmsConfig: { achievements: nextList, certificateDefaults }
+        });
+        toast.success('Achievement removed.');
+        renderAchievementsTable();
+      };
+    });
+  }
+
+  document.getElementById('btn-reset-ach')?.addEventListener('click', resetAchievementForm);
+
+  document.getElementById('lms-achievement-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const existingId = document.getElementById('ach-id')?.value.trim();
+      let imageUrl = (document.getElementById('ach-image-url')?.value || '').trim();
+      const imgFile = document.getElementById('ach-image-file')?.files?.[0];
+      if (imgFile) {
+        const up = await uploadFileToDrive(imgFile, { slot: 'site_branding' });
+        if (up?.src) imageUrl = up.src;
+      }
+
+      const achObj = {
+        id: existingId || `ach_${Date.now()}`,
+        title: document.getElementById('ach-title').value.trim(),
+        description: document.getElementById('ach-description').value.trim(),
+        icon: (document.getElementById('ach-icon')?.value || '').trim() || '🏅',
+        imageUrl,
+        ruleType: document.getElementById('ach-rule-type')?.value || 'first_lesson',
+        threshold: Math.max(1, parseInt(document.getElementById('ach-threshold')?.value || '1', 10) || 1),
+        courseId: document.getElementById('ach-course-id')?.value || '',
+        tier: document.getElementById('ach-tier')?.value || 'bronze',
+        xp: Math.max(0, parseInt(document.getElementById('ach-xp')?.value || '100', 10) || 0),
+        color: document.getElementById('ach-color')?.value || '#2563eb',
+        enabled: document.getElementById('ach-enabled')?.checked !== false
+      };
+
+      const { achievements, certificateDefaults } = getLmsConfig();
+      const idx = achievements.findIndex(a => a.id === achObj.id);
+      const nextList = [...achievements];
+      if (idx !== -1) nextList[idx] = achObj;
+      else nextList.push(achObj);
+
+      const ok = await configManager.saveToFirebase({
+        ...configManager.current,
+        lmsConfig: { achievements: nextList, certificateDefaults }
+      });
+      if (ok) {
+        toast.success(existingId ? `Achievement "${achObj.title}" updated!` : `Achievement "${achObj.title}" created!`);
+        resetAchievementForm();
+        renderAchievementsTable();
+      } else {
+        toast.error('Failed to save achievement.');
+      }
+    } catch (err) {
+      toast.error(`Error saving achievement: ${err.message}`);
+    }
+  });
+
+  async function loadManualAwardUsers() {
+    const sel = document.getElementById('manual-award-user');
+    if (!sel) return;
+    try {
+      const users = (await contentDB.getAllUsers?.()) || [];
+      sel.innerHTML = `<option value="">Select Registered User...</option>` + users
+        .filter(u => u && (u.uid || u.id || u.email))
+        .map(u => {
+          const uid = u.uid || u.id || u.email;
+          const label = `${u.displayName || u.name || u.email || uid} (${u.email || uid})`;
+          return `<option value="${escapeHtml(uid)}">${escapeHtml(label)}</option>`;
+        }).join('');
+    } catch {
+      // Ignore if directory empty
+    }
+  }
+
+  document.getElementById('lms-manual-award-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userId = document.getElementById('manual-award-user')?.value;
+    const achId = document.getElementById('manual-award-ach')?.value;
+    if (!userId || !achId) {
+      toast.warning('Select both a user and an achievement to award.');
+      return;
+    }
+    const targetAch = getLmsConfig().achievements.find(a => a.id === achId);
+    if (!targetAch) return;
+    try {
+      await contentDB.saveUserAchievement(userId, {
+        ...targetAch,
+        userId,
+        awardedByAdmin: true,
+        unlockedAt: new Date().toISOString()
+      });
+      toast.success(`Awarded "${targetAch.title}" to user! It will appear immediately in their Account Portal.`);
+    } catch (err) {
+      toast.error(`Failed to award badge: ${err.message}`);
+    }
+  });
+
   // Initial load
   loadProducts();
+  loadGlobalCertificateDefaultsForm();
+  renderAchievementsTable();
+  loadManualAwardUsers();
 
   // --- GOOGLE IMAGEN 3 API BUTTON INTEGRATION ---
   const btnProductGenerate = document.getElementById('btn-product-generate-media');

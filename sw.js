@@ -1,5 +1,5 @@
-// sw.js - Production Service Worker v7
-const CACHE_NAME = 'foundation-prod-v7';
+// sw.js - Production Service Worker v19
+const CACHE_NAME = 'fabulous-cuts-foundation-v19';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

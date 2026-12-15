@@ -3,6 +3,32 @@ import { store } from '../../core/store.js';
 import { configManager } from '../../core/config.js';
 import { toast } from '../../utils/toast.js';
 
+const EDITOR_FORBIDDEN_TABS = new Set([
+  'site', 'business', 'config', 'products', 'finances',
+  'plugins', 'spark', 'vas', 'users', 'security', 'seo'
+]);
+
+const OPTIONAL_TAB_FEATURE_MAP = {
+  products: 'shop',
+  events: 'events',
+  spark: 'aiSparkAgent',
+  vas: 'vaHub',
+  marketing: 'marketingWorkflows',
+  security: 'securityScanners',
+  chatbot: 'chatWidget'
+};
+
+export function canAccessAdminTab(tabName, role, features = {}) {
+  if (role === 'editor' && EDITOR_FORBIDDEN_TABS.has(tabName)) {
+    return { allowed: false, reason: 'Access Denied: Editors cannot access restricted Admin configuration tabs.' };
+  }
+  const featKey = OPTIONAL_TAB_FEATURE_MAP[tabName];
+  if (featKey && features[featKey] === false) {
+    return { allowed: false, reason: 'This optional module is currently disabled in Site Settings.' };
+  }
+  return { allowed: true };
+}
+
 export function initTabController() {
   const tabButtons = document.querySelectorAll('.admin-tab');
   const panels = document.querySelectorAll('.admin-panel');
@@ -19,10 +45,10 @@ export function initTabController() {
   // Dynamically estimate notification alert count
   if (headerNotifsEl) {
     let alertCount = 0;
-    if (!configManager.current.thirdParty?.ga4PropertyId || !configManager.current.thirdParty?.lookerStudioEmbedUrl) {
+    if (!configManager.current.thirdParty?.ga4PropertyId && !configManager.current.analytics?.googleAnalyticsId) {
       alertCount++;
     }
-    if (!configManager.current.virustotal?.apiKey) {
+    if (!configManager.current.serverHealth?.security && !configManager.current.virustotal?.apiKey) {
       alertCount++;
     }
     headerNotifsEl.textContent = `${alertCount} Alert${alertCount !== 1 ? 's' : ''}`;
@@ -32,10 +58,19 @@ export function initTabController() {
   tabButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetTab = btn.getAttribute('data-tab');
+      const activeRole = store.state.simulatedUserTier || store.state.user?.role || 'prospect';
+      const check = canAccessAdminTab(targetTab, activeRole, configManager.current.features || {});
+      if (!check.allowed) {
+        toast.error(check.reason);
+        return;
+      }
+
       tabButtons.forEach((b) => {
         b.classList.remove('active');
-        // Clean up inline styles so CSS stylesheet handles responsive rendering perfectly
-        b.removeAttribute('style');
+        // Preserve display:none if hidden by RBAC or feature toggle
+        if (b.style.display !== 'none') {
+          b.removeAttribute('style');
+        }
       });
       btn.classList.add('active');
 

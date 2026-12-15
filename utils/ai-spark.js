@@ -5,7 +5,32 @@ import { getInventoryCounts } from './inventory.js';
 import { draftAIContent } from './ai-writer.js';
 import { getAllInvoices, getEmployees, savePayrollRecord } from '../core/db-finances.js';
 import { configManager } from '../core/config.js';
+import { authManager } from '../core/auth.js';
 import { toast } from './toast.js';
+
+async function getAdminAuthHeaders() {
+  const headers = { 'Content-Type': 'application/json' };
+  try {
+    const token = await authManager?.getIdToken?.();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch { /* ignore */ }
+  return headers;
+}
+
+/**
+ * Ask Gemini Spark COO backend to screen an OnlineJobs.ph candidate profile.
+ */
+export async function screenVaCandidateWithSpark(candidate, roleRequirements = '') {
+  const headers = await getAdminAuthHeaders();
+  const res = await fetch('/api/spark-coo', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ action: 'screen_candidate', candidate, roleRequirements })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Spark COO HTTP ${res.status}`);
+  return data.screening;
+}
 
 export const AGENT_ID = 'GEMINI_SPARK_EE01';
 
@@ -128,16 +153,58 @@ export async function approveSparkTask(taskId) {
 
   // Handle specific LEVEL 3 actions
   if (task.type === 'payroll_disbursement') {
-    // Save payroll records
+    // Save payroll records & draft real Wise transfer when targetAccountId is configured
     const payrollData = task.payload?.payrollDetails || [];
+    const authHeaders = await getAdminAuthHeaders();
     for (const entry of payrollData) {
+      let wiseTransferId = `wise_tx_${Date.now()}_${Math.random().toString(36).substring(2, 5)}`;
+      let transferFeeUSD = 2.50;
+
+      if (entry.wiseRecipientId) {
+        try {
+          const qRes = await fetch('/api/wise-proxy', {
+            method: 'POST',
+            headers: authHeaders,
+            body: JSON.stringify({
+              action: 'create_quote',
+              sourceCurrency: 'USD',
+              targetCurrency: entry.currency || 'PHP',
+              sourceAmount: entry.amount,
+              targetAccountId: entry.wiseRecipientId
+            })
+          });
+          if (qRes.ok) {
+            const qData = await qRes.json();
+            const quoteId = qData.quote?.id;
+            if (quoteId) {
+              const tRes = await fetch('/api/wise-proxy', {
+                method: 'POST',
+                headers: authHeaders,
+                body: JSON.stringify({
+                  action: 'create_transfer',
+                  targetAccountId: entry.wiseRecipientId,
+                  quoteUuid: quoteId,
+                  reference: `VA Payroll ${entry.name || ''}`.trim()
+                })
+              });
+              if (tRes.ok) {
+                const tData = await tRes.json();
+                if (tData.transfer?.id) wiseTransferId = String(tData.transfer.id);
+              }
+            }
+          }
+        } catch (wiseErr) {
+          console.warn('[Spark Agent]: Live Wise draft skipped, logging record locally:', wiseErr.message);
+        }
+      }
+
       await savePayrollRecord({
         employeeId: entry.id,
         employeeName: entry.name,
         amountUSD: entry.amount,
         disbursementMethod: 'Wise Transfer',
-        wiseTransferId: `wise_tx_${Date.now()}_${Math.random().toString(36).substring(2, 5)}`,
-        transferFeeUSD: 2.50,
+        wiseTransferId,
+        transferFeeUSD,
         createdAt: new Date().toISOString()
       });
     }
@@ -292,16 +359,60 @@ export async function runSparkAuditCycle() {
     addLog("Skipping Wise payroll drafting (permission denied).");
   }
 
-  // 5. Draft some sample content
-  addLog("Drafting newsletter copywriting and blog entries autonomously...");
-  const draftedBlog = draftAIContent('blog', 'Zero-Build Scalability');
-  await createSparkTask(
-    "Draft marketing blog entry for review",
-    'blog_draft',
-    PERMISSION_TIERS.LEVEL_2,
-    { blog: draftedBlog }
-  );
-  addLog(`Autonomously drafted blog: "${draftedBlog.title}". Ready for publishing.`);
+  // 5. Call live Gemini Spark COO serverless engine (/api/spark-coo) for real AI executive synthesis
+  try {
+    addLog("Connecting to live Gemini 3.5 Flash COO engine (/api/spark-coo)...");
+    const authHeaders = await getAdminAuthHeaders();
+    const snapshot = {
+      inventoryCounts: getInventoryCounts(),
+      unpaidInvoiceCount: (await getAllInvoices()).filter(inv => inv.status !== 'paid').length,
+      activeEmployeeCount: (await getEmployees()).length,
+      autonomyMode: config.autonomyMode || 'Strict Approval Mode'
+    };
+    const aiRes = await fetch('/api/spark-coo', {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ action: 'shift_audit', snapshot })
+    });
+    if (aiRes.ok) {
+      const aiData = await aiRes.json();
+      const rep = aiData.report || {};
+      if (rep.executiveSummary) {
+        addLog(`[Gemini COO (${aiData.model})]: ${rep.executiveSummary}`);
+      }
+      for (const alert of (rep.priorityAlerts || []).slice(0, 3)) {
+        addLog(`[${String(alert.severity || 'info').toUpperCase()} ALERT - ${alert.area}]: ${alert.message}`);
+      }
+      for (const rec of (rep.recommendedTasks || []).slice(0, 2)) {
+        await createSparkTask(
+          rec.title || 'COO Recommended Action',
+          rec.category || 'coo_recommendation',
+          rec.tier || PERMISSION_TIERS.LEVEL_2,
+          { rationale: rec.rationale || '' }
+        );
+      }
+    } else {
+      addLog("Live Gemini COO endpoint requires admin auth or key — falling back to local draft.");
+      const draftedBlog = draftAIContent('blog', 'Zero-Build Scalability');
+      await createSparkTask(
+        "Draft marketing blog entry for review",
+        'blog_draft',
+        PERMISSION_TIERS.LEVEL_2,
+        { blog: draftedBlog }
+      );
+      addLog(`Autonomously drafted blog: "${draftedBlog.title}". Ready for publishing.`);
+    }
+  } catch (aiErr) {
+    addLog(`Live Gemini COO unreachable (${aiErr.message}) — falling back to local draft.`);
+    const draftedBlog = draftAIContent('blog', 'Zero-Build Scalability');
+    await createSparkTask(
+      "Draft marketing blog entry for review",
+      'blog_draft',
+      PERMISSION_TIERS.LEVEL_2,
+      { blog: draftedBlog }
+    );
+    addLog(`Autonomously drafted blog: "${draftedBlog.title}". Ready for publishing.`);
+  }
 
   addLog("Shift Audit Cycle finished cleanly. Ready for executive review.");
 

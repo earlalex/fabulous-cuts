@@ -78,7 +78,7 @@ export const defaultConfig = {
     twilioAccountSid: "",
     twilioAuthToken: "",
     twilioPhoneNumber: "",
-    voiceWelcomeMessage: "Thank you for calling Fabulous Cuts in North Scottsdale. How can we help you today?"
+    voiceWelcomeMessage: "Thank you for calling Fabulous Cuts in North Scottsdale. How can I help you today?"
   },
   lastpass: {
     provisioningHash: "",
@@ -98,15 +98,32 @@ export const defaultConfig = {
     enableInFeed: false
   },
   features: {
-    imagenAiGenerator: true,
-    chatWidget: true,
-    webRadioPlayer: true,
+    shop: true,
+    events: true,
+    education: true,
+    podcast: true,
+    docs: true,
     videoPortal: true,
     photoGallery: true,
+    chatWidget: true,
+    webRadioPlayer: true,
     aiSparkAgent: true,
-    dummyDataGenerator: true,
+    imagenAiGenerator: true,
+    googleReviews: true,
     adSenseUnits: false,
-    web3CryptoCheckout: true
+    web3CryptoCheckout: true,
+    vaHub: true,
+    marketingWorkflows: true,
+    securityScanners: true,
+    telephony: true,
+    dummyDataGenerator: true
+  },
+  customCss: "",
+  activeThemeConfig: null,
+  serverHealth: {},
+  lmsConfig: {
+    achievements: [],
+    certificateDefaults: {}
   },
   // Newly added structured configs for section setup wizards
   businessProfile: {
@@ -194,30 +211,19 @@ export const defaultConfig = {
   iconSet: "default",
   customIconData: null,
   appointments: {
-    operatingDays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
-    operatingHours: { start: "09:00", end: "19:00" },
-    scheduleByDay: {
-      monday: { start: "09:00", end: "19:00" },
-      tuesday: { start: "09:00", end: "19:00" },
-      wednesday: { start: "09:00", end: "19:00" },
-      thursday: { start: "09:00", end: "19:00" },
-      friday: { start: "09:00", end: "17:00" },
-      saturday: { start: "09:00", end: "17:00" },
-      sunday: { start: "10:00", end: "17:00" }
-    },
-    duration: 45,
+    operatingDays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+    operatingHours: { start: "09:00", end: "17:00" },
+    duration: 30,
     buffer: 15,
     notifications: {
       adminEmail: true,
       appointeeEmail: true,
       adminAlert: true
     },
-    consultationFee: 45,
-    onlineDiscountCode: "SAVE5",
-    onlineDiscountAmount: 5,
+    consultationFee: 150,
     depositRule: "percentage",
-    depositAmount: 5,
-    depositPercentage: 0
+    depositAmount: 50,
+    depositPercentage: 20
   },
   navigation: [
     { label: "Home", url: "/home", target: "_self", requiredRole: "public" },
@@ -232,8 +238,8 @@ export const defaultConfig = {
   footer: {
     brand: {
       show: true,
-      title: "Fabulous Cuts",
-      tagline: "20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255 • (480) 513-1099 • Precision Grooming, Friday Night Comedy & 9-TV Local Media."
+      title: "Foundation",
+      tagline: "A custom zero-build web framework for modern serverless architectures."
     },
     legal: {
       show: true,
@@ -328,6 +334,100 @@ export function isRealCredential(val) {
   return true;
 }
 
+/**
+ * Strips all server-only secret fields so they can NEVER be persisted to
+ * browser localStorage or public Firestore `settings/config`.
+ * All sensitive credentials belong strictly in Cloudflare Pages Encrypted Secrets (`secret_text`).
+ */
+const TOP_LEVEL_SECRET_KEYS = [
+  'STRIPE_SECRET_KEY',
+  'STRIPE_WEBHOOK_SECRET',
+  'GEMINI_API_KEY',
+  'OPENAI_API_KEY',
+  'GOOGLE_CLIENT_SECRET',
+  'GOOGLE_SERVICE_ACCOUNT_TOKEN',
+  'FIREBASE_SERVICE_ACCOUNT_JSON',
+  'TELNYX_API_KEY',
+  'TWILIO_AUTH_TOKEN',
+  'TWILIO_API_KEY_SECRET',
+  'WISE_API_KEY',
+  'VIRUSTOTAL_API_KEY',
+  'CLOUDFLARE_API_TOKEN',
+  'LASTPASS_HASH',
+  'RESEND_API_KEY',
+  'ADMIN_TOKEN',
+  'ZAP_API_KEY',
+  'SEO_RANK_MY_ADDR_API_KEY',
+  'stripeSecretKey',
+  'stripeWebhookSecret',
+  'geminiApiKey',
+  'openaiApiKey',
+  'googleClientSecret',
+  'googleServiceAccountToken',
+  'telnyxApiKey',
+  'twilioAuthToken',
+  'wiseApiKey',
+  'vtApiKey',
+  'lastpassHash'
+];
+
+const NESTED_SECRET_PATHS = [
+  ['stripe', 'secretKey'],
+  ['stripe', 'webhookSecret'],
+  ['aiConfig', 'geminiApiKey'],
+  ['aiConfig', 'openaiApiKey'],
+  ['geminiSpark', 'apiKey'],
+  ['google', 'clientSecret'],
+  ['google', 'serviceAccountToken'],
+  ['chatbot', 'openaiApiKey'],
+  ['chatbot', 'telnyxApiKey'],
+  ['chatbot', 'twilioAuthToken'],
+  ['chatbot', 'twilioApiKeySecret'],
+  ['wise', 'apiKey'],
+  ['virustotal', 'apiKey'],
+  ['cloudflare', 'workerApiKey'],
+  ['security', 'zapApiKey'],
+  ['lastpass', 'provisioningHash'],
+  ['seoMyRankAddr', 'apiKey'],
+  ['vaHub', 'apiKey'],
+  ['email', 'resendApiKey'],
+  ['email', 'smtpPassword']
+];
+
+export function sanitizePublicConfig(rawCfg) {
+  if (!rawCfg || typeof rawCfg !== 'object') return {};
+  // Use JSON clone so Proxy-wrapped objects (e.g. configManager.current) serialize cleanly without DataCloneError
+  let clone;
+  try {
+    clone = JSON.parse(JSON.stringify(rawCfg));
+  } catch {
+    clone = { ...rawCfg };
+  }
+
+  for (const key of TOP_LEVEL_SECRET_KEYS) {
+    if (key in clone) delete clone[key];
+  }
+
+  for (const path of NESTED_SECRET_PATHS) {
+    let cursor = clone;
+    for (let i = 0; i < path.length - 1; i++) {
+      if (!cursor || typeof cursor !== 'object') {
+        cursor = null;
+        break;
+      }
+      cursor = cursor[path[i]];
+    }
+    if (cursor && typeof cursor === 'object') {
+      const leaf = path[path.length - 1];
+      if (leaf in cursor) {
+        cursor[leaf] = '';
+      }
+    }
+  }
+
+  return clone;
+}
+
 export function getEnvVariable(key) {
   // Check window context, configManager, LocalStorage, or process env
   const directVal = (typeof window !== 'undefined' && window.env?.[key]) ||
@@ -385,7 +485,12 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
     const saved = localStorage.getItem('foundation_config');
     if (saved) {
       try {
-        return { ...defaultConfig, ...JSON.parse(saved) };
+        const parsed = sanitizePublicConfig(JSON.parse(saved));
+        return {
+          ...defaultConfig,
+          ...parsed,
+          features: { ...defaultConfig.features, ...(parsed.features || {}) }
+        };
       } catch {
         return null;
       }
@@ -502,34 +607,95 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
       }
     }
 
+    // Bootstrap strictly public client-safe config from Cloudflare Pages /api/public-config (zero secrets)
+    if (typeof window !== 'undefined' && typeof fetch === 'function' && /^https?:$/i.test(window.location?.protocol || '')) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 2500);
+        const pubRes = await fetch('/api/public-config', { signal: ctrl.signal });
+        clearTimeout(tid);
+        if (pubRes.ok) {
+          const pub = await pubRes.json();
+          if (pub.isInstalled === true) envInstalled = true;
+          if (pub.firebase?.projectId && pub.firebase?.apiKey) {
+            this.__activeConfig.firebase = {
+              ...(this.__activeConfig.firebase || {}),
+              projectId: this.__activeConfig.firebase?.projectId || pub.firebase.projectId,
+              apiKey: this.__activeConfig.firebase?.apiKey || pub.firebase.apiKey,
+              authDomain: this.__activeConfig.firebase?.authDomain || pub.firebase.authDomain,
+              appId: this.__activeConfig.firebase?.appId || pub.firebase.appId
+            };
+            try {
+              const { rebindAuthInstance } = await import('./auth.js');
+              if (typeof rebindAuthInstance === 'function') rebindAuthInstance();
+            } catch { /* ignore */ }
+          }
+          if (pub.stripe?.publishableKey && !this.__activeConfig.stripe?.publishableKey) {
+            this.__activeConfig.stripe = { ...(this.__activeConfig.stripe || {}), publishableKey: pub.stripe.publishableKey };
+          }
+          if (pub.google?.clientId && !this.__activeConfig.google?.clientId) {
+            this.__activeConfig.google = { ...(this.__activeConfig.google || {}), clientId: pub.google.clientId };
+          }
+          if (pub.analytics?.googleAnalyticsId && !this.__activeConfig.analytics?.googleAnalyticsId) {
+            this.__activeConfig.analytics = { ...(this.__activeConfig.analytics || {}), googleAnalyticsId: pub.analytics.googleAnalyticsId };
+          }
+          if (pub.affiliates?.onlineJobsAffiliateLink) {
+            this.__activeConfig.ONLINE_JOBS_AFFILIATE_LINK = this.__activeConfig.ONLINE_JOBS_AFFILIATE_LINK || pub.affiliates.onlineJobsAffiliateLink;
+          }
+          if (pub.affiliates?.wiseReferralLink) {
+            this.__activeConfig.WISE_REFERRAL_LINK = this.__activeConfig.WISE_REFERRAL_LINK || pub.affiliates.wiseReferralLink;
+          }
+        }
+      } catch {
+        // Static / offline environments without Pages Functions safely ignore
+      }
+    }
+
     const localInstalled = this.__activeConfig && this.__activeConfig.isInstalled === true;
 
     let remoteInstalled = false;
-    try {
-      const db = getFirestore();
-      const configRef = doc(db, 'settings', 'config');
+    const fbCfg = this.__activeConfig?.firebase || {};
+    const hasConfiguredFirebase = !!(
+      fbCfg.projectId &&
+      fbCfg.apiKey &&
+      fbCfg.projectId !== 'unconfigured-foundation' &&
+      fbCfg.projectId !== 'YOUR_PROJECT_ID' &&
+      fbCfg.projectId !== 'demo-foundation-app' &&
+      fbCfg.apiKey !== 'YOUR_API_KEY'
+    );
 
-      const docSnap = await Promise.race([
-        getDoc(configRef),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 4000))
-      ]);
+    if (hasConfiguredFirebase) {
+      try {
+        const { getFirebaseApp } = await import('./auth.js');
+        const db = getFirestore(getFirebaseApp());
+        const configRef = doc(db, 'settings', 'config');
 
-      if (docSnap && docSnap.exists()) {
-        const firestoreData = docSnap.data();
-        if (firestoreData.isInstalled === true) {
-          remoteInstalled = true;
+        const docSnap = await Promise.race([
+          getDoc(configRef),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 4000))
+        ]);
+
+        if (docSnap && docSnap.exists()) {
+          const firestoreData = sanitizePublicConfig(docSnap.data());
+          if (firestoreData.isInstalled === true) {
+            remoteInstalled = true;
+          }
+          this.__activeConfig = {
+            ...defaultConfig,
+            ...firestoreData,
+            features: { ...defaultConfig.features, ...(firestoreData.features || {}) }
+          };
+          if (envInstalled || remoteInstalled || localInstalled) {
+            this.__activeConfig.isInstalled = true;
+          }
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('foundation_config', JSON.stringify(sanitizePublicConfig(this.__activeConfig)));
+          }
+          console.log('[ConfigManager]: Master configuration synced from Firestore.');
         }
-        this.__activeConfig = { ...defaultConfig, ...firestoreData };
-        if (envInstalled || remoteInstalled || localInstalled) {
-          this.__activeConfig.isInstalled = true;
-        }
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('foundation_config', JSON.stringify(this.__activeConfig));
-        }
-        console.log('[ConfigManager]: Master configuration synced from Firestore.');
+      } catch (err) {
+        console.warn('[ConfigManager]: Firestore remote check failed, using local/env states:', err.message);
       }
-    } catch (err) {
-      console.warn('[ConfigManager]: Firestore remote check failed, using local/env states:', err.message);
     }
 
     const finalInstalled = envInstalled || remoteInstalled || localInstalled;
@@ -618,17 +784,24 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
       return true;
     }
 
-    this.__activeConfig = {
+    const safePayload = sanitizePublicConfig({
       ...this.__activeConfig,
       ...configPayload,
+      features: {
+        ...defaultConfig.features,
+        ...(this.__activeConfig?.features || {}),
+        ...(configPayload?.features || {})
+      },
       isInstalled: true,
       updatedAt: new Date().toISOString()
-    };
+    });
+
+    this.__activeConfig = safePayload;
 
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('foundation_config', JSON.stringify(this.__activeConfig));
+      localStorage.setItem('foundation_config', JSON.stringify(safePayload));
     }
-    console.log('[ConfigManager]: Credentials saved to LocalStorage.');
+    console.log('[ConfigManager]: Public configuration saved to LocalStorage (server secrets stripped).');
 
     this.syncToFirestore().catch(err => {
       console.warn('[ConfigManager]: Background Firestore sync failed:', err.message);
@@ -646,7 +819,7 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
 
   async __performFirestoreSync() {
     const startGen = this.__resetGeneration;
-    const currentSnapshot = { ...this.__activeConfig };
+    const currentSnapshot = sanitizePublicConfig({ ...this.__activeConfig });
     try {
       const db = getFirestore();
       const configRef = doc(db, 'settings', 'config');
@@ -853,6 +1026,10 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
     const local = this.current;
     const fb = local.firebase || {};
     const google = local.google || {};
+    const verifiedOnCloudflare = local.serverHealth?.firebase === true;
+    if (verifiedOnCloudflare && isRealCredential(fb.apiKey) && isRealCredential(fb.projectId)) {
+      return true;
+    }
     return isRealCredential(fb.apiKey) && isRealCredential(fb.projectId) && isRealCredential(google.clientId) && isRealCredential(google.clientSecret);
   }
 
@@ -865,6 +1042,9 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
   isFinancesConfigured() {
     const local = this.current;
     const stripe = local.stripe || {};
+    if (local.serverHealth?.payments === true && isRealCredential(stripe.publishableKey)) {
+      return true;
+    }
     return isRealCredential(stripe.secretKey) && isRealCredential(stripe.publishableKey);
   }
 
@@ -877,6 +1057,7 @@ export const ConfigManager = __Protect__(false, class ConfigManager {
   isSecurityConfigured() {
     const local = this.current;
     const vt = local.virustotal || {};
+    if (local.serverHealth?.security === true) return true;
     return isRealCredential(vt.apiKey);
   }
 

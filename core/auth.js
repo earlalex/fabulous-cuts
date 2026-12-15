@@ -28,18 +28,25 @@ function isLocalDevHost() {
  * @returns {Object} Firebase app instance
  */
 export function getFirebaseApp() {
-  const currentFbConfig = configManager.current.firebase;
-  const isConfigured = currentFbConfig && 
-                        currentFbConfig.projectId && 
-                        currentFbConfig.projectId !== "YOUR_PROJECT_ID" &&
-                        currentFbConfig.projectId !== "demo-foundation-app" &&
-                        currentFbConfig.apiKey !== "" &&
-                        currentFbConfig.apiKey !== "YOUR_API_KEY";
+  const currentFbConfig = configManager.current.firebase || {};
+  const cleanProjectId = String(currentFbConfig.projectId || '').trim();
+  const cleanApiKey = String(currentFbConfig.apiKey || '').trim();
+  const cleanAuthDomain = String(currentFbConfig.authDomain || '').trim();
+  const isConfigured = !!(
+                        cleanProjectId &&
+                        cleanProjectId !== "YOUR_PROJECT_ID" &&
+                        cleanProjectId !== "demo-foundation-app" &&
+                        cleanProjectId !== "unconfigured-foundation" &&
+                        cleanApiKey !== "" &&
+                        cleanApiKey !== "YOUR_API_KEY"
+  );
 
   const firebaseConfig = isConfigured
     ? {
         ...currentFbConfig,
-        authDomain: currentFbConfig.authDomain || `${currentFbConfig.projectId}.firebaseapp.com`
+        projectId: cleanProjectId,
+        apiKey: cleanApiKey,
+        authDomain: cleanAuthDomain || `${cleanProjectId}.firebaseapp.com`
       }
     : {
         apiKey: "unconfigured-local-placeholder",
@@ -47,7 +54,15 @@ export function getFirebaseApp() {
         projectId: "unconfigured-foundation"
       };
 
-  if (!getApps().length) {
+  const apps = getApps();
+  if (isConfigured) {
+    const existingLive = apps.find((a) => a.options?.projectId === firebaseConfig.projectId);
+    if (existingLive) return existingLive;
+    if (apps.length === 0) return initializeApp(firebaseConfig);
+    return initializeApp(firebaseConfig, `foundation-live-${firebaseConfig.projectId}`);
+  }
+
+  if (!apps.length) {
     return initializeApp(firebaseConfig);
   }
   return getApp();

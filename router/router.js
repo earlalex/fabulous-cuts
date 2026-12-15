@@ -374,7 +374,8 @@ export const Router = __Protect__(false, class Router {
     try {
       // 0. FIRST-RUN SETUP WIZARD GUARD
       const isConfigured = configManager.current.isInstalled === true;
-      if (!isConfigured && !this.isTestInstance && !window.__FOUNDATION_DEV_BYPASS__) {
+      const isWizardDismissed = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('foundation_wizard_dismissed') === 'true';
+      if (!isConfigured && !isWizardDismissed && !this.isTestInstance && !window.__FOUNDATION_DEV_BYPASS__) {
         this.renderSetupWizard();
         return;
       }
@@ -400,12 +401,21 @@ export const Router = __Protect__(false, class Router {
         relPath = '/' + relPath;
       }
 
-      // Feature Toggle Gatekeeper Check
+      // Feature Toggle Gatekeeper Check (every non-core optional module can be toggled on/off)
       let isFeatureDisabled = false;
       const features = configManager.current.features || {};
-      if (relPath === '/videos' && features.videoPortal === false) {
-        isFeatureDisabled = true;
-      } else if (relPath === '/gallery' && features.photoGallery === false) {
+      const routeFeatureMap = {
+        '/shop': 'shop',
+        '/cart': 'shop',
+        '/events': 'events',
+        '/education': 'education',
+        '/podcast': 'podcast',
+        '/docs': 'docs',
+        '/videos': 'videoPortal',
+        '/gallery': 'photoGallery'
+      };
+      const requiredFeatureKey = routeFeatureMap[relPath];
+      if (requiredFeatureKey && features[requiredFeatureKey] === false) {
         isFeatureDisabled = true;
       }
 
@@ -454,10 +464,12 @@ export const Router = __Protect__(false, class Router {
       const currentUser = store.state.user;
       const simulatedTier = store.state.simulatedUserTier;
       const currentRole = simulatedTier || currentUser?.role || 'prospect'; // fallback is prospect (guest)
-      const isDevConsoleBypass = window.__FOUNDATION_DEV_BYPASS__ === true || store.state.devMode === true;
+      const isLocalHost = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '::1', ''].includes(window.location?.hostname || '');
+      // Strict production security: devMode / devBypass only overrides RBAC on localhost and NEVER overrides an explicit simulated persona
+      const isDevConsoleBypass = !simulatedTier && (window.__FOUNDATION_DEV_BYPASS__ === true || (isLocalHost && store.state.devMode === true));
       const hasUserSession = simulatedTier ? (simulatedTier !== 'prospect') : !!currentUser;
 
-      // Unauthenticated / Prospect Persona gatekeeping (Bypass if developer mode/bypass is active or if Google Auth is actively processing in the background)
+      // Unauthenticated / Prospect Persona gatekeeping
       if (!hasUserSession && !isDevConsoleBypass && (cleanPath === '/account' || cleanPath === '/admin')) {
         if (sessionStorage.getItem('firebase_auth_in_progress') === 'true') {
           console.log('[Router Guard]: Auth is actively processing in the background. Skipping login redirection.');
@@ -470,37 +482,45 @@ export const Router = __Protect__(false, class Router {
         return;
       }
 
-      // Editor Persona Access Constraints
+      // Editor & Admin Role Resolution
       const isEditor = currentRole === 'editor';
-      const isPrimaryAdmin = currentRole === 'admin' || (currentUser && configManager.current.adminEmails?.includes(currentUser.email) && !simulatedTier);
+      const adminEmails = (configManager.current.adminEmails || []).map(e => String(e).toLowerCase());
+      const isPrimaryAdmin = currentRole === 'admin' || (
+        !simulatedTier &&
+        currentUser &&
+        (currentUser.isAdmin === true || (currentUser.email && adminEmails.includes(currentUser.email.toLowerCase())))
+      );
 
       // Hard gate check for Admin Panel (Directive 1 Lockdown)
       if (cleanPath === '/admin') {
         const hasAccess = isPrimaryAdmin || isEditor || isDevConsoleBypass;
         if (!hasAccess) {
           console.warn('[Router Guard]: Access Denied to /admin for role:', currentRole);
-          // If unauthenticated user or guest, immediately redirect to /login
           if (!hasUserSession && !isDevConsoleBypass) {
             this.__isLoading = false;
             sessionStorage.setItem('intended_destination', '/admin');
             await this.loadRoute('/login');
             return;
           }
-          // If authenticated non-admin (Subscriber or Member), redirect directly to /account
+          // Authenticated non-admin (Subscriber, Member, Affiliate) -> redirect to /account
           this.__isLoading = false;
           await this.loadRoute('/account');
           return;
         }
       }
 
-      // Custom page access level evaluation
+      // Custom page access level evaluation (supports public, subscriber, member/paid, editor, admin)
       if (isCustomDynamicPage && customPageData) {
         const requiredAccess = customPageData.access?.visibility || 'public';
         let satisfiesGate = true;
 
-        if (requiredAccess === 'subscriber' && currentRole === 'prospect') {
+        if (requiredAccess === 'admin' && !isPrimaryAdmin && !isDevConsoleBypass) {
           satisfiesGate = false;
-        } else if ((requiredAccess === 'member' || requiredAccess === 'paid') && (currentRole === 'prospect' || currentRole === 'subscriber')) {
+        } else if (requiredAccess === 'editor' && !isPrimaryAdmin && !isEditor && !isDevConsoleBypass) {
+          satisfiesGate = false;
+        } else if (requiredAccess === 'subscriber' && currentRole === 'prospect' && !isDevConsoleBypass) {
+          satisfiesGate = false;
+        } else if ((requiredAccess === 'member' || requiredAccess === 'paid') && (currentRole === 'prospect' || currentRole === 'subscriber') && !isDevConsoleBypass) {
           satisfiesGate = false;
         }
 

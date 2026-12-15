@@ -1,4 +1,5 @@
 // functions/api/download.js
+import { getFirestoreAdminHeaders, getGoogleDriveAccessToken } from '../../utils/firebase-admin-edge.js';
 
 const SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{5,128}$/;
 
@@ -45,7 +46,8 @@ export async function onRequestGet(context) {
   try {
     // 1. Verify unique download token against Firestore document downloads/dl_${token}
     const tokenDocUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseProjectId)}/databases/(default)/documents/downloads/dl_${encodeURIComponent(token)}?key=${encodeURIComponent(firestoreApiKey)}`;
-    const tokenRes = await fetch(tokenDocUrl);
+    const fsGetHeaders = await getFirestoreAdminHeaders(env);
+    const tokenRes = await fetch(tokenDocUrl, Object.keys(fsGetHeaders).length ? { headers: fsGetHeaders } : undefined);
 
     if (!tokenRes.ok) {
       console.error('[Download API]: Download token lookup failed:', tokenRes.status);
@@ -67,9 +69,10 @@ export async function onRequestGet(context) {
 
     // 2. Perform atomic token redemption prior to fetching file from Drive using currentDocument.updateTime precondition
     const redeemUrl = docUpdateTime ? `${tokenDocUrl}&currentDocument.updateTime=${encodeURIComponent(docUpdateTime)}` : tokenDocUrl;
+    const fsPatchHeaders = await getFirestoreAdminHeaders(env, { 'Content-Type': 'application/json' });
     const redeemRes = await fetch(redeemUrl, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: fsPatchHeaders,
       body: JSON.stringify({
         fields: {
           ...fields,
@@ -84,10 +87,10 @@ export async function onRequestGet(context) {
       return new Response('Concurrent redemption error or expired token.', { status: 403 });
     }
 
-    // 3. Fetch file directly from Google Drive API
-    // Unified Environment Variable Law: strictly read GOOGLE_SERVICE_ACCOUNT_TOKEN
-    const driveRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, {
-      headers: { 'Authorization': `Bearer ${env.GOOGLE_SERVICE_ACCOUNT_TOKEN}` }
+    // 3. Fetch private digital deliverable directly from Google Workspace Drive API (Service Account RS256 OAuth2)
+    const driveToken = await getGoogleDriveAccessToken(env);
+    const driveRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`, {
+      headers: { 'Authorization': `Bearer ${driveToken || env.GOOGLE_SERVICE_ACCOUNT_TOKEN || ''}` }
     });
 
     if (!driveRes.ok) {

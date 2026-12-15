@@ -1,25 +1,22 @@
 // components/global/RadioStreamPlayer.js
+// Persistent bottom sticky media bar synchronized bidirectionally with all on-page players via radioCoordinator.
 import { store } from '../../core/store.js';
 import { configManager } from '../../core/config.js';
-import { radioCoordinator } from '../../core/radio.js';
-import { i18n } from '../../core/i18n.js';
+import { radioCoordinator, formatMediaTime } from '../../core/radio.js';
+
+const DEFAULT_COVER = './assets/sample-media/foundation-sample-podcast-cover.jpg';
 
 export class RadioStreamPlayer extends HTMLElement {
   constructor() {
     super();
-    this.audio = null;
-    this.isPlaying = false;
-    this.isMuted = false;
-    this.nowPlaying = {
-      title: 'Foundation Live Broadcaster',
-      artist: 'Sovereign Radio Network',
-      cover: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200'
-    };
     this.playlist = [];
-    this.activeTrackIndex = -1; // -1 means playing the live feed stream
+    this.activeTrackIndex = -1; // -1 = live radio stream, >= 0 = playlist track, -2 = external on-page track
+    this._unsubStore = null;
+    this._unsubRadio = null;
+    this._isSeeking = false;
     this.onLangChange = () => {
       this.render();
-      this.updateUI();
+      this.syncFromCoordinator(radioCoordinator.getState());
     };
   }
 
@@ -41,11 +38,26 @@ export class RadioStreamPlayer extends HTMLElement {
       this.playlist = [];
     }
 
-    this.render();
-    this.setupAudio();
+    radioCoordinator.setAccessCallbacks({
+      isMemberOrAdmin: () => this.isMemberOrAdmin(),
+      onTeaserLimit: () => {
+        const paywall = this.querySelector('#radio-paywall-gate');
+        if (paywall) paywall.style.display = 'flex';
+      }
+    });
 
-    // Subscribe to store to react to role changes (and remove paywall immediately if they subscribe)
-    this.unsubscribe = store.subscribe(() => {
+    // Initialize default stream metadata if nothing is loaded yet (without interrupting active playback)
+    if (!radioCoordinator.getState().src) {
+      radioCoordinator.loadTrack(this.getLiveStreamTrack(), { preserveIfPlaying: true });
+    }
+
+    this.render();
+
+    this._unsubRadio = radioCoordinator.subscribe((mediaState) => {
+      this.syncFromCoordinator(mediaState);
+    });
+
+    this._unsubStore = store.subscribe(() => {
       this.checkAccessAndHidePaywall();
     });
   }
@@ -55,15 +67,37 @@ export class RadioStreamPlayer extends HTMLElement {
     window.removeEventListener('language-changed', this.onLangChange);
     window.removeEventListener('languageChanged', this.onLangChange);
 
-    if (this.unsubscribe) this.unsubscribe();
-    if (typeof this.clearTeaserTimer === 'function') this.clearTeaserTimer();
-    if (this.audio) {
-      this.audio.pause();
-      this.audio = null;
-    }
+    if (this._unsubStore) this._unsubStore();
+    if (this._unsubRadio) this._unsubRadio();
   }
 
-  clearTeaserTimer() {}
+  getLiveStreamTrack() {
+    return {
+      id: 'live-stream',
+      src: radioCoordinator.getLiveStreamUrl(),
+      title: 'Foundation Live Broadcaster',
+      artist: 'Sovereign Radio Network',
+      cover: DEFAULT_COVER,
+      isLive: true,
+      source: 'sticky'
+    };
+  }
+
+  getTrackByIndex(idx) {
+    if (idx === -1 || !this.playlist[idx]) {
+      return this.getLiveStreamTrack();
+    }
+    const t = this.playlist[idx];
+    return {
+      id: t.id || `playlist-${idx}`,
+      src: t.src,
+      title: t.title || 'Untitled Audio Track',
+      artist: t.artist || 'Foundation Audio Network',
+      cover: t.cover || DEFAULT_COVER,
+      isLive: false,
+      source: 'sticky'
+    };
+  }
 
   getCurrentUserRole() {
     const user = store.state.user;
@@ -87,95 +121,19 @@ export class RadioStreamPlayer extends HTMLElement {
     }
   }
 
-  setupAudio() {
-    if (this.audio) {
-      this.audio.pause();
-    }
-
-    const streamUrl = this.activeTrackIndex === -1
-      ? radioCoordinator.getLiveStreamUrl()
-      : this.playlist[this.activeTrackIndex].src;
-
-    const audio = new Audio(streamUrl);
-    this.audio = audio;
-    audio.crossOrigin = 'anonymous';
-
-    // Set now playing info
-    if (this.activeTrackIndex === -1) {
-      this.nowPlaying = {
-        title: 'Foundation Live Broadcaster',
-        artist: 'Sovereign Radio Network',
-        cover: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=200'
-      };
-    } else {
-      const track = this.playlist[this.activeTrackIndex];
-      this.nowPlaying = {
-        title: track.title,
-        artist: track.artist,
-        cover: track.cover
-      };
-    }
-
-    this.updateUI();
-
-    // Attach listeners
-    audio.addEventListener('timeupdate', () => {
-      if (this.audio !== audio) return;
-      const isPremium = this.isMemberOrAdmin();
-      const teaserLimit = radioCoordinator.getTeaserDuration();
-
-      if (!isPremium && audio.currentTime >= teaserLimit) {
-        audio.pause();
-        this.isPlaying = false;
-        this.updatePlayButton();
-
-        // Show paywall gate
-        const paywall = this.querySelector('#radio-paywall-gate');
-        if (paywall) paywall.style.display = 'flex';
-      }
-    });
-
-    audio.addEventListener('play', () => {
-      if (this.audio !== audio) return;
-      this.isPlaying = true;
-      this.updatePlayButton();
-    });
-
-    audio.addEventListener('pause', () => {
-      if (this.audio !== audio) return;
-      this.isPlaying = false;
-      this.updatePlayButton();
-    });
-
-    audio.addEventListener('error', (e) => {
-      if (this.audio !== audio) return;
-      console.warn('[RadioStreamPlayer]: Audio element encountered an error loading source:', e);
-      this.isPlaying = false;
-      this.updatePlayButton();
-    });
-  }
-
-  async safePlay() {
-    const audio = this.audio;
-    if (!audio) return;
-
-    try {
-      await audio.play();
-      if (this.audio !== audio) return;
-      this.isPlaying = true;
-      this.updatePlayButton();
-    } catch (err) {
-      if (this.audio !== audio) return;
-      console.warn('[RadioStreamPlayer]: Playback failed or stream unreachable:', err.message || err);
-      this.isPlaying = false;
-      this.updatePlayButton();
+  async playStickyIndex(idx) {
+    this.activeTrackIndex = idx;
+    const track = this.getTrackByIndex(idx);
+    const ok = await radioCoordinator.playTrack(track);
+    if (!ok) {
       const { toast } = await import('../../utils/toast.js');
-      if (this.audio !== audio) return;
       toast.warning('Selected radio stream is currently offline or unreachable. Try another channel!');
     }
   }
 
   render() {
+    const state = radioCoordinator.getState();
+
     this.innerHTML = `
       <style>
         .radio-sticky-bar {
@@ -183,38 +141,47 @@ export class RadioStreamPlayer extends HTMLElement {
           bottom: 0;
           left: 0;
           right: 0;
-          background: var(--theme-color-surface, #1a202c);
-          border-top: 1px solid var(--theme-color-border, #2d3748);
-          padding: 0.75rem 1.5rem;
-          color: white;
+          background: #0f172a;
+          border-top: 1px solid #1e293b;
+          padding: 0.6rem 1.25rem;
+          color: #f8fafc;
           z-index: 999;
-          display: flex;
+          display: grid;
+          grid-template-columns: minmax(190px, 1fr) minmax(240px, 1.6fr) auto;
           align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
           gap: 1rem;
-          box-shadow: 0 -4px 10px rgba(0,0,0,0.15);
-          font-family: system-ui, sans-serif;
+          box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.28);
+          font-family: system-ui, -apple-system, sans-serif;
         }
         .radio-left {
           display: flex;
           align-items: center;
           gap: 0.75rem;
-          min-width: 250px;
+          min-width: 0;
         }
         .radio-cover {
           width: 44px;
           height: 44px;
+          flex-shrink: 0;
           border-radius: 6px;
           object-fit: cover;
-          background: #333;
+          background: #1e293b;
+          border: 1px solid rgba(255, 255, 255, 0.12);
         }
         .radio-metadata {
           min-width: 0;
+          flex: 1;
+        }
+        .radio-title-row {
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          min-width: 0;
         }
         .radio-title {
-          font-size: 0.9rem;
-          font-weight: bold;
+          font-size: 0.88rem;
+          font-weight: 700;
+          color: #ffffff;
           margin: 0;
           white-space: nowrap;
           overflow: hidden;
@@ -222,80 +189,131 @@ export class RadioStreamPlayer extends HTMLElement {
         }
         .radio-artist {
           font-size: 0.75rem;
-          color: #a0aec0;
-          margin: 0;
+          color: #94a3b8;
+          margin: 2px 0 0 0;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
         }
         .radio-center {
           display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: 1.5rem;
+          gap: 0.3rem;
+          min-width: 0;
+        }
+        .radio-controls-row {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+        }
+        .radio-progress-row {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          width: 100%;
+          max-width: 460px;
+        }
+        .radio-time {
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 0.72rem;
+          color: #cbd5e1;
+          min-width: 38px;
+          text-align: center;
+          user-select: none;
+        }
+        .radio-seek-slider {
+          flex: 1;
+          height: 5px;
+          accent-color: var(--theme-color-primary, #3b82f6);
+          cursor: pointer;
+          margin: 0;
         }
         .radio-btn {
           background: transparent;
           border: none;
-          color: white;
+          color: #e2e8f0;
           cursor: pointer;
-          font-size: 1.25rem;
+          font-size: 1.05rem;
           outline: none;
           display: flex;
           align-items: center;
           justify-content: center;
+          padding: 4px;
+          border-radius: 4px;
+          transition: opacity 0.15s, transform 0.15s;
+        }
+        .radio-btn:hover {
+          opacity: 0.85;
         }
         .radio-play-btn {
-          width: 38px;
-          height: 38px;
+          width: 34px;
+          height: 34px;
           background: var(--theme-color-primary, #2b6cb0);
+          color: #ffffff;
           border-radius: 50%;
-          font-size: 1.1rem;
+          font-size: 0.95rem;
         }
         .radio-right {
           display: flex;
           align-items: center;
-          gap: 1rem;
+          gap: 0.75rem;
         }
         .volume-container {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.4rem;
         }
         .volume-slider {
-          width: 80px;
-          accent-color: var(--theme-color-primary, #2b6cb0);
+          width: 72px;
+          accent-color: var(--theme-color-primary, #3b82f6);
           cursor: pointer;
         }
         .live-indicator-badge {
-          background: #48bb78;
-          color: white;
-          font-size: 0.65rem;
+          background: #22c55e;
+          color: #ffffff;
+          font-size: 0.62rem;
           font-weight: 800;
           text-transform: uppercase;
           padding: 2px 6px;
           border-radius: 4px;
-          letter-spacing: 0.05em;
+          letter-spacing: 0.04em;
+          flex-shrink: 0;
         }
-        .live-indicator-badge.offline {
-          background: #718096;
+        .live-indicator-badge.page-sync {
+          background: #7c3aed;
+        }
+        .live-indicator-badge.vod {
+          background: #475569;
+        }
+        .playlist-dropdown {
+          background: #1e293b;
+          color: #f8fafc;
+          border: 1px solid #334155;
+          padding: 5px 8px;
+          border-radius: 6px;
+          font-size: 0.78rem;
+          max-width: 210px;
+          cursor: pointer;
+          outline: none;
         }
 
         /* Embedded Paywall mini prompt */
         .radio-paywall-gate {
           display: none;
           position: absolute;
-          top: -100%;
+          top: -48px;
           left: 50%;
           transform: translateX(-50%);
-          background: rgba(0, 0, 0, 0.95);
+          background: rgba(15, 23, 42, 0.96);
           color: white;
-          padding: 0.5rem 1.5rem;
+          padding: 0.5rem 1.25rem;
           border-radius: 20px;
-          font-size: 0.85rem;
+          font-size: 0.82rem;
           font-weight: bold;
           align-items: center;
           gap: 0.75rem;
-          border: 1px solid var(--theme-color-primary, #2b6cb0);
+          border: 1px solid var(--theme-color-primary, #3b82f6);
           box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
           white-space: nowrap;
           z-index: 1000;
@@ -311,73 +329,89 @@ export class RadioStreamPlayer extends HTMLElement {
           cursor: pointer;
         }
 
-        /* Playlist Selector Dropdown */
-        .playlist-dropdown {
-          background: #2d3748;
-          color: white;
-          border: 1px solid #4a5568;
-          padding: 4px 8px;
-          border-radius: 4px;
-          font-size: 0.8rem;
-          cursor: pointer;
-          outline: none;
+        body {
+          padding-bottom: 84px !important;
         }
 
-        /* Push main content up to avoid being overlapped by sticky bar */
-        body {
-          padding-bottom: 70px !important;
+        @media (max-width: 860px) {
+          .radio-sticky-bar {
+            grid-template-columns: 1fr auto;
+            gap: 0.5rem 0.75rem;
+            padding: 0.55rem 0.85rem;
+          }
+          .radio-center {
+            grid-column: 1 / -1;
+            order: 3;
+          }
+          .playlist-dropdown {
+            max-width: 150px;
+          }
+          .volume-container {
+            display: none;
+          }
+          body {
+            padding-bottom: 118px !important;
+          }
         }
       </style>
 
-      <div class="radio-sticky-bar">
-        <!-- Paywall trigger overlay inside the player bar -->
+      <div class="radio-sticky-bar" role="region" aria-label="Global Audio Player">
         <div class="radio-paywall-gate" id="radio-paywall-gate">
           <span>📻 Teaser Limit Reached. Subscribe to unlock 24/7 Live Radio!</span>
           <button class="radio-paywall-upgrade-btn" id="btn-radio-upgrade">Upgrade ($29/mo)</button>
         </div>
 
         <div class="radio-left">
-          <img class="radio-cover" id="radio-cover-img" src="${this.nowPlaying.cover}" alt="Cover Art" />
+          <img class="radio-cover" id="radio-cover-img" src="${state.cover || DEFAULT_COVER}" alt="Cover Art" />
           <div class="radio-metadata">
-            <h5 class="radio-title" id="radio-track-title">${this.nowPlaying.title}</h5>
-            <p class="radio-artist" id="radio-track-artist">${this.nowPlaying.artist}</p>
+            <div class="radio-title-row">
+              <h5 class="radio-title" id="radio-track-title"></h5>
+              <span class="live-indicator-badge" id="live-badge">Live</span>
+            </div>
+            <p class="radio-artist" id="radio-track-artist"></p>
           </div>
         </div>
 
         <div class="radio-center">
-          <button class="radio-btn" id="btn-radio-prev" title="Previous Track">⏮️</button>
-          <button class="radio-btn radio-play-btn" id="btn-radio-play-pause" title="Play / Pause">▶️</button>
-          <button class="radio-btn" id="btn-radio-next" title="Next Track">⏭️</button>
-          <span class="live-indicator-badge" id="live-badge">Live Stream</span>
+          <div class="radio-controls-row">
+            <button class="radio-btn" id="btn-radio-prev" title="Previous Track" aria-label="Previous Track">⏮</button>
+            <button class="radio-btn radio-play-btn" id="btn-radio-play-pause" title="Play / Pause" aria-label="Play or Pause">▶</button>
+            <button class="radio-btn" id="btn-radio-next" title="Next Track" aria-label="Next Track">⏭</button>
+          </div>
+          <div class="radio-progress-row">
+            <span class="radio-time" id="radio-current-time">00:00</span>
+            <input type="range" id="radio-seek-bar" class="radio-seek-slider" aria-label="Audio Seek Position" min="0" max="1000" step="1" value="0" />
+            <span class="radio-time" id="radio-total-time">--:--</span>
+          </div>
         </div>
 
         <div class="radio-right">
-          <!-- Playlist selection queue -->
           <label for="radio-playlist-selector" class="sr-only">Select Radio Channel</label>
           <select class="playlist-dropdown" id="radio-playlist-selector" aria-label="Select Radio Channel">
-            <option value="-1">📡 Play Live Web Radio Stream</option>
+            <option value="-1">📡 Live Web Radio Stream</option>
             ${this.playlist.map((track, idx) => `
               <option value="${idx}">🎵 ${track.title}</option>
             `).join('')}
           </select>
 
           <div class="volume-container">
-            <button class="radio-btn" id="btn-radio-mute" style="font-size: 1rem;">🔊</button>
+            <button class="radio-btn" id="btn-radio-mute" style="font-size: 1rem;" aria-label="Toggle Mute">🔊</button>
             <label for="radio-volume" class="sr-only">Radio Stream Volume</label>
-            <input type="range" id="radio-volume" class="volume-slider" aria-label="Radio Stream Volume" min="0" max="100" step="5" value="80" />
+            <input type="range" id="radio-volume" class="volume-slider" aria-label="Radio Stream Volume" min="0" max="100" step="5" value="${Math.round((state.volume ?? 0.8) * 100)}" />
           </div>
         </div>
       </div>
     `;
 
     this.bindEvents();
-    this.updateUI();
+    this.syncFromCoordinator(state);
   }
 
   bindEvents() {
     const playPauseBtn = this.querySelector('#btn-radio-play-pause');
     const muteBtn = this.querySelector('#btn-radio-mute');
     const volumeSlider = this.querySelector('#radio-volume');
+    const seekBar = this.querySelector('#radio-seek-bar');
     const prevBtn = this.querySelector('#btn-radio-prev');
     const nextBtn = this.querySelector('#btn-radio-next');
     const playlistSelector = this.querySelector('#radio-playlist-selector');
@@ -392,85 +426,163 @@ export class RadioStreamPlayer extends HTMLElement {
 
     if (playPauseBtn) {
       playPauseBtn.onclick = async () => {
-        if (!this.audio) return;
-        if (this.isPlaying) {
-          this.audio.pause();
-        } else {
-          await this.safePlay();
+        const ok = await radioCoordinator.togglePlay(this.getLiveStreamTrack());
+        if (!ok && radioCoordinator.getState().error) {
+          const { toast } = await import('../../utils/toast.js');
+          toast.warning('Selected audio stream is currently offline or unreachable. Try another channel!');
         }
       };
     }
 
+    if (seekBar) {
+      seekBar.addEventListener('pointerdown', () => { this._isSeeking = true; });
+      seekBar.addEventListener('pointerup', () => { this._isSeeking = false; });
+      seekBar.addEventListener('input', (e) => {
+        const ratio = Number(e.target.value) / 1000;
+        const st = radioCoordinator.getState();
+        const curEl = this.querySelector('#radio-current-time');
+        if (curEl && st.duration > 0) {
+          curEl.textContent = formatMediaTime(ratio * st.duration);
+        }
+      });
+      seekBar.addEventListener('change', (e) => {
+        this._isSeeking = false;
+        radioCoordinator.seekPercent(Number(e.target.value) / 1000);
+      });
+    }
+
     if (muteBtn) {
-      muteBtn.onclick = () => {
-        if (!this.audio) return;
-        this.isMuted = !this.isMuted;
-        this.audio.muted = this.isMuted;
-        muteBtn.textContent = this.isMuted ? '🔇' : '🔊';
-      };
+      muteBtn.onclick = () => radioCoordinator.toggleMute();
     }
 
     if (volumeSlider) {
       volumeSlider.oninput = (e) => {
-        if (!this.audio) return;
-        this.audio.volume = e.target.value / 100;
+        radioCoordinator.setVolume(Number(e.target.value) / 100);
       };
     }
 
     if (playlistSelector) {
-      playlistSelector.value = this.activeTrackIndex.toString();
       playlistSelector.onchange = async (e) => {
-        this.activeTrackIndex = parseInt(e.target.value, 10);
-        this.setupAudio();
-        await this.safePlay();
+        const val = parseInt(e.target.value, 10);
+        if (val >= -1) {
+          await this.playStickyIndex(val);
+        }
       };
     }
 
     const selectNext = async () => {
-      if (this.playlist.length === 0) return;
-      this.activeTrackIndex = (this.activeTrackIndex + 1 + 1) % (this.playlist.length + 1) - 1;
-      if (playlistSelector) playlistSelector.value = this.activeTrackIndex.toString();
-      this.setupAudio();
-      await this.safePlay();
+      if (this.playlist.length === 0) {
+        await this.playStickyIndex(-1);
+        return;
+      }
+      const base = this.activeTrackIndex < -1 ? -1 : this.activeTrackIndex;
+      const nextIdx = ((base + 2) % (this.playlist.length + 1)) - 1;
+      await this.playStickyIndex(nextIdx);
     };
 
     const selectPrev = async () => {
-      if (this.playlist.length === 0) return;
-      this.activeTrackIndex = (this.activeTrackIndex - 1 + this.playlist.length + 2) % (this.playlist.length + 1) - 1;
-      if (playlistSelector) playlistSelector.value = this.activeTrackIndex.toString();
-      this.setupAudio();
-      await this.safePlay();
+      if (this.playlist.length === 0) {
+        await this.playStickyIndex(-1);
+        return;
+      }
+      const base = this.activeTrackIndex < -1 ? -1 : this.activeTrackIndex;
+      const prevIdx = ((base + this.playlist.length + 1) % (this.playlist.length + 1)) - 1;
+      await this.playStickyIndex(prevIdx);
     };
 
     if (nextBtn) nextBtn.onclick = selectNext;
     if (prevBtn) prevBtn.onclick = selectPrev;
   }
 
-  updateUI() {
+  syncFromCoordinator(state) {
     const titleEl = this.querySelector('#radio-track-title');
     const artistEl = this.querySelector('#radio-track-artist');
     const coverEl = this.querySelector('#radio-cover-img');
     const badge = this.querySelector('#live-badge');
+    const playPauseBtn = this.querySelector('#btn-radio-play-pause');
+    const muteBtn = this.querySelector('#btn-radio-mute');
+    const volumeSlider = this.querySelector('#radio-volume');
+    const curTimeEl = this.querySelector('#radio-current-time');
+    const totTimeEl = this.querySelector('#radio-total-time');
+    const seekBar = this.querySelector('#radio-seek-bar');
+    const selector = this.querySelector('#radio-playlist-selector');
 
-    if (titleEl) titleEl.textContent = this.nowPlaying.title;
-    if (artistEl) artistEl.textContent = this.nowPlaying.artist;
-    if (coverEl) coverEl.src = this.nowPlaying.cover;
+    if (titleEl) titleEl.textContent = state.title || 'Foundation Live Broadcaster';
+    if (artistEl) artistEl.textContent = state.artist || 'Sovereign Radio Network';
+    if (coverEl && state.cover && coverEl.getAttribute('src') !== state.cover) {
+      coverEl.src = state.cover;
+    }
 
-    if (badge) {
-      if (this.activeTrackIndex === -1) {
-        badge.textContent = 'Live Stream';
-        badge.classList.remove('offline');
+    if (playPauseBtn) {
+      playPauseBtn.textContent = state.isPlaying ? '⏸' : '▶';
+      playPauseBtn.setAttribute('aria-label', state.isPlaying ? 'Pause' : 'Play');
+    }
+
+    if (muteBtn) {
+      muteBtn.textContent = state.muted || state.volume === 0 ? '🔇' : '🔊';
+    }
+    if (volumeSlider) {
+      volumeSlider.value = String(Math.round((state.volume ?? 0.8) * 100));
+    }
+
+    const hasFiniteDuration = Number.isFinite(state.duration) && state.duration > 0;
+    if (curTimeEl) {
+      curTimeEl.textContent = formatMediaTime(state.currentTime || 0);
+    }
+    if (totTimeEl) {
+      totTimeEl.textContent = hasFiniteDuration
+        ? formatMediaTime(state.duration)
+        : (state.isLive ? 'LIVE' : '--:--');
+    }
+    if (seekBar && !this._isSeeking) {
+      if (hasFiniteDuration) {
+        seekBar.disabled = false;
+        seekBar.value = String(Math.min(1000, Math.round((state.currentTime / state.duration) * 1000)));
       } else {
-        badge.textContent = 'VOD Audio';
-        badge.classList.add('offline');
+        seekBar.disabled = state.isLive;
+        seekBar.value = '0';
       }
     }
-  }
 
-  updatePlayButton() {
-    const playPauseBtn = this.querySelector('#btn-radio-play-pause');
-    if (playPauseBtn) {
-      playPauseBtn.textContent = this.isPlaying ? '⏸️' : '▶️';
+    if (badge) {
+      badge.classList.remove('page-sync', 'vod');
+      if (state.source === 'page') {
+        badge.textContent = 'On Page';
+        badge.classList.add('page-sync');
+      } else if (state.isLive && !hasFiniteDuration) {
+        badge.textContent = 'Live Stream';
+      } else if (state.isLive) {
+        badge.textContent = 'Radio';
+      } else {
+        badge.textContent = 'Audio';
+        badge.classList.add('vod');
+      }
+    }
+
+    // Keep dropdown aligned with active track (add/update an ephemeral "Now Playing" option when playing from a page)
+    if (selector) {
+      const matchedIdx = this.playlist.findIndex((t) => radioCoordinator.isSameTrack(t));
+      const existingPageOpt = selector.querySelector('option[value="-2"]');
+      if (state.id === 'live-stream') {
+        this.activeTrackIndex = -1;
+        if (existingPageOpt) existingPageOpt.remove();
+        selector.value = '-1';
+      } else if (matchedIdx !== -1 && state.source !== 'page') {
+        this.activeTrackIndex = matchedIdx;
+        if (existingPageOpt) existingPageOpt.remove();
+        selector.value = String(matchedIdx);
+      } else if (state.source === 'page') {
+        this.activeTrackIndex = -2;
+        if (existingPageOpt) {
+          existingPageOpt.textContent = `🎧 Page: ${state.title}`;
+        } else {
+          const opt = document.createElement('option');
+          opt.value = '-2';
+          opt.textContent = `🎧 Page: ${state.title}`;
+          selector.prepend(opt);
+        }
+        selector.value = '-2';
+      }
     }
   }
 }

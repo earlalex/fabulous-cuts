@@ -273,14 +273,58 @@ export async function onRequestPost(context) {
         });
       }
 
-      // Vapi.ai / generic voice webhook parameters fallback
+      // Vapi.ai / generic voice webhook parameters fallback (fail-closed auth outside dev)
+      const env = context.env || {};
+      const isDev = env.ENVIRONMENT === 'development';
+      const urlObj = new URL(context.request.url);
+      const authHeader = context.request.headers.get("Authorization") || context.request.headers.get("X-Admin-Token") || context.request.headers.get("X-Webhook-Secret") || "";
+      const token = authHeader.replace(/^Bearer\s+/i, '').trim() || urlObj.searchParams.get('token') || urlObj.searchParams.get('secret') || "";
+      const expectedSecrets = [env.VOICE_WEBHOOK_SECRET, env.ADMIN_TOKEN, env.ADMIN_API_KEY, env.FOUNDATION_ADMIN_KEY, env.TWILIO_AUTH_TOKEN].filter(Boolean);
+      const isAuthorized = (token && expectedSecrets.includes(token)) || (isDev && expectedSecrets.length === 0);
+      if (!isAuthorized) {
+        return new Response(JSON.stringify({ error: "Unauthorized: Missing or invalid voice webhook authorization secret" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+
       isVapi = true;
       callText = body.message?.toolCalls?.[0]?.function?.arguments || body.message?.text || body.text || "";
       fromNumber = body.message?.customer?.number || "";
     } else {
-      isTwilio = true;
-      // Twilio Form fallback
+      // Twilio Form fallback (verify Twilio HMAC-SHA1 signature or secret token outside dev)
+      const env = context.env || {};
+      const isDev = env.ENVIRONMENT === 'development';
+      const urlObj = new URL(context.request.url);
+      const authHeader = context.request.headers.get("Authorization") || context.request.headers.get("X-Admin-Token") || context.request.headers.get("X-Webhook-Secret") || "";
+      const token = authHeader.replace(/^Bearer\s+/i, '').trim() || urlObj.searchParams.get('token') || urlObj.searchParams.get('secret') || "";
+      const expectedSecrets = [env.VOICE_WEBHOOK_SECRET, env.ADMIN_TOKEN, env.ADMIN_API_KEY, env.FOUNDATION_ADMIN_KEY, env.TWILIO_AUTH_TOKEN].filter(Boolean);
+      const twilioSig = context.request.headers.get("x-twilio-signature") || context.request.headers.get("twilio-signature") || "";
+
       const formData = await context.request.formData();
+      let isTwilioAuthorized = (token && expectedSecrets.includes(token)) || (isDev && expectedSecrets.length === 0);
+      if (!isTwilioAuthorized && twilioSig && env.TWILIO_AUTH_TOKEN) {
+        try {
+          const encoder = new TextEncoder();
+          const key = await crypto.subtle.importKey('raw', encoder.encode(env.TWILIO_AUTH_TOKEN), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+          const entries = Array.from(formData.entries()).sort(([a], [b]) => a.localeCompare(b));
+          let dataStr = context.request.url;
+          for (const [k, v] of entries) dataStr += k + String(v);
+          const sigBuf = await crypto.subtle.sign('HMAC', key, encoder.encode(dataStr));
+          const computed = btoa(String.fromCharCode(...new Uint8Array(sigBuf)));
+          isTwilioAuthorized = computed === twilioSig;
+        } catch {
+          isTwilioAuthorized = false;
+        }
+      }
+      if (!isTwilioAuthorized) {
+        return new Response(JSON.stringify({ error: "Unauthorized: Missing or invalid Twilio voice signature" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" }
+        });
+      }
+
+      isTwilio = true;
       callText = formData.get("SpeechResult") || formData.get("TranscriptionText") || "";
       fromNumber = formData.get("From") || "";
     }
@@ -301,7 +345,7 @@ export async function onRequestPost(context) {
 
     // --- Helper function to query Google Gemini ---
     const queryGemini = async (key, promptText) => {
-      const modelName = context.env.GEMINI_VOICE_MODEL || "gemini-2.5-flash";
+      const modelName = context.env.GEMINI_VOICE_MODEL || "gemini-3.5-flash";
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${key}`;
 
       const response = await fetch(geminiUrl, {
@@ -320,7 +364,7 @@ export async function onRequestPost(context) {
 
       if (!response.ok) {
         console.warn('[Voice Webhook]: Primary Gemini model failed, trying fallback');
-        const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${key}`;
+        const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`;
         const fallbackRes = await fetch(fallbackUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -422,7 +466,7 @@ export async function onRequestPost(context) {
         let summaryText = "Voice support conversation session completed.";
         try {
           if (geminiKey) {
-            const summaryResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${geminiKey}`, {
+            const summaryResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${geminiKey}`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({

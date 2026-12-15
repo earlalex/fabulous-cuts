@@ -22,17 +22,21 @@ export class VideoLibrary extends HTMLElement {
       const dbVideos = await contentDB.getContentByType('video');
       if (Array.isArray(dbVideos) && dbVideos.length > 0) {
         const playableVideos = dbVideos.filter(v => {
-          const source = v && (v.url || v.streamUrl);
-          return typeof source === 'string' && source.trim().length > 0;
+          if (!v || v.status === 'pending_review' || v.status === 'rejected' || v.access?.visibility === 'draft') return false;
+          const source = v.url || v.streamUrl;
+          if (typeof source !== 'string' || source.trim().length === 0) return false;
+          // Reject dead legacy GCS sample URLs (HTTP 403) that may linger in stale localStorage caches
+          if (/commondatastorage\.googleapis\.com/i.test(source)) return false;
+          return true;
         }).map(v => ({
           id: v.id,
           title: v.title,
           description: v.description || '',
           url: v.url || v.streamUrl || '',
           category: v.category || 'General',
-          duration: v.duration || '00:00',
+          duration: v.duration || '00:10',
           views: v.views || 0,
-          thumbnail: v.poster || v.thumbnail || 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800',
+          thumbnail: v.poster || v.thumbnail || './assets/sample-media/foundation-sample-video-keynote-poster.jpg',
           isLive: v.isLive || false
         }));
         if (playableVideos.length > 0) {
@@ -45,54 +49,56 @@ export class VideoLibrary extends HTMLElement {
       console.warn('[VideoLibrary]: Failed to fetch videos from contentDB', e);
     }
 
-    // Check if there are configured videos or fall back to beautiful seed content
-    const customVideos = configManager.current.media?.videos;
-    if (Array.isArray(customVideos)) {
+    // Check if there are configured videos; fall back to self-hosted playable sample videos if empty
+    const customVideos = (configManager.current.media?.videos || []).filter(
+      v => v && v.status !== 'pending_review' && v.status !== 'rejected' && typeof v.url === 'string' && v.url.trim().length > 0
+    );
+    if (customVideos.length > 0) {
       this.videos = customVideos;
     } else {
       this.videos = [
         {
           id: 'vid-1',
-          title: 'Sovereign Zero-Build Architectures Keynote',
-          description: 'Learn why the world is moving away from complex Webpack and Vite bundling systems to native browser ESM execution. This talk outlines our core engineering values and zero trust boundaries.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+          title: 'Zero-Build Platform Keynote (720p H.264)',
+          description: 'Self-hosted H.264/AAC keynote stream showcasing native browser ES Modules, Cloudflare Edge deployment, and instant global delivery.',
+          url: './assets/sample-media/foundation-sample-video-keynote.mp4',
           category: 'Keynote',
-          duration: '09:56',
+          duration: '00:10',
           views: 1245,
-          thumbnail: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+          thumbnail: './assets/sample-media/foundation-sample-video-keynote-poster.jpg',
           isLive: false
         },
         {
           id: 'vid-2',
-          title: 'Live Stream: Designing the Perfect Bento Grid',
-          description: 'Watch real-time CSS grid masterclass modeling 12 bespoke layouts on a single clean template without single layout shifts.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-          category: 'Design',
-          duration: '10:53',
+          title: 'Sovereign Workspace Architecture (Drive + R2)',
+          description: 'Walkthrough of the numbered 01–07 Google Workspace Shared Drive taxonomy, Cloudflare R2 byte-range CDN mirroring, and Editor Pending_Review approval workflow.',
+          url: './assets/sample-media/foundation-sample-video-architecture.mp4',
+          category: 'Architecture',
+          duration: '00:10',
           views: 930,
-          thumbnail: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=800',
+          thumbnail: './assets/sample-media/foundation-sample-video-architecture-poster.jpg',
           isLive: true
         },
         {
           id: 'vid-3',
-          title: 'Secure Credential Vaults with LastPass API',
-          description: 'Step-by-step video tutorial demonstrating end-to-end masked user synchronization between Google drive file and LastPass enterprise API backend hooks.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          title: 'Zero-Trust Security & 6-Role RBAC',
+          description: 'Overview of Foundation security hardening: encrypted Cloudflare secrets, server-verified Stripe catalog pricing, XSS sanitization, and 6-role RBAC.',
+          url: './assets/sample-media/foundation-sample-video-security.mp4',
           category: 'Security',
-          duration: '03:40',
+          duration: '00:10',
           views: 520,
-          thumbnail: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800',
+          thumbnail: './assets/sample-media/foundation-sample-video-security-poster.jpg',
           isLive: false
         },
         {
           id: 'vid-4',
-          title: 'Wise Business Payout & Payroll Setup',
-          description: 'A sovereign financial blueprint video on setting up instant batch-wire payouts to contractors worldwide using custom transaction fee adjustors.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-          category: 'Finances',
-          duration: '02:05',
-          views: 310,
-          thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800',
+          title: 'Academy Lesson: Edge Media & R2 Streaming',
+          description: 'Sample interactive course lesson video demonstrating native HTML5 byte-range streaming, LMS progress tracking, badges, and verifiable certificates.',
+          url: './assets/sample-media/foundation-sample-video-course-lesson.mp4',
+          category: 'Courses',
+          duration: '00:10',
+          views: 410,
+          thumbnail: './assets/sample-media/foundation-sample-video-course-lesson-poster.jpg',
           isLive: false
         }
       ];
@@ -115,6 +121,7 @@ export class VideoLibrary extends HTMLElement {
     if (!url) return '';
     const trimmed = String(url).trim();
     if (
+      trimmed.startsWith('./') ||
       trimmed.startsWith('/') ||
       trimmed.startsWith('http://') ||
       trimmed.startsWith('https://') ||
@@ -360,7 +367,7 @@ export class VideoLibrary extends HTMLElement {
         <div>
           <!-- Custom Video Stream Player component -->
           <div class="spotlight-card">
-            <video-stream-player id="main-player" video-id="${activeVid.id}" video-url="${activeVid.url}" video-title="${activeVid.title}"></video-stream-player>
+            <video-stream-player id="main-player" video-id="${activeVid.id}" video-url="${activeVid.url}" video-title="${activeVid.title}" video-poster="${activeVid.thumbnail}"></video-stream-player>
             <div class="spotlight-info">
               <h2 class="spotlight-title">${activeVid.title}</h2>
               <p class="spotlight-desc">${activeVid.description}</p>
@@ -474,11 +481,12 @@ export class VideoStreamPlayer extends HTMLElement {
     this.videoId = '';
     this.videoUrl = '';
     this.videoTitle = '';
+    this.videoPoster = '';
     this.timer = null;
   }
 
   static get observedAttributes() {
-    return ['video-id', 'video-url', 'video-title'];
+    return ['video-id', 'video-url', 'video-title', 'video-poster'];
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -486,6 +494,7 @@ export class VideoStreamPlayer extends HTMLElement {
     if (name === 'video-id') this.videoId = newValue;
     if (name === 'video-url') this.videoUrl = newValue;
     if (name === 'video-title') this.videoTitle = newValue;
+    if (name === 'video-poster') this.videoPoster = newValue;
     this.render();
   }
 
@@ -493,8 +502,18 @@ export class VideoStreamPlayer extends HTMLElement {
     this.videoId = this.getAttribute('video-id') || this.videoId;
     this.videoUrl = this.getAttribute('video-url') || this.videoUrl;
     this.videoTitle = this.getAttribute('video-title') || this.videoTitle;
+    this.videoPoster = this.getAttribute('video-poster') || this.videoPoster;
 
     this.render();
+  }
+
+  getEmbedUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const ytMatch = rawUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`;
+    const vimeoMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}`;
+    return null;
   }
 
   disconnectedCallback() {
@@ -528,9 +547,9 @@ export class VideoStreamPlayer extends HTMLElement {
     const currentUrl = encodeURIComponent(window.location.origin + '/videos?id=' + this.videoId);
     const videoTitleEncoded = encodeURIComponent(this.videoTitle);
 
-    // Stream URL protection: Non-members only receive stream URL if teaser duration > 0 and only while unexpired, or if a dedicated preview clip is defined.
-    // Full raw video source URL is withheld from unauthenticated DOM if not entitled.
-    const activeStreamUrl = isPremium ? this.videoUrl : '';
+    const embedUrl = this.getEmbedUrl(this.videoUrl);
+    const activeStreamUrl = this.videoUrl || '';
+    const safePoster = this.videoPoster ? this.videoPoster.replace(/"/g, '&quot;') : '';
 
     this.innerHTML = `
       <style>
@@ -544,6 +563,39 @@ export class VideoStreamPlayer extends HTMLElement {
         .html5-video {
           width: 100%;
           height: 100%;
+          object-fit: contain;
+          background: #000;
+          display: block;
+        }
+        .center-play-overlay {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(0, 0, 0, 0.28);
+          cursor: pointer;
+          z-index: 4;
+          transition: opacity 0.2s;
+        }
+        .center-play-btn {
+          width: 68px;
+          height: 68px;
+          border-radius: 50%;
+          border: 2px solid rgba(255, 255, 255, 0.85);
+          background: rgba(15, 23, 42, 0.8);
+          color: #ffffff;
+          font-size: 1.75rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+          padding-left: 4px;
+        }
+        .center-play-overlay:hover .center-play-btn {
+          background: var(--theme-color-primary, #2b6cb0);
+          transform: scale(1.06);
         }
 
         /* Video Controls overlay styling */
@@ -552,13 +604,13 @@ export class VideoStreamPlayer extends HTMLElement {
           bottom: 0;
           left: 0;
           right: 0;
-          background: rgba(0, 0, 0, 0.6);
+          background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
           display: flex;
           align-items: center;
-          gap: 1rem;
-          padding: 0.5rem 1rem;
+          gap: 0.85rem;
+          padding: 0.75rem 1rem 0.6rem 1rem;
           color: white;
-          opacity: 0;
+          opacity: 0.95;
           transition: opacity 0.3s;
           z-index: 5;
         }
@@ -699,20 +751,34 @@ export class VideoStreamPlayer extends HTMLElement {
           <button class="btn-primary" id="btn-paywall-upgrade" style="padding: 10px 24px; font-weight: bold; font-size: 0.9rem;">Upgrade Instantly</button>
         </div>
 
-        <video class="html5-video" id="video-core" ${isPremium ? '' : 'controlsList="nodownload"'}>
-          ${activeStreamUrl ? `<source src="${activeStreamUrl}" type="video/mp4">` : ''}
-          Your browser does not support HTML5 video playback.
-        </video>
+        ${embedUrl ? `
+          <iframe
+            src="${embedUrl}"
+            title="${(this.videoTitle || 'Video Player').replace(/"/g, '&quot;')}"
+            style="width:100%;height:100%;border:0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        ` : `
+          <video class="html5-video" id="video-core" playsinline preload="metadata" ${activeStreamUrl ? `src="${activeStreamUrl}"` : ''} ${safePoster ? `poster="${safePoster}"` : ''} ${isPremium ? '' : 'controlsList="nodownload"'}>
+            Your browser does not support HTML5 video playback.
+          </video>
 
-        <!-- Custom Controls -->
-        <div class="custom-controls" id="player-controls">
-          <button class="control-btn" id="btn-play-pause">▶️</button>
-          <div class="progress-bar-container" id="progress-container">
-            <div class="progress-bar-fill" id="progress-fill"></div>
+          <div class="center-play-overlay" id="center-play-overlay" aria-label="Play video">
+            <button type="button" class="center-play-btn" id="btn-center-play" aria-label="Play video">▶</button>
           </div>
-          <span style="font-size: 0.8rem;" id="time-display">00:00</span>
-          <button class="control-btn" id="btn-mute">🔊</button>
-        </div>
+
+          <!-- Custom Controls -->
+          <div class="custom-controls" id="player-controls">
+            <button type="button" class="control-btn" id="btn-play-pause" aria-label="Play or pause">▶️</button>
+            <div class="progress-bar-container" id="progress-container">
+              <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+            <span style="font-size: 0.8rem; font-variant-numeric: tabular-nums;" id="time-display">00:00</span>
+            <button type="button" class="control-btn" id="btn-mute" aria-label="Mute or unmute">🔊</button>
+            <button type="button" class="control-btn" id="btn-fullscreen" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+          </div>
+        `}
       </div>
     `;
 
@@ -772,6 +838,8 @@ export class VideoStreamPlayer extends HTMLElement {
   setupPlayer() {
     const video = this.querySelector('#video-core');
     const btnPlayPause = this.querySelector('#btn-play-pause');
+    const centerOverlay = this.querySelector('#center-play-overlay');
+    const btnFullscreen = this.querySelector('#btn-fullscreen');
     const btnMute = this.querySelector('#btn-mute');
     const progressContainer = this.querySelector('#progress-container');
     const progressFill = this.querySelector('#progress-fill');
@@ -792,32 +860,53 @@ export class VideoStreamPlayer extends HTMLElement {
     }
 
     // Stream loading & preview gating:
-    // Non-members only receive media source element upon user play intent, preventing automatic stream harvesting in raw HTML
+    // Non-members load video src directly upon user play intent (avoids <source> load/play race condition)
     const ensureStreamLoadedForPreview = () => {
-      if (!video.querySelector('source') && this.videoUrl) {
-        const source = document.createElement('source');
-        source.src = this.videoUrl;
-        source.type = 'video/mp4';
-        video.appendChild(source);
-        video.load();
+      if (!video.src && !video.querySelector('source') && this.videoUrl) {
+        video.src = this.videoUrl;
       }
     };
 
+    const syncPlayUI = (playing) => {
+      if (btnPlayPause) btnPlayPause.textContent = playing ? '⏸️' : '▶️';
+      if (centerOverlay) centerOverlay.style.display = playing ? 'none' : 'flex';
+    };
+
+    video.addEventListener('play', () => syncPlayUI(true));
+    video.addEventListener('pause', () => syncPlayUI(false));
+    video.addEventListener('ended', () => syncPlayUI(false));
+    video.addEventListener('error', () => {
+      syncPlayUI(false);
+      console.warn('[VideoStreamPlayer]: Media playback error for URL:', this.videoUrl);
+      toast.warning('Unable to play this video source. Check that the video URL or R2 stream is reachable.');
+    });
+
     // Toggle Play/Pause
-    const togglePlay = () => {
+    const togglePlay = async () => {
       if (!isPremium && video.currentTime >= teaserLimit) {
         if (paywall) paywall.style.display = 'flex';
         return;
       }
       ensureStreamLoadedForPreview();
       if (video.paused) {
-        video.play().catch(() => {});
-        if (btnPlayPause) btnPlayPause.textContent = '⏸️';
+        try {
+          await video.play();
+          syncPlayUI(true);
+        } catch (err) {
+          syncPlayUI(false);
+          console.warn('[VideoStreamPlayer]: Play rejected:', err?.message || err);
+          toast.warning(`Video playback could not start: ${err?.message || 'Unsupported or unreachable stream.'}`);
+        }
       } else {
         video.pause();
-        if (btnPlayPause) btnPlayPause.textContent = '▶️';
+        syncPlayUI(false);
       }
     };
+
+    centerOverlay?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      togglePlay();
+    });
 
     btnPlayPause?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -828,12 +917,40 @@ export class VideoStreamPlayer extends HTMLElement {
       togglePlay();
     });
 
+    btnFullscreen?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wrapper = this.querySelector('.player-wrapper');
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      } else if (wrapper?.requestFullscreen) {
+        wrapper.requestFullscreen().catch(() => {});
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+      }
+    });
+
     // Mute toggle
     btnMute?.addEventListener('click', (e) => {
       e.stopPropagation();
       video.muted = !video.muted;
       btnMute.textContent = video.muted ? '🔇' : '🔊';
     });
+
+    const formatTime = (time) => {
+      if (!Number.isFinite(time) || time < 0) return '00:00';
+      const mins = Math.floor(time / 60).toString().padStart(2, '0');
+      const secs = Math.floor(time % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    };
+
+    const updateTimeDisplay = () => {
+      if (!timeDisplay) return;
+      const cur = formatTime(video.currentTime || 0);
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? formatTime(video.duration) : '--:--';
+      timeDisplay.textContent = `${cur} / ${dur}`;
+    };
+
+    video.addEventListener('loadedmetadata', updateTimeDisplay);
 
     // Time Update & Teaser Timer
     video.addEventListener('timeupdate', () => {
@@ -846,13 +963,7 @@ export class VideoStreamPlayer extends HTMLElement {
         if (progressFill) progressFill.style.width = `${percentage}%`;
       }
 
-      // Update time display
-      const formatTime = (time) => {
-        const mins = Math.floor(time / 60).toString().padStart(2, '0');
-        const secs = Math.floor(time % 60).toString().padStart(2, '0');
-        return `${mins}:${secs}`;
-      };
-      if (timeDisplay) timeDisplay.textContent = formatTime(current);
+      updateTimeDisplay();
 
       // Gated check for public visitors
       if (!isPremium) {

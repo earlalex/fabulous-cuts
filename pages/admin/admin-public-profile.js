@@ -12,6 +12,8 @@ export function initPublicProfileTab() {
   const authorNameInput = document.getElementById('author-name');
   const authorRoleInput = document.getElementById('author-role');
   const authorTaglineInput = document.getElementById('author-tagline');
+  const authorAvatarUrlInput = document.getElementById('author-avatar-url');
+  const authorAvatarPreview = document.getElementById('author-avatar-preview');
   const authorShortBioInput = document.getElementById('author-short-bio');
   const authorFullBioInput = document.getElementById('author-full-bio');
   const authorGithubInput = document.getElementById('author-github');
@@ -32,6 +34,18 @@ export function initPublicProfileTab() {
   if (authorNameInput) authorNameInput.value = authorProfile.name || '';
   if (authorRoleInput) authorRoleInput.value = authorProfile.role || '';
   if (authorTaglineInput) authorTaglineInput.value = authorProfile.tagline || '';
+  if (authorAvatarUrlInput) authorAvatarUrlInput.value = authorProfile.avatarUrl || '';
+  const updateAvatarPreview = (url) => {
+    if (!authorAvatarPreview) return;
+    if (url && typeof url === 'string' && url.trim()) {
+      authorAvatarPreview.src = url.trim();
+      authorAvatarPreview.style.display = 'block';
+    } else {
+      authorAvatarPreview.style.display = 'none';
+    }
+  };
+  updateAvatarPreview(authorProfile.avatarUrl);
+  authorAvatarUrlInput?.addEventListener('input', (e) => updateAvatarPreview(e.target.value));
   if (authorShortBioInput) authorShortBioInput.value = authorProfile.shortBio || '';
   if (authorFullBioInput) authorFullBioInput.value = authorProfile.fullBio || '';
   if (authorGithubInput) authorGithubInput.value = authorProfile.socials?.github || '';
@@ -83,15 +97,19 @@ export function initPublicProfileTab() {
     try {
       const avatarInput = document.getElementById('author-avatar-file');
       const signatureInput = document.getElementById('author-signature-file');
-      let avatarUrl = authorProfile.avatarUrl || null;
+      let avatarUrl = (authorAvatarUrlInput?.value || '').trim() || null;
       let signatureUrl = authorProfile.signatureUrl || null;
 
       if (avatarInput && avatarInput.files.length > 0) {
-        const res = await uploadFileToDrive(avatarInput.files[0]);
-        if (res) avatarUrl = res.src;
+        const res = await uploadFileToDrive(avatarInput.files[0], { slot: 'site_branding' });
+        if (res) {
+          avatarUrl = res.src;
+          if (authorAvatarUrlInput) authorAvatarUrlInput.value = avatarUrl;
+          updateAvatarPreview(avatarUrl);
+        }
       }
       if (signatureInput && signatureInput.files.length > 0) {
-        const res = await uploadFileToDrive(signatureInput.files[0]);
+        const res = await uploadFileToDrive(signatureInput.files[0], { slot: 'site_branding' });
         if (res) signatureUrl = res.src;
       }
 

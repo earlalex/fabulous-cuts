@@ -1,13 +1,28 @@
 // functions/api/zap-scan.js
 // Cloudflare Pages Serverless Endpoint for OWASP ZAP (Zaproxy) Proxy Integration
+import { verifyAdminRequest, isSafePublicHttpUrl } from '../../utils/backend-auth.js';
 
 export async function onRequestPost(context) {
   try {
+    const authCheck = await verifyAdminRequest(context.request, context.env, { allowEditor: false, allowDevLocalhost: true });
+    if (!authCheck.authorized) {
+      return new Response(JSON.stringify({ error: "Forbidden: Admin authorization required for ZAP security scans." }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
     const payload = await context.request.json();
     const { action, targetUrl, scanId, scanType, riskLevel, format, baseUrl, apiKey } = payload;
 
     // Retrieve API settings (passed directly or fetched from environment / fallbacks)
     const activeBaseUrl = baseUrl || context.env.ZAP_API_BASE_URL || "https://wwtesw.zaproxy.org";
+    if (!isSafePublicHttpUrl(activeBaseUrl)) {
+      return new Response(JSON.stringify({ error: "Invalid ZAP API baseUrl: must be a public http(s) endpoint." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
     const activeApiKey = apiKey || context.env.ZAP_API_KEY || "dummy_zap_key";
 
     const cleanBaseUrl = activeBaseUrl.endsWith('/') ? activeBaseUrl.slice(0, -1) : activeBaseUrl;

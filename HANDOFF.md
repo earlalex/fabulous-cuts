@@ -10,11 +10,12 @@ This repository has been reset to a **Clean-Slate First-Run State** (`isInstalle
 
 Foundation requires **no client-side build step** (no Vite, Webpack, or Babel). Deploy the root directory directly:
 
-### Option A: Cloudflare Pages *(Recommended — Full Backend Functions)*
+### Option A: Cloudflare Pages *(Recommended — Full Backend Functions + R2 CDN)*
 1. Connect this repository in the **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
 2. Set **Build command:** *(leave empty)* and **Build output directory:** `./`.
-3. Deploy — Cloudflare automatically serves all 20 serverless endpoints under `/api/*` from `functions/api/`.
-4. Bind your production secrets in **Settings → Environment Variables (Encrypted)** or via Wrangler CLI (see Section 3).
+3. Deploy — Cloudflare automatically serves all **22 serverless endpoints** under `/api/*` from `functions/api/`.
+4. Bind your production secrets strictly as **Encrypted Secrets (`secret_text`)** in **Settings → Variables & Secrets** or via Wrangler CLI (see Section 3).
+   - **Zero-Secret Rule:** NEVER add `"vars"` to `wrangler.json`. Keeping `"vars"` out of `wrangler.json` ensures Cloudflare Pages encrypted secrets persist across every Git push, while `r2_buckets` in `wrangler.json` cleanly binds your R2 public media bucket (`MEDIA_BUCKET`).
 
 ### Option B: Vercel / Netlify / GitHub Pages
 - **Vercel:** Pre-configured via `vercel.json` (SPA rewrites included). Deploy with `npx vercel --prod`.
@@ -28,40 +29,53 @@ Foundation requires **no client-side build step** (no Vite, Webpack, or Babel). 
 
 ---
 
-## 2. Run the 5-Minute First-Run Setup Wizard
+## 2. Run the 5-Step Zero-Secret Setup Wizard
 
 1. Open your deployed site (or run `npm run dev` locally at `http://localhost:8788`).
-2. Because `isInstalled` is `false`, Foundation automatically launches the **Master Setup Wizard**.
-3. Choose **Mode A (Conversational AI Architect)** or **Mode B (7-Step Blueprint Form)**:
-   - **Step 1:** Site Title, Domain, Admin Email, Support Email
-   - **Step 2:** Firebase (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`) & Google Workspace OAuth
-   - **Step 3:** AI Providers (`GEMINI_API_KEY` and/or `OPENAI_API_KEY`)
-   - **Step 4:** Payments & Payouts (`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, `WISE_API_KEY`)
-   - **Step 5:** Telephony SMS/Voice (`TWILIO_*` or `TELNYX_*`)
-   - **Step 6:** Security & Scanning (`VIRUSTOTAL_API_KEY`, OWASP ZAP)
-   - **Step 7:** Analytics & SEO (`GA4_MEASUREMENT_ID`, Looker Studio)
-4. Click **"Test Connection"** on each step to verify your live credentials immediately before completing setup.
-5. Click **"Finish Installation & Lock State"** to lock configuration and enter the Admin Command Center (`/admin`).
+2. Because `isInstalled` is `false`, Foundation launches the **Master Setup Wizard** (with an AI secret-paste redaction shield).
+3. Complete the 5 browser-safe steps:
+   - **Step 1:** Site Title, Domain, Admin Email, Support Email & Optional Modules (19 on/off toggles)
+   - **Step 2:** Browser-safe Public IDs only (Firebase Web Config, Stripe Publishable Key, GA4 ID)
+   - **Step 3:** Copy the auto-generated `npx wrangler pages secret put` CLI commands tailored to your enabled modules
+   - **Step 4:** Click **"Verify All Cloudflare Secrets"** (`/api/complete-setup`, `provider: "all"`) to live-ping all **8 service groups** (Firebase, Workspace Drive + R2, AI, Payments, Telephony, Security, Analytics, Email)
+   - **Step 5:** Lock installation and open the Admin Command Center (`/admin`)
 
 ---
 
-## 3. Binding Production Secrets (Cloudflare Pages CLI)
+## 3. Binding Production Secrets & Hybrid Storage (Cloudflare Pages + Google Workspace Drive + R2)
 
-Never commit API keys to `wrangler.json` or Git. Bind secrets securely using Wrangler or the Cloudflare Dashboard:
+> **Full Step-by-Step Manual Setup Guide:** For a complete click-by-click walkthrough covering GCP Service Account creation, Google Workspace Shared Drive least-privilege (`Content Manager`) scoping, Cloudflare R2 bucket creation, Editor `Pending_Review/` quarantine, and troubleshooting, read [**`docs/WORKSPACE_DRIVE_R2_SETUP.md`**](./docs/WORKSPACE_DRIVE_R2_SETUP.md).
+
+Never commit API keys to `wrangler.json`, Firestore, or Git. Bind secrets strictly as Cloudflare Pages Encrypted Secrets:
 
 ```bash
 # Authenticate Wrangler once
 npx wrangler login
 
-# Bind core backend secrets (repeat for each service you enable)
-npx wrangler pages secret put FIREBASE_PROJECT_ID
-npx wrangler pages secret put FIREBASE_API_KEY
-npx wrangler pages secret put GEMINI_API_KEY
-npx wrangler pages secret put STRIPE_SECRET_KEY
-npx wrangler pages secret put STRIPE_WEBHOOK_SECRET
-npx wrangler pages secret put VIRUSTOTAL_API_KEY
-npx wrangler pages secret put ADMIN_TOKEN
+# Core Firebase & Google Workspace Shared Drive secrets
+npx wrangler pages secret put FIREBASE_PROJECT_ID --project-name foundation
+npx wrangler pages secret put FIREBASE_API_KEY --project-name foundation
+npx wrangler pages secret put FIREBASE_APP_ID --project-name foundation
+npx wrangler pages secret put FIREBASE_AUTH_DOMAIN --project-name foundation
+npx wrangler pages secret put FIREBASE_SERVICE_ACCOUNT_JSON --project-name foundation
+npx wrangler pages secret put GOOGLE_SHARED_DRIVE_ID --project-name foundation
+npx wrangler pages secret put GOOGLE_DRIVE_ROOT_FOLDER_ID --project-name foundation
+
+# Optional module secrets (bind only what you enable)
+npx wrangler pages secret put GEMINI_API_KEY --project-name foundation
+npx wrangler pages secret put STRIPE_SECRET_KEY --project-name foundation
+npx wrangler pages secret put STRIPE_WEBHOOK_SECRET --project-name foundation
+npx wrangler pages secret put RESEND_API_KEY --project-name foundation
+npx wrangler pages secret put VIRUSTOTAL_API_KEY --project-name foundation
+npx wrangler pages secret put ADMIN_TOKEN --project-name foundation
 ```
+
+### Quick Hybrid Storage Activation Summary (Google Workspace Shared Drive + Cloudflare R2)
+1. **Google Cloud:** Enable **Google Drive API** on your Firebase GCP project and download a Firebase Admin SDK Service Account JSON key (bind as `FIREBASE_SERVICE_ACCOUNT_JSON`).
+2. **Google Workspace:** Create a **Shared Drive** (e.g., `Foundation Master Storage`), add the Service Account `client_email` strictly as **Content Manager** (never Manager), and bind its ID to `GOOGLE_SHARED_DRIVE_ID` and `GOOGLE_DRIVE_ROOT_FOLDER_ID`.
+3. **Cloudflare R2:** Enable **R2** in the Cloudflare Dashboard, create bucket `foundation-media`, and declare `r2_buckets: [{ "binding": "MEDIA_BUCKET", "bucket_name": "foundation-media" }]` in `wrangler.json` (with **no `"vars"` block**).
+4. **Firestore Rules:** Publish [`firestore.rules`](./firestore.rules) in Firebase Console → Firestore Database → Rules.
+5. **Initialize Folders:** Sign into `/admin` → **Media & Radio** → click **📁 Initialize Workspace Folders (01–07)** to create the numbered folder tree (`01_Branding_&_Site_Assets` through `07_Corporate_Binder`) and verify both Workspace Drive and R2 CDN report green.
 
 For local development testing with your own keys:
 ```bash

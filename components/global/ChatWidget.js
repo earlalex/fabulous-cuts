@@ -2,6 +2,7 @@
 import { configManager } from '../../core/config.js';
 import { contentDB } from '../../core/db.js';
 import { store } from '../../core/store.js';
+import { auth } from '../../core/firebase.js';
 
 export class ChatWidget extends HTMLElement {
   constructor() {
@@ -25,7 +26,7 @@ export class ChatWidget extends HTMLElement {
       systemPrompt: "You are a helpful customer support agent."
     };
 
-    if (!chatbotCfg.enabled) {
+    if (!chatbotCfg.enabled || configManager.current?.features?.chatWidget === false) {
       this.style.display = 'none';
       return;
     }
@@ -363,64 +364,125 @@ export class ChatWidget extends HTMLElement {
       const messageText = input.value.trim();
       if (!messageText) return;
 
+      // Snapshot prior history BEFORE pushing the current user turn (prevents duplicate user turn in Gemini)
+      const priorHistory = this.history.slice(-12);
+
       input.value = '';
       this.appendMessage('user', messageText);
 
-      // Save user audit log entry
-      try {
-        await contentDB.saveChatLog({
-          timestamp: new Date().toISOString(),
-          sender: "user",
-          message: messageText,
-          type: "web"
-        });
-      } catch (err) {
-        console.warn('[ChatWidget]: Local audit log save failed:', err.message);
-      }
+      // Save user audit log entry asynchronously so it never delays the AI request
+      contentDB.saveChatLog({
+        timestamp: new Date().toISOString(),
+        sender: "user",
+        message: messageText,
+        type: "web"
+      }).catch((err) => {
+        console.warn('[ChatWidget]: Local audit log save failed:', err?.message || err);
+      });
 
       this.showLoading(true);
 
       try {
-        // Send centralized custom AI credentials or configuration preferences inside the payload
+        const headers = {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream, application/json'
+        };
+
+        try {
+          if (auth && auth.currentUser && typeof auth.currentUser.getIdToken === 'function') {
+            const idToken = await auth.currentUser.getIdToken();
+            if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+          }
+        } catch {
+          // Proceed as guest if token lookup fails
+        }
+
         const payload = {
           message: messageText,
-          history: this.history,
+          history: priorHistory,
           isAdmin: this.isAdmin,
+          stream: true,
           aiConfig: configManager.current.aiConfig || {}
         };
 
         const response = await fetch('/api/chat-bot', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(payload)
         });
 
-        this.showLoading(false);
-
         if (!response.ok) {
-          throw new Error('API returned error status');
+          let errMsg = 'API returned error status';
+          try {
+            const errJson = await response.json();
+            if (errJson?.error) errMsg = errJson.error;
+          } catch { /* ignore */ }
+          throw new Error(errMsg);
         }
 
-        const data = await response.json();
-        const reply = data.reply || "Sorry, I had trouble answering that.";
+        const contentType = response.headers.get('content-type') || '';
+        let reply = '';
 
-        this.appendMessage('assistant', reply);
+        if (contentType.includes('text/event-stream') && response.body) {
+          this.showLoading(false);
+          const msgEl = this.createMessageElement('assistant', '');
+          const messagesContainer = this.querySelector('#chat-messages');
+          messagesContainer?.appendChild(msgEl);
 
-        // Save assistant audit log entry
-        try {
-          await contentDB.saveChatLog({
-            timestamp: new Date().toISOString(),
-            sender: "assistant",
-            message: reply,
-            type: "web"
-          });
-        } catch (err) {
-          console.warn('[ChatWidget]: Local audit log save failed:', err.message);
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split(/\r?\n/);
+            buffer = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const dataStr = trimmed.slice(5).trim();
+              if (!dataStr || dataStr === '[DONE]') continue;
+              try {
+                const evt = JSON.parse(dataStr);
+                if (typeof evt.delta === 'string' && evt.delta.length > 0) {
+                  reply += evt.delta;
+                  msgEl.textContent = reply;
+                  if (messagesContainer) messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+              } catch { /* ignore partial frame */ }
+            }
+          }
+
+          if (!reply.trim()) {
+            reply = "Sorry, I had trouble answering that.";
+            msgEl.textContent = reply;
+          }
+
+          this.history.push({ sender: 'assistant', message: reply });
+          if (this.history.length > 20) this.history.shift();
+          this.saveHistoryToStorage();
+        } else {
+          this.showLoading(false);
+          const data = await response.json();
+          reply = data.reply || "Sorry, I had trouble answering that.";
+          this.appendMessage('assistant', reply);
         }
+
+        // Save assistant audit log entry asynchronously
+        contentDB.saveChatLog({
+          timestamp: new Date().toISOString(),
+          sender: "assistant",
+          message: reply,
+          type: "web"
+        }).catch((err) => {
+          console.warn('[ChatWidget]: Local audit log save failed:', err?.message || err);
+        });
 
       } catch (err) {
         this.showLoading(false);
-        this.appendMessage('assistant', "Sorry, I am having trouble connecting to my brain right now.");
+        this.appendMessage('assistant', err?.message?.includes('Rate limit') ? err.message : "Sorry, I am having trouble connecting to my brain right now.");
       }
     });
   }
@@ -457,10 +519,7 @@ export class ChatWidget extends HTMLElement {
     this.appendMessageToDOM(sender, text, true);
   }
 
-  appendMessageToDOM(sender, text, saveToStorage) {
-    const messagesContainer = this.querySelector('#chat-messages');
-    if (!messagesContainer) return;
-
+  createMessageElement(sender, text) {
     const msgEl = document.createElement('div');
     const isUser = sender === 'user';
     const primaryColor = 'var(--theme-color-primary, #2b6cb0)';
@@ -477,8 +536,17 @@ export class ChatWidget extends HTMLElement {
     msgEl.style.borderRadius = '8px';
     msgEl.style.fontSize = '0.9rem';
     msgEl.style.lineHeight = '1.4';
+    msgEl.style.whiteSpace = 'pre-wrap';
     msgEl.style.boxShadow = '0 1px 2px rgba(0,0,0,0.05)';
     msgEl.textContent = text;
+    return msgEl;
+  }
+
+  appendMessageToDOM(sender, text, saveToStorage) {
+    const messagesContainer = this.querySelector('#chat-messages');
+    if (!messagesContainer) return;
+
+    const msgEl = this.createMessageElement(sender, text);
 
     messagesContainer.appendChild(msgEl);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;

@@ -17,6 +17,7 @@ import {
 
 import { schemaRegistry } from '../schemas/registry.js';
 import { configManager } from './config.js';
+import { getFirebaseApp } from './auth.js';
 import { store } from './store.js';
 
 export const CONTENT_COLLECTION = 'content';
@@ -27,7 +28,7 @@ export const INVOICES_COLLECTION = 'invoices';
 export const MARKETING_WORKFLOWS_COLLECTION = 'marketing_workflows';
 export const KANBAN_TASKS_COLLECTION = 'kanban_tasks';
 export const VAULT_CREDENTIALS_COLLECTION = 'vault_credentials';
-const CONTENT_SEED_VERSION = '2026-08-media-v1';
+const CONTENT_SEED_VERSION = '2026-12-media-v2';
 
 export async function withTimeout(promise, ms = 1500) {
   let timeoutId;
@@ -201,7 +202,7 @@ export function getFirestoreDB() {
   }
 
   try {
-    return getFirestore();
+    return getFirestore(getFirebaseApp());
   } catch (e) {
     console.warn('[DB]: Firestore instance uninitialized.', e);
     return null;
@@ -475,41 +476,79 @@ export function getLocalContent() {
         }
       };
 
-      // 10. Featured Video
+      // 10. Featured Keynote Video
       const sampleVideoFeatured = {
         type: 'video',
         id: 'ascension-avenue-keynote-2026',
-        title: 'Ascension Avenue Keynote 2026',
-        description: 'Learn why the world is moving away from complex Webpack and Vite bundling systems to native browser ESM execution.',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        streamUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        poster: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
-        thumbnail: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80',
+        title: 'Zero-Build Platform Keynote (720p H.264)',
+        description: 'Self-hosted H.264/AAC keynote stream showcasing native browser ES Modules, Cloudflare Edge deployment, and instant global delivery.',
+        url: './assets/sample-media/foundation-sample-video-keynote.mp4',
+        streamUrl: './assets/sample-media/foundation-sample-video-keynote.mp4',
+        poster: './assets/sample-media/foundation-sample-video-keynote-poster.jpg',
+        thumbnail: './assets/sample-media/foundation-sample-video-keynote-poster.jpg',
         category: 'Keynote',
-        duration: '09:56',
+        duration: '00:10',
         views: 1245,
         isLive: false,
-        author: 'EarlAlex',
-        date: '2026-08-01',
+        author: 'Foundation Team',
+        date: '2026-12-15',
         access: { visibility: 'public' }
       };
 
-      // 11. Stream 1 Video
+      // 11. Architecture Video
       const sampleVideoStream1 = {
         type: 'video',
         id: 'zero-build-vanilla-architecture',
-        title: 'Zero-Build Vanilla Architecture',
-        description: 'Deep dive into zero-build native browser architectures with vanilla ES modules.',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-        streamUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-        poster: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
-        thumbnail: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        title: 'Sovereign Workspace Architecture (Drive + R2)',
+        description: 'Walkthrough of the numbered 01–07 Google Workspace Shared Drive taxonomy, Cloudflare R2 byte-range CDN mirroring, and Editor approval workflow.',
+        url: './assets/sample-media/foundation-sample-video-architecture.mp4',
+        streamUrl: './assets/sample-media/foundation-sample-video-architecture.mp4',
+        poster: './assets/sample-media/foundation-sample-video-architecture-poster.jpg',
+        thumbnail: './assets/sample-media/foundation-sample-video-architecture-poster.jpg',
         category: 'Architecture',
-        duration: '10:53',
+        duration: '00:10',
         views: 930,
         isLive: false,
-        author: 'Jane Doe',
-        date: '2026-08-02',
+        author: 'Foundation Team',
+        date: '2026-12-15',
+        access: { visibility: 'public' }
+      };
+
+      // 11b. Security Video
+      const sampleVideoSecurity = {
+        type: 'video',
+        id: 'zero-trust-security-rbac',
+        title: 'Zero-Trust Security & 6-Role RBAC',
+        description: 'Overview of Foundation security hardening: encrypted Cloudflare secrets, server-verified Stripe catalog pricing, XSS sanitization, and 6-role RBAC.',
+        url: './assets/sample-media/foundation-sample-video-security.mp4',
+        streamUrl: './assets/sample-media/foundation-sample-video-security.mp4',
+        poster: './assets/sample-media/foundation-sample-video-security-poster.jpg',
+        thumbnail: './assets/sample-media/foundation-sample-video-security-poster.jpg',
+        category: 'Security',
+        duration: '00:10',
+        views: 520,
+        isLive: false,
+        author: 'Foundation Team',
+        date: '2026-12-15',
+        access: { visibility: 'public' }
+      };
+
+      // 11c. Course Lesson Video
+      const sampleVideoCourseLesson = {
+        type: 'video',
+        id: 'academy-edge-media-lesson',
+        title: 'Academy Lesson: Edge Media & R2 Streaming',
+        description: 'Sample interactive course lesson video demonstrating native HTML5 byte-range streaming, LMS progress tracking, badges, and verifiable certificates.',
+        url: './assets/sample-media/foundation-sample-video-course-lesson.mp4',
+        streamUrl: './assets/sample-media/foundation-sample-video-course-lesson.mp4',
+        poster: './assets/sample-media/foundation-sample-video-course-lesson-poster.jpg',
+        thumbnail: './assets/sample-media/foundation-sample-video-course-lesson-poster.jpg',
+        category: 'Courses',
+        duration: '00:10',
+        views: 410,
+        isLive: false,
+        author: 'Foundation Academy',
+        date: '2026-12-15',
         access: { visibility: 'public' }
       };
 
@@ -610,12 +649,17 @@ export function getLocalContent() {
       const samples = [
         sampleBlog, sampleBook, sampleEducation, sampleEvent,
         sampleHowto, samplePodcast, samplePortfolio, sampleSponsor, sampleProduct,
-        sampleVideoFeatured, sampleVideoStream1, ...sampleGalleryItems
+        sampleVideoFeatured, sampleVideoStream1, sampleVideoSecurity, sampleVideoCourseLesson, ...sampleGalleryItems
       ];
 
       let updated = false;
       samples.forEach(s => {
-        if (!local[s.id]) {
+        const existing = local[s.id];
+        const hasDeadLegacyVideo =
+          existing &&
+          existing.type === 'video' &&
+          /commondatastorage\.googleapis\.com/i.test(String(existing.url || existing.streamUrl || ''));
+        if (!existing || hasDeadLegacyVideo) {
           schemaRegistry.validate(s);
           local[s.id] = s;
           updated = true;

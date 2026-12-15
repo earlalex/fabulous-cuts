@@ -304,7 +304,7 @@ function initExpensesTracker() {
         if (receiptInput && receiptInput.files.length > 0) {
           const file = receiptInput.files[0];
           file.isPrivateDoc = true;
-          attachment = await uploadFileToDrive(file);
+          attachment = await uploadFileToDrive(file, { slot: 'expense_receipt' });
         }
 
         const expenseData = {

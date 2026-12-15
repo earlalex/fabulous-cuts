@@ -1,4 +1,5 @@
 // functions/api/stripe-webhook.js
+import { getFirestoreAdminHeaders } from '../../utils/firebase-admin-edge.js';
 
 function constantTimeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
@@ -104,21 +105,24 @@ export async function onRequestPost(context) {
       console.error('[Stripe Webhook]: Firebase configuration missing');
     }
 
-    // Helper to update user document directly via Firestore REST API at the Edge
+    // Helper to update user document directly via Firestore REST API at the Edge (with updateMask merge)
     async function updateFirestoreUser(userEmail, patchPayload) {
       if (!firebaseProjectId || !userEmail) return;
       const docId = userEmail.replace(/[@.]/g, '_');
-      const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${firebaseProjectId}/databases/(default)/documents/users/${docId}?key=${firestoreApiKey}`;
-
       const fields = {};
+      const maskParams = [];
       for (const [key, value] of Object.entries(patchPayload)) {
         fields[key] = { stringValue: String(value) };
+        maskParams.push(`updateMask.fieldPaths=${encodeURIComponent(key)}`);
       }
+      const keyParam = firestoreApiKey ? `key=${encodeURIComponent(firestoreApiKey)}&` : '';
+      const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseProjectId)}/databases/(default)/documents/users/${encodeURIComponent(docId)}?${keyParam}${maskParams.join('&')}`;
 
       try {
+        const fsHeaders = await getFirestoreAdminHeaders(env, { 'Content-Type': 'application/json' });
         await fetch(firestoreUrl, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: fsHeaders,
           body: JSON.stringify({ fields })
         });
       } catch (firestoreErr) {
@@ -371,9 +375,13 @@ export async function onRequestPost(context) {
       // 4. Trigger Email and pre-event drip sequences via Serverless Workflow trigger API
       try {
         const baseUrl = new URL(request.url).origin;
+        const internalToken = env.ADMIN_TOKEN || env.ADMIN_API_KEY || env.FOUNDATION_ADMIN_KEY || '';
+        const wfHeaders = { 'Content-Type': 'application/json' };
+        if (internalToken) wfHeaders['X-Admin-Token'] = internalToken;
+
         await fetch(`${baseUrl}/api/workflow-trigger`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: wfHeaders,
           body: JSON.stringify({
             type: 'marketing_workflow',
             triggerType: 'event_registered',
@@ -395,42 +403,51 @@ export async function onRequestPost(context) {
       const customerEmail = session.customer_email || session.customer_details?.email;
       const customerName = session.customer_details?.name || 'Valued Member';
 
-      const deliveryType = session.metadata?.deliveryType || 'secure_link';
       const fileId = session.metadata?.fileId;
       const fileName = session.metadata?.fileName || 'Digital-Product.pdf';
 
-      if (!fileId) return;
+      if (!fileId || !customerEmail) return;
 
       const baseUrl = new URL(request.url).origin;
+      const token = crypto.randomUUID().replace(/-/g, '');
+      const downloadUrl = `${baseUrl}/api/download?fileId=${encodeURIComponent(fileId)}&email=${encodeURIComponent(customerEmail)}&token=${encodeURIComponent(token)}`;
 
       try {
-        if (deliveryType === 'attachment') {
-          await fetch(`${baseUrl}/api/send-fulfillment-email`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        // 1. Persist one-time download token in Firestore `downloads/dl_${token}` so /api/download can redeem it
+        if (firebaseProjectId && firestoreApiKey) {
+          const dlUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseProjectId)}/databases/(default)/documents/downloads/dl_${encodeURIComponent(token)}?key=${encodeURIComponent(firestoreApiKey)}`;
+          const fsHeaders = await getFirestoreAdminHeaders(env, { 'Content-Type': 'application/json' });
+          await fetch(dlUrl, {
+            method: 'PATCH',
+            headers: fsHeaders,
             body: JSON.stringify({
-              to: customerEmail,
-              name: customerName,
-              fileId,
-              fileName,
-              mode: 'ATTACHMENT'
-            })
-          });
-        } else {
-          const token = crypto.randomUUID();
-          const downloadUrl = `${baseUrl}/api/download?fileId=${fileId}&email=${encodeURIComponent(customerEmail)}&token=${token}`;
-
-          await fetch(`${baseUrl}/api/send-fulfillment-email`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              to: customerEmail,
-              name: customerName,
-              downloadUrl,
-              mode: 'TRACKED_LINK'
+              fields: {
+                status: { stringValue: 'ACTIVE' },
+                fileId: { stringValue: String(fileId) },
+                fileName: { stringValue: String(fileName) },
+                userEmail: { stringValue: String(customerEmail) },
+                sessionId: { stringValue: String(session.id || '') },
+                createdAt: { stringValue: new Date().toISOString() }
+              }
             })
           });
         }
+
+        // 2. Dispatch fulfillment email via /api/send-email using internal admin token
+        const internalToken = env.ADMIN_TOKEN || env.ADMIN_API_KEY || env.FOUNDATION_ADMIN_KEY || '';
+        const emailHeaders = { 'Content-Type': 'application/json' };
+        if (internalToken) emailHeaders['X-Admin-Token'] = internalToken;
+
+        await fetch(`${baseUrl}/api/send-email`, {
+          method: 'POST',
+          headers: emailHeaders,
+          body: JSON.stringify({
+            to: customerEmail,
+            subject: `Your Digital Download: ${fileName}`,
+            html: `<p>Hi ${customerName},</p><p>Thank you for your purchase! Use your secure one-time link below to download <strong>${fileName}</strong>:</p><p><a href="${downloadUrl}">${downloadUrl}</a></p>`,
+            text: `Hi ${customerName}, download your purchase (${fileName}) here: ${downloadUrl}`
+          })
+        });
       } catch (fulfillmentErr) {
         console.error('[Stripe Webhook]: Fulfillment failed for session:', session.id, fulfillmentErr);
       }

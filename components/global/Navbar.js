@@ -396,20 +396,23 @@ export function initNavbar() {
 
     function syncNavbarVisibility(state) {
       const user = state.user;
-      const currentRole = state.simulatedUserTier || user?.role || 'prospect';
-      const adminEmails = configManager.current?.adminEmails || ['admin@earlalex.com'];
-      const isPrimaryAdmin = currentRole === 'admin' || (user && adminEmails.map(e => e.toLowerCase()).includes(user.email.toLowerCase()) && !state.simulatedUserTier);
+      const simulatedTier = state.simulatedUserTier;
+      const currentRole = simulatedTier || user?.role || 'prospect';
+      const adminEmails = (configManager.current?.adminEmails || ['admin@earlalex.com']).map(e => String(e).toLowerCase());
+      const isPrimaryAdmin = currentRole === 'admin' || (!simulatedTier && user && (user.isAdmin === true || (user.email && adminEmails.includes(user.email.toLowerCase()))));
       const isEditor = currentRole === 'editor';
-      const isDevConsoleBypass = window.__FOUNDATION_DEV_BYPASS__ === true || state.devMode === true;
+      const isLocalHost = ['localhost', '127.0.0.1', '::1', ''].includes(window.location?.hostname || '');
+      const isDevConsoleBypass = !simulatedTier && (window.__FOUNDATION_DEV_BYPASS__ === true || (isLocalHost && state.devMode === true));
 
-      const hasAdminAccess = (isPrimaryAdmin || isEditor || isDevConsoleBypass) && currentRole !== 'subscriber' && currentRole !== 'member';
-      const isBypass = state.user?.isAdmin || window.__FOUNDATION_DEV_BYPASS__;
+      const hasAdminAccess = (isPrimaryAdmin || isEditor || isDevConsoleBypass) && !['prospect', 'subscriber', 'member', 'affiliate'].includes(currentRole);
+      const isBypass = isPrimaryAdmin || isDevConsoleBypass;
+      const hasSession = simulatedTier ? simulatedTier !== 'prospect' : !!state.user;
 
       // Profile Link
       ['nav-profile-link', 'mobile-nav-profile-link'].forEach(id => {
         const profileLink = document.getElementById(id);
         if (profileLink) {
-          profileLink.style.display = state.user ? 'inline-block' : 'none';
+          profileLink.style.display = hasSession ? 'inline-block' : 'none';
         }
       });
 
@@ -433,17 +436,27 @@ export function initNavbar() {
 
       const features = configManager.current.features || {};
 
+      // Hide shopping cart button if Shop module is disabled
+      const cartBtn = document.getElementById('nav-cart-btn');
+      if (cartBtn) {
+        cartBtn.style.display = features.shop === false ? 'none' : 'inline-flex';
+      }
+
+      const navFeatureMap = {
+        '/shop': 'shop',
+        '/cart': 'shop',
+        '/events': 'events',
+        '/education': 'education',
+        '/podcast': 'podcast',
+        '/docs': 'docs',
+        '/videos': 'videoPortal',
+        '/gallery': 'photoGallery'
+      };
+
       document.querySelectorAll('.dynamic-nav-link').forEach(link => {
         const path = link.getAttribute('data-path');
-        if (path === '/videos' && features.videoPortal === false) {
-          link.style.display = 'none';
-          return;
-        }
-        if (path === '/gallery' && features.photoGallery === false) {
-          link.style.display = 'none';
-          return;
-        }
-        if (path === '/podcast' && features.webRadioPlayer === false) {
+        const featKey = navFeatureMap[path];
+        if (featKey && features[featKey] === false) {
           link.style.display = 'none';
           return;
         }
@@ -452,16 +465,23 @@ export function initNavbar() {
         if (!requiredRole || requiredRole === 'public') {
           link.style.display = 'inline-block';
         } else if (requiredRole === 'subscriber') {
-          link.style.display = state.user ? 'inline-block' : 'none';
+          link.style.display = hasSession ? 'inline-block' : 'none';
         } else if (requiredRole === 'member') {
-          const hasAccess = ['member', 'affiliate', 'admin'].includes(currentRole) || isBypass;
+          const hasAccess = ['member', 'affiliate', 'editor', 'admin'].includes(currentRole) || isBypass;
+          link.style.display = hasAccess ? 'inline-block' : 'none';
+        } else if (requiredRole === 'editor') {
+          const hasAccess = ['editor', 'admin'].includes(currentRole) || isBypass;
           link.style.display = hasAccess ? 'inline-block' : 'none';
         } else if (requiredRole === 'admin') {
-          const hasAccess = currentRole === 'admin' || isBypass;
+          const hasAccess = isPrimaryAdmin || isDevConsoleBypass;
           link.style.display = hasAccess ? 'inline-block' : 'none';
         }
       });
     }
+
+    window.addEventListener('featuresUpdated', () => {
+      syncNavbarVisibility(store.state);
+    });
 
     window.addEventListener('pageLoaded', (e) => {
       const currentPath = e.detail?.path || window.location.pathname;

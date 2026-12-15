@@ -94,9 +94,9 @@ export function initSiteSettingsTab() {
   const currentUser = store.state.user;
   const simulatedUserTier = store.state.simulatedUserTier;
   const currentRole = simulatedUserTier || currentUser?.role || 'prospect';
-  // Allow if explicitly Dev Mode / Emergency Bypass or role is admin
-  const isDevConsoleBypass = window.__FOUNDATION_DEV_BYPASS__ === true || store.state.devMode === true;
-  const isAdmin = currentUser?.isAdmin === true || currentRole === 'admin' || isDevConsoleBypass;
+  const isLocalHost = ['localhost', '127.0.0.1', '::1', ''].includes(window.location?.hostname || '');
+  const isDevConsoleBypass = !simulatedUserTier && (window.__FOUNDATION_DEV_BYPASS__ === true || (isLocalHost && store.state.devMode === true));
+  const isAdmin = currentRole === 'admin' || (!simulatedUserTier && currentUser?.isAdmin === true) || isDevConsoleBypass;
   const resetSectionId = 'factory-reset-section-wrapper';
   let resetSection = document.getElementById(resetSectionId);
 
@@ -269,10 +269,10 @@ export function initSiteSettingsTab() {
       let faviconAsset = currentCfg.siteFavicon || null;
 
       if (siteLogoInput && siteLogoInput.files.length > 0) {
-        logoAsset = await uploadFileToDrive(siteLogoInput.files[0]);
+        logoAsset = await uploadFileToDrive(siteLogoInput.files[0], { slot: 'site_logo' });
       }
       if (siteFaviconInput && siteFaviconInput.files.length > 0) {
-        faviconAsset = await uploadFileToDrive(siteFaviconInput.files[0]);
+        faviconAsset = await uploadFileToDrive(siteFaviconInput.files[0], { slot: 'site_favicon' });
       }
 
       const updatedSiteConfig = {
@@ -1310,6 +1310,68 @@ function initThemeEngine() {
       toast.success('Theme reset to default.');
     }
   });
+
+  // Inject Advanced Layout, Font Slots & Custom CSS Editor right after the Theme JSON form
+  if (themeForm && !document.getElementById('theme-advanced-customizer')) {
+    const advBox = document.createElement('div');
+    advBox.id = 'theme-advanced-customizer';
+    advBox.style.cssText = 'margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px dashed var(--theme-color-border, #cbd5e0); display: flex; flex-direction: column; gap: 0.9rem;';
+    const activeTheme = store.state.activeBrandGuide || defaultBrandTheme;
+    const savedCss = configManager.current?.customCss || localStorage.getItem('foundation_custom_css') || '';
+    advBox.innerHTML = `
+      <h4 style="margin:0; font-size:0.95rem; color:var(--theme-color-primary, #2b6cb0);">Advanced Typography, Container Layout &amp; Custom CSS</h4>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem;">
+        <div>
+          <label for="theme-ctrl-heading-font" style="display:block; font-size:0.78rem; font-weight:bold; margin-bottom:4px;">Heading Font (Google Font)</label>
+          <input type="text" id="theme-ctrl-heading-font" value="${activeTheme.typography?.primaryFont || 'system-ui'}" placeholder="Cinzel, Inter, Outfit..." style="width:100%; padding:7px; border:1px solid var(--theme-color-border,#cbd5e0); border-radius:4px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label for="theme-ctrl-body-font" style="display:block; font-size:0.78rem; font-weight:bold; margin-bottom:4px;">Body Font (Google Font)</label>
+          <input type="text" id="theme-ctrl-body-font" value="${activeTheme.typography?.bodyFont || 'system-ui'}" placeholder="Inter, Plus Jakarta Sans..." style="width:100%; padding:7px; border:1px solid var(--theme-color-border,#cbd5e0); border-radius:4px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label for="theme-ctrl-container-width" style="display:block; font-size:0.78rem; font-weight:bold; margin-bottom:4px;">Container Max Width</label>
+          <input type="text" id="theme-ctrl-container-width" value="${activeTheme.layout?.containerMaxWidth || '1000px'}" placeholder="1200px" style="width:100%; padding:7px; border:1px solid var(--theme-color-border,#cbd5e0); border-radius:4px; box-sizing:border-box;" />
+        </div>
+        <div>
+          <label for="theme-ctrl-heading-weight" style="display:block; font-size:0.78rem; font-weight:bold; margin-bottom:4px;">Heading Weight</label>
+          <select id="theme-ctrl-heading-weight" style="width:100%; padding:7px; border:1px solid var(--theme-color-border,#cbd5e0); border-radius:4px; box-sizing:border-box;">
+            <option value="600" ${activeTheme.typography?.headingWeight === '600' ? 'selected' : ''}>600 (Semi-Bold)</option>
+            <option value="700" ${activeTheme.typography?.headingWeight === '700' ? 'selected' : ''}>700 (Bold)</option>
+            <option value="800" ${activeTheme.typography?.headingWeight === '800' ? 'selected' : ''}>800 (Extra-Bold)</option>
+            <option value="900" ${activeTheme.typography?.headingWeight === '900' ? 'selected' : ''}>900 (Black)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="theme-custom-css-input" style="display:block; font-size:0.8rem; font-weight:bold; margin-bottom:4px;">Site-Wide Custom CSS Overrides</label>
+        <textarea id="theme-custom-css-input" rows="4" placeholder="/* Example: .btn-primary { letter-spacing: 0.04em; } */" style="width:100%; padding:8px; border:1px solid var(--theme-color-border,#cbd5e0); border-radius:6px; font-family:monospace; font-size:0.82rem; box-sizing:border-box;">${savedCss}</textarea>
+      </div>
+      <div>
+        <button type="button" id="btn-save-advanced-theme" class="btn-primary" style="padding:8px 16px; font-size:0.84rem; font-weight:bold;">Save Typography, Layout &amp; Custom CSS</button>
+      </div>
+    `;
+    themeForm.parentNode?.insertBefore(advBox, themeForm.nextSibling);
+
+    advBox.querySelector('#btn-save-advanced-theme').addEventListener('click', () => {
+      const base = getThemeObjectFromInputs();
+      base.typography = {
+        ...base.typography,
+        primaryFont: advBox.querySelector('#theme-ctrl-heading-font').value.trim() || 'system-ui',
+        bodyFont: advBox.querySelector('#theme-ctrl-body-font').value.trim() || 'system-ui',
+        headingWeight: advBox.querySelector('#theme-ctrl-heading-weight').value || '800'
+      };
+      base.layout = {
+        ...base.layout,
+        containerMaxWidth: advBox.querySelector('#theme-ctrl-container-width').value.trim() || '1000px'
+      };
+      const customCss = advBox.querySelector('#theme-custom-css-input').value;
+      themeEngine.applyTheme(base);
+      themeEngine.applyCustomCss(customCss);
+      if (themeJsonInput) themeJsonInput.value = JSON.stringify(base, null, 2);
+      toast.success('Typography, container layout, and Custom CSS applied & saved!');
+    });
+  }
 }
 
 function launchFactoryResetModal() {
@@ -1643,57 +1705,88 @@ function initFeatureTogglesEditor() {
     }
   }
 
-  const features = configManager.current.features || {
-    chatWidget: true,
-    webRadioPlayer: true,
+  const features = {
+    shop: true,
+    events: true,
+    education: true,
+    podcast: true,
+    docs: true,
     videoPortal: true,
     photoGallery: true,
+    chatWidget: true,
+    webRadioPlayer: true,
     aiSparkAgent: true,
-    dummyDataGenerator: true,
+    imagenAiGenerator: true,
+    googleReviews: true,
     adSenseUnits: false,
-    web3CryptoCheckout: true
+    web3CryptoCheckout: true,
+    vaHub: true,
+    marketingWorkflows: true,
+    securityScanners: true,
+    telephony: true,
+    dummyDataGenerator: true,
+    ...(configManager.current.features || {})
   };
 
+  const renderToggle = (id, label, checked) => `
+    <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; font-weight: 600; cursor: pointer;">
+      <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} style="cursor: pointer;" />
+      ${label}
+    </label>
+  `;
+
   togglesCard.innerHTML = `
-    <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">Platform Feature Toggles & Module Bypasser</h2>
-    <p style="margin: 0 0 1.25rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">
-      Toggle individual modules. When disabled, their scripts and UI elements will consume zero CPU, memory, or network overhead.
+    <h2 style="margin-top: 0; font-size: 1.25rem; color: var(--theme-color-primary, #2b6cb0);">Platform Feature Toggles & Optional Services</h2>
+    <p style="margin: 0 0 0.75rem 0; color: var(--theme-color-text-secondary, #718096); font-size: 0.85rem;">
+      Every non-core service is on/off configurable. Turning a module OFF immediately hides its navigation link, blocks direct route access, hides its Admin tab, and prevents its widgets from loading.
     </p>
-    <form id="feature-toggles-form" style="display: flex; flex-direction: column; gap: 1rem;">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-chat" ${features.chatWidget ? 'checked' : ''} style="cursor: pointer;" />
-          Chat Widget (AI Assistant)
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-radio" ${features.webRadioPlayer ? 'checked' : ''} style="cursor: pointer;" />
-          Web Radio Player
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-video" ${features.videoPortal ? 'checked' : ''} style="cursor: pointer;" />
-          Video Portal
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-gallery" ${features.photoGallery ? 'checked' : ''} style="cursor: pointer;" />
-          Photo Gallery
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-spark" ${features.aiSparkAgent ? 'checked' : ''} style="cursor: pointer;" />
-          AI Spark COO Agent
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-dummy" ${features.dummyDataGenerator ? 'checked' : ''} style="cursor: pointer;" />
-          AI Dummy Data Generator
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-adsense" ${features.adSenseUnits ? 'checked' : ''} style="cursor: pointer;" />
-          AdSense Units
-        </label>
-        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: bold; cursor: pointer;">
-          <input type="checkbox" id="toggle-feat-web3" ${features.web3CryptoCheckout ? 'checked' : ''} style="cursor: pointer;" />
-          Web3 Crypto Checkout
-        </label>
+    <div style="background: var(--theme-color-background, #f7fafc); border: 1px solid var(--theme-color-border, #e2e8f0); padding: 0.65rem 0.9rem; border-radius: 6px; font-size: 0.78rem; color: var(--theme-color-text-secondary, #4a5568); margin-bottom: 1.1rem;">
+      <strong>Always-On Core Services:</strong> Authentication &amp; RBAC, SPA Router, ProtectJS Engine, Config/Firestore Sync, Theme Engine, Legal Pages (Privacy/Terms/Cookies), Home/About/Contact, and Admin Command Center.
+    </div>
+    <form id="feature-toggles-form" style="display: flex; flex-direction: column; gap: 1.1rem;">
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--theme-color-text-secondary,#718096); margin-bottom:0.5rem;">Public Pages &amp; Media</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+          ${renderToggle('toggle-feat-shop', 'Shop & Cart (/shop, /cart)', features.shop !== false)}
+          ${renderToggle('toggle-feat-events', 'Events & Ticketing (/events)', features.events !== false)}
+          ${renderToggle('toggle-feat-education', 'Education / LMS (/education)', features.education !== false)}
+          ${renderToggle('toggle-feat-podcast', 'Podcast Hub (/podcast)', features.podcast !== false)}
+          ${renderToggle('toggle-feat-docs', 'Documentation (/docs)', features.docs !== false)}
+          ${renderToggle('toggle-feat-video', 'Video Portal (/videos)', features.videoPortal !== false)}
+          ${renderToggle('toggle-feat-gallery', 'Photo Gallery (/gallery)', features.photoGallery !== false)}
+          ${renderToggle('toggle-feat-radio', 'Sticky Web Radio Player', features.webRadioPlayer !== false)}
+        </div>
       </div>
+
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--theme-color-text-secondary,#718096); margin-bottom:0.5rem;">AI &amp; Automation</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+          ${renderToggle('toggle-feat-chat', 'Chat Widget (AI Assistant)', features.chatWidget !== false)}
+          ${renderToggle('toggle-feat-spark', 'AI Spark COO Agent', features.aiSparkAgent !== false)}
+          ${renderToggle('toggle-feat-imagen', 'Imagen AI Image Generator', features.imagenAiGenerator !== false)}
+          ${renderToggle('toggle-feat-dummy', 'AI Dummy Data Generator', features.dummyDataGenerator !== false)}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--theme-color-text-secondary,#718096); margin-bottom:0.5rem;">Monetization &amp; Social Proof</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+          ${renderToggle('toggle-feat-reviews', 'Google Reviews Widget', features.googleReviews !== false)}
+          ${renderToggle('toggle-feat-adsense', 'Google AdSense Units', features.adSenseUnits === true)}
+          ${renderToggle('toggle-feat-web3', 'Web3 Crypto Checkout', features.web3CryptoCheckout !== false)}
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:var(--theme-color-text-secondary,#718096); margin-bottom:0.5rem;">Operations &amp; Security</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+          ${renderToggle('toggle-feat-vahub', 'VA Hub & Wise Payroll', features.vaHub !== false)}
+          ${renderToggle('toggle-feat-marketing', 'Email Marketing Workflows', features.marketingWorkflows !== false)}
+          ${renderToggle('toggle-feat-security', 'Security Scanners (VT/ZAP)', features.securityScanners !== false)}
+          ${renderToggle('toggle-feat-telephony', 'Telephony (Twilio/Telnyx)', features.telephony !== false)}
+        </div>
+      </div>
+
       <button type="submit" class="btn-primary" style="align-self: flex-start; margin-top: 0.5rem;">
         Save Feature Toggles
       </button>
@@ -1711,14 +1804,25 @@ function initFeatureTogglesEditor() {
     try {
       const updatedFeatures = {
         ...(configManager.current.features || {}),
-        chatWidget: document.getElementById('toggle-feat-chat').checked,
-        webRadioPlayer: document.getElementById('toggle-feat-radio').checked,
+        shop: document.getElementById('toggle-feat-shop').checked,
+        events: document.getElementById('toggle-feat-events').checked,
+        education: document.getElementById('toggle-feat-education').checked,
+        podcast: document.getElementById('toggle-feat-podcast').checked,
+        docs: document.getElementById('toggle-feat-docs').checked,
         videoPortal: document.getElementById('toggle-feat-video').checked,
         photoGallery: document.getElementById('toggle-feat-gallery').checked,
+        webRadioPlayer: document.getElementById('toggle-feat-radio').checked,
+        chatWidget: document.getElementById('toggle-feat-chat').checked,
         aiSparkAgent: document.getElementById('toggle-feat-spark').checked,
+        imagenAiGenerator: document.getElementById('toggle-feat-imagen').checked,
         dummyDataGenerator: document.getElementById('toggle-feat-dummy').checked,
+        googleReviews: document.getElementById('toggle-feat-reviews').checked,
         adSenseUnits: document.getElementById('toggle-feat-adsense').checked,
-        web3CryptoCheckout: document.getElementById('toggle-feat-web3').checked
+        web3CryptoCheckout: document.getElementById('toggle-feat-web3').checked,
+        vaHub: document.getElementById('toggle-feat-vahub').checked,
+        marketingWorkflows: document.getElementById('toggle-feat-marketing').checked,
+        securityScanners: document.getElementById('toggle-feat-security').checked,
+        telephony: document.getElementById('toggle-feat-telephony').checked
       };
 
       const success = await configManager.saveToFirebase({
@@ -1727,40 +1831,28 @@ function initFeatureTogglesEditor() {
       });
 
       if (success) {
-        toast.success("Feature toggles and module bypass settings saved successfully!");
+        toast.success("Feature toggles saved and applied live!");
+        window.dispatchEvent(new CustomEvent('featuresUpdated', { detail: updatedFeatures }));
 
-        // Immediately apply state changes (e.g. mount or unmount radio player & chat widget)
+        // Immediately apply state changes (radio player, chat widget, google reviews, adsense)
         if (!updatedFeatures.webRadioPlayer) {
-          const radioPlayer = document.querySelector('radio-stream-player');
-          if (radioPlayer) {
-            radioPlayer.style.display = 'none';
-            radioPlayer.remove();
-          }
-        } else {
-          let radioPlayer = document.querySelector('radio-stream-player');
-          if (!radioPlayer) {
-            radioPlayer = document.createElement('radio-stream-player');
-            document.body.appendChild(radioPlayer);
-          } else {
-            radioPlayer.style.display = 'block';
-          }
+          document.querySelectorAll('radio-stream-player').forEach(el => el.remove());
+        } else if (!document.querySelector('radio-stream-player')) {
+          document.body.appendChild(document.createElement('radio-stream-player'));
         }
 
         if (!updatedFeatures.chatWidget) {
-          const chatWidget = document.querySelector('chat-widget');
-          if (chatWidget) {
-            chatWidget.style.display = 'none';
-            chatWidget.remove();
-          }
-        } else {
-          let chatWidget = document.querySelector('chat-widget');
-          if (!chatWidget) {
-            chatWidget = document.createElement('chat-widget');
-            document.body.appendChild(chatWidget);
-          } else {
-            chatWidget.style.display = 'block';
-          }
+          document.querySelectorAll('chat-widget').forEach(el => el.remove());
+        } else if (!document.querySelector('chat-widget')) {
+          document.body.appendChild(document.createElement('chat-widget'));
         }
+
+        document.querySelectorAll('google-reviews').forEach(el => {
+          el.style.display = updatedFeatures.googleReviews ? '' : 'none';
+        });
+        document.querySelectorAll('adsense-unit').forEach(el => {
+          if (typeof el.render === 'function') el.render();
+        });
       } else {
         toast.error("Failed to save feature toggles.");
       }

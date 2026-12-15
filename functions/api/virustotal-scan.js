@@ -1,4 +1,6 @@
 // functions/api/virustotal-scan.js
+import { verifyAdminRequest } from '../../utils/backend-auth.js';
+import { getFirestoreAdminHeaders } from '../../utils/firebase-admin-edge.js';
 
 // Simple Edge-friendly In-Memory Rate Limiter to defend against Denial-of-Wallet attacks
 const ipCache = new Map();
@@ -22,6 +24,14 @@ function checkRateLimit(ip) {
 
 export async function onRequestPost(context) {
   try {
+    const authCheck = await verifyAdminRequest(context.request, context.env, { allowEditor: true, allowDevLocalhost: true });
+    if (!authCheck.authorized) {
+      return new Response(JSON.stringify({ error: "Forbidden: Admin authorization required for VirusTotal scans." }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+
     const ip = context.request.headers.get("CF-Connecting-IP") || "127.0.0.1";
     if (!checkRateLimit(ip)) {
       return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again in a minute." }), {
@@ -57,7 +67,7 @@ export async function onRequestPost(context) {
       // Direct binary payload
       try {
         const arrayBuffer = await context.request.arrayBuffer();
-        const hashBuffer = await crypto.subtle.digest("SHA-256", arrayBuffer);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", new Uint8Array(arrayBuffer));
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
       } catch (bufferErr) {
@@ -112,7 +122,7 @@ export async function onRequestPost(context) {
           const res = await fetch(`${origin}${assetPath}`);
           if (res.ok) {
             const buffer = await res.arrayBuffer();
-            const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+            const hashBuffer = await crypto.subtle.digest("SHA-256", new Uint8Array(buffer));
             const hashArray = Array.from(new Uint8Array(hashBuffer));
             fileHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -223,9 +233,10 @@ export async function onRequestPost(context) {
             }
           };
 
+          const fsHeaders = await getFirestoreAdminHeaders(context.env, { 'Content-Type': 'application/json' });
           const fbRes = await fetch(firestoreUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: fsHeaders,
             body: JSON.stringify(firestorePayload)
           });
           saveSuccess = fbRes.ok;

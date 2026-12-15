@@ -33,65 +33,80 @@ import { initAdminGrowth, loadChatbotAndVoiceTab } from './modules/admin-growth.
 import { initAdminOps, loadGscSecurityThreats, loadPerformanceTab, loadSeoAndAnalyticsTab } from './modules/admin-ops.js';
 import { initAdminSpark } from './modules/admin-spark.js';
 
-export function initAdminPage() {
-  console.log('[Admin Page]: initAdminPage triggered');
-  // --- 0.0 APPOINTMENT SCHEDULER CONFIGURATOR SETUP ---
-  initAppointmentConfig();
+export const EDITOR_FORBIDDEN_TABS = [
+  'site', 'business', 'config', 'products', 'finances',
+  'plugins', 'spark', 'vas', 'users', 'security', 'seo'
+];
 
-  // --- 0.1 ROLE-BASED ACCESS CONTROL (RBAC) DISPLAY GUARD ---
+export const OPTIONAL_TAB_FEATURE_MAP = {
+  products: 'shop',
+  events: 'events',
+  spark: 'aiSparkAgent',
+  vas: 'vaHub',
+  marketing: 'marketingWorkflows',
+  security: 'securityScanners',
+  chatbot: 'chatWidget'
+};
+
+export function syncAdminTabVisibility() {
   const currentUser = store.state.user;
-  const isEditor = currentUser?.role === 'editor';
+  const activeRole = store.state.simulatedUserTier || currentUser?.role || 'prospect';
+  const isEditor = activeRole === 'editor';
+  const features = configManager.current.features || {};
 
-  // Hide AI Spark Agent tab if disabled in site settings
-  if (configManager.current.features?.aiSparkAgent === false) {
-    const sparkBtn = document.querySelector(`.admin-tab[data-tab="spark"]`);
-    if (sparkBtn) sparkBtn.style.display = 'none';
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    const tab = btn.getAttribute('data-tab');
+    const featKey = OPTIONAL_TAB_FEATURE_MAP[tab];
+    const disabledByFeature = Boolean(featKey && features[featKey] === false);
+    const blockedByRole = isEditor && EDITOR_FORBIDDEN_TABS.includes(tab);
+    btn.style.display = (disabledByFeature || blockedByRole) ? 'none' : '';
+  });
+
+  // Hide Persona Simulator toolbar from Editors (Admins only)
+  const previewToolbar = document.getElementById('admin-preview-toolbar');
+  if (previewToolbar) {
+    previewToolbar.style.display = isEditor ? 'none' : 'flex';
   }
 
   if (isEditor) {
-    // Hide forbidden sidebar tabs
-    const forbiddenTabs = ['site', 'business', 'config', 'products', 'finances', 'plugins', 'spark'];
-    forbiddenTabs.forEach(tab => {
-      const btn = document.querySelector(`.admin-tab[data-tab="${tab}"]`);
-      if (btn) btn.style.display = 'none';
-    });
-
-    // Hide sidebar category headers
     const headers = document.querySelectorAll('.sidebar-category-header');
     headers.forEach(h => {
-      if (h.textContent.includes('Platform Setup') || h.textContent.includes('Business Operations')) {
+      if (h.textContent.includes('Platform Setup') || h.textContent.includes('Team & Automation')) {
         h.style.display = 'none';
       }
     });
 
-    // Shift default active tab to cms
     const activeBtn = document.querySelector('.admin-tab.active');
-
-    // Disable media tab as well for editors if you want, but for now we keep it standard
-    if (activeBtn && forbiddenTabs.includes(activeBtn.getAttribute('data-tab'))) {
-      activeBtn.classList.remove('active');
+    if (!activeBtn || EDITOR_FORBIDDEN_TABS.includes(activeBtn.getAttribute('data-tab'))) {
+      if (activeBtn) activeBtn.classList.remove('active');
       const cmsBtn = document.querySelector('.admin-tab[data-tab="cms"]');
       if (cmsBtn) {
         cmsBtn.classList.add('active');
-        const panels = document.querySelectorAll('.admin-panel');
-        panels.forEach(p => {
+        document.querySelectorAll('.admin-panel').forEach(p => {
           p.style.display = p.id === 'tab-cms' ? 'block' : 'none';
         });
       }
     }
 
-    // Hide password vault cards inside security panel
     const lastpassForm = document.getElementById('lastpass-config-form');
     if (lastpassForm && lastpassForm.parentElement) {
       lastpassForm.parentElement.style.display = 'none';
     }
-
-    // Hide create user forms in directory panel
     const createUserForm = document.getElementById('create-user-form');
     if (createUserForm) {
       createUserForm.style.display = 'none';
     }
   }
+}
+
+export function initAdminPage() {
+  console.log('[Admin Page]: initAdminPage triggered');
+  // --- 0.0 APPOINTMENT SCHEDULER CONFIGURATOR SETUP ---
+  initAppointmentConfig();
+
+  // --- 0.1 ROLE-BASED ACCESS CONTROL (RBAC) & OPTIONAL MODULE VISIBILITY GUARD ---
+  syncAdminTabVisibility();
+  window.addEventListener('featuresUpdated', syncAdminTabVisibility);
 
   // --- 0. LOG OUT BUTTON ---
   const logoutBtn = document.getElementById('btn-admin-logout');
@@ -543,9 +558,22 @@ export function initAdminPage() {
       const fileInput = document.getElementById('media-file');
 
       let assetData = null;
+      const slotMap = {
+        podcast: 'podcast_episode',
+        event: 'event_media',
+        education: 'course_h5p'
+      };
+      const uploadSlot = slotMap[contentType] || 'cms_media';
       if (fileInput && fileInput.files.length > 0) {
-        assetData = await uploadFileToDrive(fileInput.files[0]);
+        assetData = await uploadFileToDrive(fileInput.files[0], {
+          slot: uploadSlot,
+          title,
+          contentId
+        });
       }
+
+      const activeRole = store.state.simulatedUserTier || store.state.user?.role || 'prospect';
+      const isEditorDraftUpload = activeRole === 'editor' && assetData?.requiresApproval;
 
       const currentDate = new Date().toISOString().split('T')[0];
       const paragraphs = rawBody ? rawBody.split('\n').filter((p) => p.trim().length > 0) : [];
@@ -573,7 +601,9 @@ export function initAdminPage() {
         author: store.state.user?.displayName || 'Admin',
         date: currentDate,
         longFormText: paragraphs.length > 0 ? paragraphs : [description],
-        access: { visibility: visibility },
+        access: { visibility: isEditorDraftUpload ? 'draft' : visibility },
+        status: isEditorDraftUpload ? 'pending_review' : 'published',
+        driveFileId: assetData?.id || null,
         affiliateAdCode,
         preview: {
           teaserText: description,
@@ -627,7 +657,11 @@ export function initAdminPage() {
 
       const success = await contentDB.saveContent(payload);
       if (success) {
-        toast.success(`Successfully published "${title}"!`);
+        toast.success(
+          isEditorDraftUpload
+            ? `Uploaded "${title}" to Pending Review in Google Workspace Drive. Awaiting Workspace Owner approval.`
+            : `Successfully published "${title}"!`
+        );
         e.target.reset();
         if (document.getElementById('cms-featured-image-url')) {
           document.getElementById('cms-featured-image-url').value = '';

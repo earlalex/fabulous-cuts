@@ -2,18 +2,18 @@
 export const FRAMEWORK_AFFILIATES = Object.freeze({
   googleWorkspace: {
     name: "Google Workspace",
-    url: "https://workspace.google.com/",
-    promoCode: "",
+    url: "YOUR_GOOGLE_WORKSPACE_REFERRAL_LINK_HERE",
+    promoCode: "YOUR_GOOGLE_DISCOUNT_CODE",
     description: "Sign up for enterprise email, calendar, and Drive storage."
   },
   cloudflare: {
     name: "Cloudflare Pages & Workers",
-    url: "https://pages.cloudflare.com/",
+    url: "YOUR_CLOUDFLARE_REFERRAL_LINK_HERE",
     description: "Deploy zero-build edge functions and static Pages for free."
   },
   stripe: {
     name: "Stripe Connect & Checkout",
-    url: "https://stripe.com/",
+    url: "YOUR_STRIPE_REFERRAL_LINK_HERE",
     description: "Process payments, credit cards, and $5 flat-fee ACH direct debits."
   },
   lastpass: {

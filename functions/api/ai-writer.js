@@ -230,38 +230,41 @@ export async function onRequestPost(context) {
 
     if (geminiKey) {
       try {
-        const modelName = context.env.GEMINI_MODEL || "gemini-2.5-flash";
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiKey}`;
+        const primaryModel = context.env.GEMINI_MODEL || "gemini-3.5-flash";
+        const candidateModels = [primaryModel, "gemini-3.5-flash-lite"];
+        for (const modelName of candidateModels) {
+          const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiKey}`;
 
-        const res = await fetch(geminiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: responseFormat === "json" ? { responseMimeType: "application/json" } : undefined
-          })
-        });
+          const res = await fetch(geminiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: responseFormat === "json" ? { responseMimeType: "application/json" } : undefined
+            })
+          });
 
-        if (res.ok) {
-          const data = await res.json();
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const cleanedText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+          if (res.ok) {
+            const data = await res.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const cleanedText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
 
-          if (responseFormat === "json" && cleanedText) {
-            try {
-              const parsed = JSON.parse(cleanedText);
-              return new Response(JSON.stringify(parsed), {
+            if (responseFormat === "json" && cleanedText) {
+              try {
+                const parsed = JSON.parse(cleanedText);
+                return new Response(JSON.stringify(parsed), {
+                  status: 200,
+                  headers: { "Content-Type": "application/json" }
+                });
+              } catch (jsonErr) {
+                console.warn('[AI Writer API]: JSON parse failed, returning fallback JSON:', jsonErr.message);
+              }
+            } else if (cleanedText) {
+              return new Response(JSON.stringify({ reply: cleanedText }), {
                 status: 200,
                 headers: { "Content-Type": "application/json" }
               });
-            } catch (jsonErr) {
-              console.warn('[AI Writer API]: JSON parse failed, returning fallback JSON:', jsonErr.message);
             }
-          } else if (cleanedText) {
-            return new Response(JSON.stringify({ reply: cleanedText }), {
-              status: 200,
-              headers: { "Content-Type": "application/json" }
-            });
           }
         }
       } catch (geminiErr) {

@@ -1,4 +1,5 @@
 // functions/api/imagen.js
+import { verifyAdminRequest } from '../../utils/backend-auth.js';
 
 // Simple in-memory rate limiting map for Cloudflare Worker isolate instance
 const ipRateLimitMap = new Map();
@@ -54,11 +55,12 @@ export async function onRequestPost(context) {
     // Strictly clamp numberOfImages to prevent quota exhaustion attacks
     const sanitizedCount = Math.min(Math.max(1, parseInt(numberOfImages, 10) || 1), 4);
 
-    // Resolve API Key from context.env
-    const apiKey = context.env.GEMINI_API_KEY || context.env.GOOGLE_GENAI_API_KEY;
+    // Resolve API Key: only burn server GEMINI_API_KEY when caller is authorized admin/editor
+    const authCheck = await verifyAdminRequest(context.request, context.env, { allowEditor: true, allowDevLocalhost: true });
+    const apiKey = authCheck.authorized ? (context.env.GEMINI_API_KEY || context.env.GOOGLE_GENAI_API_KEY) : null;
 
     if (!apiKey) {
-      console.warn("[Imagen API]: Missing GEMINI_API_KEY / GOOGLE_GENAI_API_KEY in Cloudflare Workers environment. Using Unsplash Fallback.");
+      console.warn("[Imagen API]: Unauthenticated request or missing GEMINI_API_KEY in Cloudflare environment. Using Unsplash Fallback.");
       return new Response(JSON.stringify({
         success: true,
         fallback: true,
@@ -74,70 +76,71 @@ export async function onRequestPost(context) {
     }
 
     let base64 = null;
-    let mimeType = 'image/jpeg';
+    let mimeType = 'image/png';
 
-    // 1. Try standard :predict REST API ( Vertex AI specification format on generativelanguage.googleapis.com )
-    try {
-      const predictUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${apiKey}`;
-      const predictBody = {
-        instances: [{ prompt }],
-        parameters: {
-          sampleCount: sanitizedCount,
-          aspectRatio: aspectRatio,
-          outputMimeType: 'image/jpeg'
-        }
-      };
-
-      const resp = await fetch(predictUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(predictBody)
-      });
-
-      if (resp.ok) {
-        const result = await resp.json();
-        if (result.predictions && result.predictions[0]) {
-          base64 = result.predictions[0].bytesBase64Encoded;
-          if (result.predictions[0].mimeType) {
-            mimeType = result.predictions[0].mimeType;
-          }
-        }
-      } else {
-        const errText = await resp.text();
-        console.warn(`[Imagen API]: predict style failed (Status: ${resp.status}). Body:`, errText);
-      }
-    } catch (err) {
-      console.warn("[Imagen API]: predict style request exception:", err.message);
-    }
-
-    // 2. Try :generateImages REST API if first try did not yield an image
-    if (!base64) {
+    // 1. Primary: Modern Gemini Native Image Generation (:generateContent with IMAGE modality)
+    const imageModels = [context.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image'];
+    for (const imageModel of imageModels) {
+      if (base64) break;
       try {
-        const generateUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:generateImages?key=${apiKey}`;
-        const generateBody = {
-          prompt,
-          numberOfImages: sanitizedCount,
-          aspectRatio: aspectRatio,
-          outputMimeType: 'image/jpeg'
-        };
-
-        const resp = await fetch(generateUrl, {
+        const geminiImgUrl = `https://generativelanguage.googleapis.com/v1beta/models/${imageModel}:generateContent?key=${apiKey}`;
+        const resp = await fetch(geminiImgUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(generateBody)
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Generate an image (${aspectRatio} aspect ratio): ${prompt}` }] }],
+            generationConfig: { responseModalities: ['IMAGE'] }
+          })
         });
 
         if (resp.ok) {
           const result = await resp.json();
-          if (result.generatedImages && result.generatedImages[0]) {
-            base64 = result.generatedImages[0].image.imageBytes;
+          const parts = result.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find((p) => p.inlineData?.data);
+          if (imgPart) {
+            base64 = imgPart.inlineData.data;
+            if (imgPart.inlineData.mimeType) mimeType = imgPart.inlineData.mimeType;
           }
         } else {
           const errText = await resp.text();
-          console.warn(`[Imagen API]: generateImages style failed (Status: ${resp.status}). Body:`, errText);
+          console.warn(`[Imagen API]: ${imageModel} failed (Status: ${resp.status}). Body:`, errText);
         }
       } catch (err) {
-        console.warn("[Imagen API]: generateImages style request exception:", err.message);
+        console.warn(`[Imagen API]: ${imageModel} exception:`, err.message);
+      }
+    }
+
+    // 2. Fallback: Imagen 4 :predict REST API
+    if (!base64) {
+      try {
+        const predictUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+        const predictBody = {
+          instances: [{ prompt }],
+          parameters: {
+            sampleCount: sanitizedCount,
+            aspectRatio: aspectRatio,
+            outputMimeType: 'image/jpeg'
+          }
+        };
+
+        const resp = await fetch(predictUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(predictBody)
+        });
+
+        if (resp.ok) {
+          const result = await resp.json();
+          if (result.predictions && result.predictions[0]) {
+            base64 = result.predictions[0].bytesBase64Encoded;
+            mimeType = result.predictions[0].mimeType || 'image/jpeg';
+          }
+        } else {
+          const errText = await resp.text();
+          console.warn(`[Imagen API]: Imagen 4 predict failed (Status: ${resp.status}). Body:`, errText);
+        }
+      } catch (err) {
+        console.warn("[Imagen API]: Imagen 4 predict exception:", err.message);
       }
     }
 
@@ -158,21 +161,84 @@ export async function onRequestPost(context) {
       });
     }
 
-    // Try to upload the generated image bytes to durable Google Drive storage if token is present
+    // Try to upload the generated image bytes to durable Private Workspace Drive + R2 CDN
     let durableUrl = `data:${mimeType};base64,${base64}`;
-    const serviceToken = context.env.GOOGLE_SERVICE_ACCOUNT_TOKEN || context.env.GOOGLE_ACCESS_TOKEN;
+    try {
+      const { getGoogleDriveAccessToken } = await import('../../utils/firebase-admin-edge.js');
+      const {
+        resolveDrivePath,
+        uploadBytesToDrive,
+        buildR2ObjectKey,
+        mirrorBytesToR2,
+        buildPublicMediaUrl,
+        saveMediaAssetRecord
+      } = await import('../../utils/drive-storage-edge.js');
 
-    if (serviceToken) {
-      try {
-        const uploadedFile = await uploadImageBytesToDrive(serviceToken, context.env.SITE_NAME || 'Foundation Framework', base64, mimeType);
+      const serviceToken = await getGoogleDriveAccessToken(context.env);
+      if (serviceToken) {
+        const binaryStr = atob(base64);
+        const bytes = new Uint8Array(binaryStr.length);
+        for (let i = 0; i < binaryStr.length; i++) bytes[i] = binaryStr.charCodeAt(i);
+
+        const ext = mimeType.includes('png') ? 'png' : 'jpg';
+        const fileName = `generated_${Date.now()}.${ext}`;
+        const year = String(new Date().getFullYear());
+        const segments = ['05_Content_&_Media', 'AI_Generated', year];
+
+        const { folderId, sharedDriveId } = await resolveDrivePath(
+          serviceToken,
+          context.env,
+          segments,
+          context.env.SITE_NAME || 'Foundation'
+        );
+        const uploadedFile = await uploadBytesToDrive(serviceToken, {
+          folderId,
+          fileName,
+          mimeType,
+          bytes,
+          description: `AI Imagen generated asset (${aspectRatio})`,
+          sharedDriveId
+        });
         if (uploadedFile && uploadedFile.id) {
-          durableUrl = `https://lh3.googleusercontent.com/d/${uploadedFile.id}`;
-        } else if (uploadedFile && uploadedFile.webViewLink) {
-          durableUrl = uploadedFile.webViewLink;
+          let r2Key = '';
+          const candidateKey = buildR2ObjectKey(segments, uploadedFile.id, fileName);
+          const mirrored = await mirrorBytesToR2(context.env, {
+            r2Key: candidateKey,
+            bytes,
+            mimeType,
+            driveFileId: uploadedFile.id,
+            slot: 'ai_generated'
+          });
+          if (mirrored) r2Key = candidateKey;
+
+          durableUrl = buildPublicMediaUrl({
+            env: context.env,
+            r2Key,
+            driveFileId: uploadedFile.id,
+            isPrivate: false
+          });
+
+          await saveMediaAssetRecord(context.env, {
+            id: uploadedFile.id,
+            fileName,
+            title: prompt.slice(0, 120),
+            mimeType,
+            size: bytes.byteLength,
+            slot: 'ai_generated',
+            status: 'published',
+            isPrivate: false,
+            folderPath: `${segments.join('/')}/${fileName}`,
+            publishedSegments: segments.join('/'),
+            r2Key,
+            r2Mirrored: mirrored,
+            src: durableUrl,
+            driveWebViewLink: uploadedFile.webViewLink || `https://drive.google.com/file/d/${uploadedFile.id}/view`,
+            uploadedAt: new Date().toISOString()
+          });
         }
-      } catch (uploadErr) {
-        console.warn("[Imagen API]: Failed to upload generated image to Drive storage, using data URL fallback:", uploadErr.message);
       }
+    } catch (uploadErr) {
+      console.warn("[Imagen API]: Failed to upload generated image to Drive/R2 storage, using data URL fallback:", uploadErr.message);
     }
 
     return new Response(JSON.stringify({

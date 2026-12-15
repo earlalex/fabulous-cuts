@@ -2,10 +2,20 @@
  * site/site.js — Fabulous Cuts Scottsdale Thin Overlay Controller for Foundation Framework
  * Zero Foundation core edits required.
  */
-import { addFilter } from '../core/hooks.js';
+import { addAction, addFilter } from '../core/hooks.js';
+import { configManager } from '../core/config.js';
 import { themePresets } from '../core/theme.js';
+import { seedFabulousCuts } from './seedFabulousCuts.js';
 
 export async function initSiteOverlay() {
+  try {
+    seedFabulousCuts(configManager);
+  } catch (err) {
+    console.warn('[Fabulous Cuts Overlay]: Initial seed skipped:', err?.message || err);
+  }
+  addAction('foundation_init', () => {
+    try { seedFabulousCuts(configManager); } catch (_) {}
+  });
   // Register Obsidian & Brass preset inside Foundation Theme Studio
   themePresets['Fabulous Cuts Obsidian & Brass'] = {
     name: 'Fabulous Cuts Obsidian & Brass',

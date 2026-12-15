@@ -25,9 +25,19 @@ if (!IS_CI && fs.existsSync(path.join(localCore, 'scripts', 'assemble-site.mjs')
   corePath = localCore;
 } else {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'foundation-bootstrap-'));
-  execFileSync('git', ['clone', '--depth', '1', '--branch', FOUNDATION_REF, FOUNDATION_REPO, tempDir], {
-    stdio: 'inherit'
-  });
+  const token = (process.env.FOUNDATION_GITHUB_TOKEN || process.env.GITHUB_TOKEN || '').trim();
+  const cloneArgs = [];
+  if (token && FOUNDATION_REPO.startsWith('https://github.com/')) {
+    const basic = Buffer.from(`x-access-token:${token}`).toString('base64');
+    cloneArgs.push('-c', `http.https://github.com/.extraheader=AUTHORIZATION: basic ${basic}`);
+  }
+  cloneArgs.push('clone', '--depth', '1', '--branch', FOUNDATION_REF, FOUNDATION_REPO, tempDir);
+  try {
+    execFileSync('git', cloneArgs, { stdio: 'inherit' });
+  } catch (err) {
+    console.error('[Foundation Build]: Failed to clone Foundation core. Because earlalex/foundation is private, add FOUNDATION_GITHUB_TOKEN (fine-grained read-only Contents PAT for earlalex/foundation) as a Cloudflare Pages Encrypted Secret.');
+    process.exit(1);
+  }
   corePath = tempDir;
 }
 

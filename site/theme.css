@@ -36,7 +36,15 @@
 body {
   background-color: var(--theme-color-background, #0E1012);
   color: var(--theme-color-text-primary, #F4F4F6);
+  padding-bottom: 0;
+}
+
+body.has-sticky-player {
   padding-bottom: 84px;
+}
+
+[data-foundation-theme="fabulous-cuts"] radio-stream-player {
+  display: none !important;
 }
 
 :focus-visible {

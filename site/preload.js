@@ -6,7 +6,7 @@
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v2';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v3';
 
     const FABULOUS_THEME = {
       name: 'Fabulous Cuts Obsidian & Brass',
@@ -139,6 +139,9 @@
         phone: '(480) 513-1099',
         naicsCode: '812111',
         naicsDefinition: 'Barber Shops'
+      },
+      features: {
+        webRadioPlayer: false
       }
     };
 
@@ -155,6 +158,7 @@
       const merged = {
         ...existingCfg,
         ...FABULOUS_CONFIG,
+        features: { ...(existingCfg.features || {}), ...FABULOUS_CONFIG.features },
         chatbot: { ...(existingCfg.chatbot || {}), ...FABULOUS_CONFIG.chatbot },
         businessProfile: { ...(existingCfg.businessProfile || {}), ...FABULOUS_CONFIG.businessProfile }
       };

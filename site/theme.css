@@ -1,11 +1,342 @@
-/* site/theme.css — Fabulous Cuts Obsidian & Brass Barbershop Overlay */
-[data-foundation-theme="fabulous-cuts"],
-[data-foundation-theme="fabulous-cuts"] body {
-  background-color: #0E1012;
-  color: #F4F4F6;
+/* site/theme.css — Fabulous Cuts Scottsdale Masculine Obsidian & Brass Design System */
+:root {
+  --color-dark-bg: #0E1012;
+  --color-dark-text: #F4F4F6;
+  --color-light-bg: #16191D;
+  --color-light-text: #F4F4F6;
+  --fc-obsidian: #0E1012;
+  --fc-charcoal: #16191D;
+  --fc-surface-elevated: #1B2026;
+  --fc-border: #1F242A;
+  --fc-border-brass: rgba(200, 155, 60, 0.38);
+  --fc-brass: #C89B3C;
+  --fc-brass-hover: #E0B454;
+  --fc-cognac: #8B4513;
+  --fc-ivory: #F4F4F6;
+  --fc-steel: #A0A8B4;
+  --theme-color-primary: #C89B3C;
+  --theme-color-primary-hover: #E0B454;
+  --theme-color-surface: #16191D;
+  --theme-color-background: #0E1012;
+  --theme-color-text-primary: #F4F4F6;
+  --theme-color-text-secondary: #A0A8B4;
+  --theme-color-surface-alt: #121519;
+  --theme-color-border: #1F242A;
+  --theme-color-accent: #8B4513;
+  --theme-color-danger: #D94F4F;
+  --theme-layout-border-radius: 4px;
+  --theme-layout-container-max-width: 1240px;
+  --theme-layout-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow-elevation-high: 0 24px 48px rgba(0, 0, 0, 0.65);
 }
-[data-foundation-theme="fabulous-cuts"] #global-header {
+/* ============================================================================
+   FABULOUS CUTS — MASCULINE ARCHITECTURAL BARBERSHOP DESIGN SYSTEM
+   Obsidian (#0E1012) • Charcoal (#16191D) • Burnished Brass (#C89B3C) • Cognac (#8B4513)
+   ============================================================================ */
+body {
+  background-color: var(--theme-color-background, #0E1012);
+  color: var(--theme-color-text-primary, #F4F4F6);
+  padding-bottom: 84px;
+}
+
+:focus-visible {
+  outline: 2px solid #E0B454 !important;
+  outline-offset: 2px;
+}
+
+#app:has(.fc-fullbleed) {
+  max-width: none;
+  padding: 0;
+}
+
+/* Global Header & Navigation */
+#global-header {
   position: sticky;
   top: 0;
-  z-index: 10000 !important;
+  z-index: 9999;
+}
+
+#utility-header {
+  background: #0A0C0E !important;
+  border-bottom: 1px solid #1F242A !important;
+  color: #A0A8B4 !important;
+}
+
+#main-header {
+  background: rgba(14, 16, 18, 0.94) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.25) !important;
+}
+
+#main-header .nav-link {
+  color: #D5DAE2 !important;
+  text-transform: uppercase;
+  font-size: 0.78rem !important;
+  letter-spacing: 0.08em;
+  font-weight: 700 !important;
+}
+
+#main-header .nav-link:hover,
+#main-header .nav-link.active {
+  color: #C89B3C !important;
+  background: rgba(200, 155, 60, 0.1) !important;
+}
+
+#nav-auth-btn, #mobile-nav-auth-btn {
+  background: rgba(200, 155, 60, 0.14) !important;
+  color: #E0B454 !important;
+  border: 1px solid rgba(200, 155, 60, 0.45) !important;
+}
+
+#nav-admin-link, #mobile-nav-admin-link {
+  background: rgba(139, 69, 19, 0.28) !important;
+  color: #E0B454 !important;
+  border: 1px solid rgba(200, 155, 60, 0.45) !important;
+}
+
+/* Sharp Architectural Primitives */
+.fc-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.fc-section {
+  padding: clamp(3.75rem, 6.5vw, 5.75rem) 0;
+  border-bottom: 1px solid #1F242A;
+}
+
+.fc-section-alt {
+  background: #121519;
+}
+
+.fc-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 155, 60, 0.55), transparent);
+  border: none;
+  margin: 2rem 0;
+}
+
+.fc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #C89B3C;
+  margin-bottom: 0.75rem;
+}
+
+.fc-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: #C89B3C;
+  display: inline-block;
+}
+
+.fc-title {
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #F4F4F6;
+  margin: 0 0 1rem 0;
+}
+
+.fc-subtitle {
+  font-size: 1.05rem;
+  color: #A0A8B4;
+  line-height: 1.65;
+  max-width: 680px;
+}
+
+.fc-card {
+  background: #16191D;
+  border: 1px solid #1F242A;
+  border-radius: 4px;
+  padding: 1.75rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fc-card:hover {
+  border-color: rgba(200, 155, 60, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+}
+
+.fc-card-featured {
+  border-top: 3px solid #C89B3C;
+  background: linear-gradient(180deg, #1B1F25 0%, #16191D 100%);
+}
+
+.fc-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 0.28rem 0.65rem;
+  border-radius: 2px;
+  background: rgba(200, 155, 60, 0.14);
+  color: #E0B454;
+  border: 1px solid rgba(200, 155, 60, 0.4);
+}
+
+.fc-badge-cognac {
+  background: rgba(139, 69, 19, 0.28);
+  color: #F2C38B;
+  border-color: rgba(200, 155, 60, 0.35);
+}
+
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.55rem;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.fc-btn-brass {
+  background: #C89B3C;
+  color: #0E1012 !important;
+  box-shadow: 0 8px 24px rgba(200, 155, 60, 0.24);
+}
+
+.fc-btn-brass:hover {
+  background: #E0B454;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(200, 155, 60, 0.34);
+}
+
+.fc-btn-outline {
+  background: transparent;
+  color: #F4F4F6 !important;
+  border-color: rgba(200, 155, 60, 0.55);
+}
+
+.fc-btn-outline:hover {
+  background: rgba(200, 155, 60, 0.12);
+  border-color: #E0B454;
+}
+
+.fc-btn-cognac {
+  background: #8B4513;
+  color: #F4F4F6 !important;
+  border-color: rgba(200, 155, 60, 0.35);
+}
+
+.fc-btn-cognac:hover {
+  background: #A0522D;
+}
+
+.fc-promo-strip {
+  background: linear-gradient(90deg, #8B4513 0%, #5A2D0C 50%, #8B4513 100%);
+  border-top: 1px solid rgba(200, 155, 60, 0.5);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.5);
+  color: #F4F4F6;
+  padding: 0.85rem 1.25rem;
+}
+
+/* Harmonize Foundation Standard Cards, Forms & Subpages with Obsidian & Brass */
+[data-high-contrast="false"] #app .card,
+html:not([data-high-contrast="true"]) #app .card,
+html:not([data-high-contrast="true"]) #app .bento-card,
+html:not([data-high-contrast="true"]) #app .product-card,
+html:not([data-high-contrast="true"]) #app .event-card,
+html:not([data-high-contrast="true"]) #app .video-card,
+html:not([data-high-contrast="true"]) #app .gallery-card {
+  background: #16191D !important;
+  color: #F4F4F6 !important;
+  border: 1px solid #1F242A !important;
+  border-radius: 4px !important;
+}
+
+html:not([data-high-contrast="true"]) #app content-card article.card h3,
+html:not([data-high-contrast="true"]) #app content-card article.card h3 a,
+html:not([data-high-contrast="true"]) #current-podcast-title {
+  color: #F4F4F6 !important;
+}
+
+html:not([data-high-contrast="true"]) #app content-card article.card p {
+  color: #A0A8B4 !important;
+}
+
+html:not([data-high-contrast="true"]) #app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html:not([data-high-contrast="true"]) #app select,
+html:not([data-high-contrast="true"]) #app textarea,
+html:not([data-high-contrast="true"]) app-footer input[type="email"] {
+  background: #0E1012 !important;
+  color: #F4F4F6 !important;
+  border: 1px solid #2A313B !important;
+  border-radius: 3px !important;
+}
+
+html:not([data-high-contrast="true"]) #app .btn-primary {
+  background: #C89B3C !important;
+  color: #0E1012 !important;
+  font-weight: 800 !important;
+  border: none !important;
+}
+
+html:not([data-high-contrast="true"]) #app .btn-primary:hover {
+  background: #E0B454 !important;
+}
+
+html:not([data-high-contrast="true"]) .shop-filter-btn,
+html:not([data-high-contrast="true"]) video-library .category-pill {
+  background: #16191D !important;
+  color: #D5DAE2 !important;
+  border: 1px solid #2A313B !important;
+}
+
+html:not([data-high-contrast="true"]) .shop-filter-btn.active,
+html:not([data-high-contrast="true"]) video-library .category-pill.active {
+  background: #C89B3C !important;
+  color: #0E1012 !important;
+  border-color: #C89B3C !important;
+}
+
+html:not([data-high-contrast="true"]) video-library .playlist-item:hover,
+html:not([data-high-contrast="true"]) video-library .playlist-item.active {
+  background: rgba(200, 155, 60, 0.16) !important;
+  border: 1px solid rgba(200, 155, 60, 0.4);
+}
+
+html:not([data-high-contrast="true"]) #global-footer,
+html:not([data-high-contrast="true"]) app-footer {
+  background: #0A0C0E !important;
+  border-top: 1px solid rgba(200, 155, 60, 0.25) !important;
+  color: #F4F4F6 !important;
+}
+
+/* Responsive grid helpers for Fabulous Cuts */
+.fc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.fc-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 960px) {
+  .fc-grid-2, .fc-grid-3 {
+    grid-template-columns: 1fr;
+  }
 }

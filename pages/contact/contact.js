@@ -201,13 +201,32 @@ export async function initContactPage() {
         const iso = btn.getAttribute('data-iso');
         const dow = Number(btn.getAttribute('data-dow'));
         if (dateInput) dateInput.value = iso;
-        const slots = getSlotsForDayOfWeek(dow);
-        if (timeslotSelect) {
-          timeslotSelect.innerHTML = slots.map((s) => `<option value="${s}">${s}</option>`).join('');
-        }
+        refreshTimeslotsForDate(iso, dow);
         renderCalendar();
       });
     });
+  }
+
+  async function refreshTimeslotsForDate(iso, dow) {
+    if (!timeslotSelect) return;
+    const barberId = barberSelect?.value || 'any';
+    const svc = FABULOUS_SERVICES.find((s) => s.id === serviceSelect?.value) || FABULOUS_SERVICES[0];
+    const durationMin = parseInt(svc.duration, 10) || 45;
+    try {
+      const res = await fetch(`/api/calendar-booking?date=${encodeURIComponent(iso)}&durationMin=${durationMin}&providerId=${encodeURIComponent(barberId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok && Array.isArray(data.slots) && data.slots.length > 0) {
+          timeslotSelect.innerHTML = data.slots.map((s) => {
+            const who = (s.availableProviders || []).map((p) => p.name).join(', ');
+            return `<option value="${escapeHTML(s.label)}" data-time="${escapeHTML(s.time)}">${escapeHTML(s.label)}${barberId === 'any' && who ? ` (${escapeHTML(who)})` : ''}</option>`;
+          }).join('');
+          return;
+        }
+      }
+    } catch (_) {}
+    const fallbackSlots = getSlotsForDayOfWeek(dow);
+    timeslotSelect.innerHTML = fallbackSlots.map((s) => `<option value="${s}">${s}</option>`).join('');
   }
 
   // Pre-select today or tomorrow cleanly so user can book immediately
@@ -215,10 +234,18 @@ export async function initContactPage() {
   defaultDate.setDate(defaultDate.getDate() + 1);
   const defaultIso = `${defaultDate.getFullYear()}-${String(defaultDate.getMonth() + 1).padStart(2, '0')}-${String(defaultDate.getDate()).padStart(2, '0')}`;
   if (dateInput) dateInput.value = defaultIso;
-  if (timeslotSelect) {
-    const initialSlots = getSlotsForDayOfWeek(defaultDate.getDay());
-    timeslotSelect.innerHTML = initialSlots.map((s) => `<option value="${s}">${s}</option>`).join('');
-  }
+  refreshTimeslotsForDate(defaultIso, defaultDate.getDay());
+
+  barberSelect?.addEventListener('change', () => {
+    const iso = dateInput?.value || defaultIso;
+    const dt = new Date(`${iso}T12:00:00`);
+    refreshTimeslotsForDate(iso, dt.getDay());
+  });
+  serviceSelect?.addEventListener('change', () => {
+    const iso = dateInput?.value || defaultIso;
+    const dt = new Date(`${iso}T12:00:00`);
+    refreshTimeslotsForDate(iso, dt.getDay());
+  });
 
   renderCalendar();
   renderSavedReservations();
@@ -257,6 +284,37 @@ export async function initContactPage() {
     const barber = FABULOUS_BARBERS.find((b) => b.id === barberSelect?.value) || FABULOUS_BARBERS[0];
     const discount = promo === 'SAVE5' ? 5 : 0;
     const finalPrice = Math.max(0, svc.price - discount);
+    const durationMin = parseInt(svc.duration, 10) || 45;
+
+    // Book directly onto the barber's Google Workspace Calendar via Foundation /api/calendar-booking
+    let gcalSynced = false;
+    let assignedBarberName = barber.name;
+    try {
+      const calRes = await fetch('/api/calendar-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          providerId: barber.id,
+          date,
+          time: timeslotSelect?.selectedOptions?.[0]?.dataset?.time || timeSlot,
+          durationMin,
+          serviceName: svc.title,
+          customerName: name,
+          customerEmail: email,
+          customerPhone: phone,
+          promoCode: promo,
+          notes,
+          source: 'web'
+        })
+      });
+      if (calRes.ok) {
+        const calData = await calRes.json();
+        if (calData?.ok) {
+          gcalSynced = calData.syncedToGoogleWorkspace === true;
+          if (calData.provider?.name) assignedBarberName = calData.provider.name;
+        }
+      }
+    } catch (_) {}
 
     const record = {
       id: `appt_${Date.now()}`,
@@ -266,14 +324,16 @@ export async function initContactPage() {
       serviceId: svc.id,
       serviceTitle: svc.title,
       barberId: barber.id,
-      barberName: barber.name,
+      barberName: assignedBarberName,
       date,
       timeSlot,
       promoCode: promo,
       regularPrice: svc.price,
       finalPrice,
       notes,
-      paymentStatus: discount > 0 ? 'Confirmed (SAVE5 Applied • Stripe Ready)' : 'Confirmed (Pay In-Shop • Stripe Ready)',
+      paymentStatus: gcalSynced
+        ? (discount > 0 ? 'Google Calendar Synced (SAVE5 Applied)' : 'Google Calendar Synced')
+        : (discount > 0 ? 'Confirmed (SAVE5 Applied)' : 'Confirmed (Pay In-Shop)'),
       createdAt: new Date().toISOString()
     };
 
@@ -287,7 +347,7 @@ export async function initContactPage() {
         lastAppointment: record
       });
       renderSavedReservations();
-      toast.success(`Chair confirmed with ${barber.name} on ${date} at ${timeSlot} ($${finalPrice}${discount ? ' with SAVE5' : ''})!`);
+      toast.success(`Chair confirmed with ${assignedBarberName} on ${date} at ${timeSlot} ($${finalPrice}${discount ? ' with SAVE5' : ''})${gcalSynced ? ' — synced to Google Calendar!' : '!'}`);
       apptForm.reset();
       if (promoInput) promoInput.value = 'SAVE5';
       if (dateInput) dateInput.value = defaultIso;

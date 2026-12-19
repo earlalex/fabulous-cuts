@@ -47,7 +47,6 @@ const HEAD_INJECT_HTML = `
   <meta property="og:description" content="Precision fades, straight-razor grooming, The Fabulous Comedy Experience every Friday 7 PM - 10 PM, and 9-TV in-shop advertising at 20701 N. Scottsdale Rd, Suite 103C." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%230E1012'/><text x='50%' y='66%' font-size='56' text-anchor='middle' fill='%23C89B3C'>💈</text></svg>" />
 `;
 
 try {

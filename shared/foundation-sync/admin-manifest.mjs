@@ -10,7 +10,7 @@
  * "Sync Core <-> Studio" in Foundation Manager) to propagate updates in both directions.
  */
 
-export const SYNC_SCHEMA_VERSION = '2.2.0';
+export const SYNC_SCHEMA_VERSION = '2.3.0';
 
 /**
  * Canonical Admin Command Center modules.
@@ -42,7 +42,7 @@ export const ADMIN_MODULES = [
   { id: 'chatbot', label: 'AI Copilot', icon: '🤖', group: 'Growth & Marketing', path: '/admin#tab=chatbot', featureFlag: 'chatWidget', editorForbidden: false },
   { id: 'plugins', label: 'Extensions & Modules', icon: '🧩', group: 'Growth & Marketing', path: '/admin#tab=plugins', editorForbidden: true },
 
-  { id: 'seo', label: 'SEO Telemetry', icon: '📈', group: 'Platform Operations', path: '/admin#tab=seo', editorForbidden: true },
+  { id: 'seo', label: 'SEO & Site Analytics', icon: '📈', group: 'Platform Operations', path: '/admin#tab=seo', editorForbidden: true },
   { id: 'performance', label: 'Performance Audits', icon: '⚡', group: 'Platform Operations', path: '/admin#tab=performance', editorForbidden: false },
   { id: 'security', label: 'Security Scanner', icon: '🛡️', group: 'Platform Operations', path: '/admin#tab=security', featureFlag: 'securityScanners', editorForbidden: true },
 ];

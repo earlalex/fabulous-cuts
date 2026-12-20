@@ -178,9 +178,10 @@
   function mountSiteBootLoader() {
     if (typeof document === 'undefined' || document.getElementById('site-boot-loader')) return;
 
-    const startedAt = Date.now();
-    const MIN_DISPLAY_MS = 220;
-    const MAX_WAIT_MS = 3800;
+    const BOOT_MIN_DISPLAY_MS = 220;
+    const NAV_MIN_DISPLAY_MS = 160;
+    const BOOT_MAX_WAIT_MS = 5500;
+    const NAV_MAX_WAIT_MS = 3200;
 
     document.documentElement.classList.add('site-booting');
     document.documentElement.setAttribute('aria-busy', 'true');
@@ -188,13 +189,17 @@
     const styleEl = document.createElement('style');
     styleEl.id = 'site-boot-loader-style';
     styleEl.textContent = `
-      html.site-booting {
+      html.site-booting, html.site-transitioning {
         background: #0e1012 !important;
         overflow: hidden !important;
       }
       html.site-booting > body {
         opacity: 0 !important;
         pointer-events: none !important;
+      }
+      html.site-transitioning #app {
+        opacity: 0 !important;
+        transition: none !important;
       }
       #site-boot-loader {
         position: fixed;
@@ -212,7 +217,10 @@
         text-align: center;
         opacity: 1;
         visibility: visible;
-        transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
+        transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
+      }
+      #site-boot-loader.is-instant {
+        transition: none !important;
       }
       #site-boot-loader.is-dismissed {
         opacity: 0;
@@ -290,112 +298,62 @@
     `;
     document.documentElement.appendChild(loader);
 
-    let dismissed = false;
-    let routeReady = false;
-    let routeReadyTimer = null;
-    let appObserver = null;
+    let activeToken = 1;
+    let shownAt = Date.now();
+    let isBootCycle = true;
+    let failsafeTimer = null;
 
-    const waitForWindowLoad = () =>
-      document.readyState === 'complete'
-        ? Promise.resolve()
-        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
-
-    const waitForFonts = () =>
-      document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
-
-    const waitForVisibleImages = () => {
-      const imgs = Array.from(document.querySelectorAll('#global-header img, #app img, #global-footer img'));
-      const vh = window.innerHeight || 900;
-      const critical = imgs.filter((img) => {
-        if (!img.getAttribute('src')) return false;
-        const loadingAttr = (img.getAttribute('loading') || '').toLowerCase();
-        if (loadingAttr !== 'lazy') return true;
-        try {
-          const rect = img.getBoundingClientRect();
-          return rect.height > 0 && rect.top < vh * 1.25;
-        } catch (_) {
-          return false;
-        }
-      });
-      if (critical.length === 0) return Promise.resolve();
-      return Promise.all(
-        critical.map((img) => {
-          if (img.complete) {
-            return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
-          }
-          return new Promise((resolve) => {
-            const done = () => {
-              img.removeEventListener('load', done);
-              img.removeEventListener('error', done);
-              resolve();
-            };
-            img.addEventListener('load', done, { once: true });
-            img.addEventListener('error', done, { once: true });
-          });
-        })
-      );
-    };
-
-    const dismissLoader = () => {
-      if (dismissed) return;
-      dismissed = true;
+    const armFailsafe = (token, ms) => {
       clearTimeout(failsafeTimer);
-      if (routeReadyTimer) clearTimeout(routeReadyTimer);
-      if (appObserver) {
-        appObserver.disconnect();
-        appObserver = null;
-      }
-      document.documentElement.classList.remove('site-booting');
-      document.documentElement.removeAttribute('aria-busy');
-      requestAnimationFrame(() => {
-        loader.classList.add('is-dismissed');
-        setTimeout(() => {
-          loader.remove();
-          styleEl.remove();
-        }, 420);
-      });
+      failsafeTimer = setTimeout(() => {
+        if (token === activeToken) hide({ token, force: true });
+      }, ms);
     };
 
-    const finishAfterAssets = () => {
-      if (dismissed || routeReady) return;
-      routeReady = true;
-      routeReadyTimer = setTimeout(() => {
-        Promise.all([waitForWindowLoad(), waitForFonts(), waitForVisibleImages()])
-          .then(() => {
-            const remaining = Math.max(0, MIN_DISPLAY_MS - (Date.now() - startedAt));
-            setTimeout(() => {
-              requestAnimationFrame(() => requestAnimationFrame(dismissLoader));
-            }, remaining);
-          })
-          .catch(dismissLoader);
-      }, 60);
+    const show = ({ instant = true, maxWaitMs = NAV_MAX_WAIT_MS } = {}) => {
+      activeToken += 1;
+      const myToken = activeToken;
+      shownAt = Date.now();
+      isBootCycle = false;
+      document.documentElement.classList.add('site-transitioning');
+      document.documentElement.setAttribute('aria-busy', 'true');
+      if (instant) loader.classList.add('is-instant');
+      loader.classList.remove('is-dismissed');
+      if (instant) {
+        void loader.offsetWidth;
+        loader.classList.remove('is-instant');
+      }
+      armFailsafe(myToken, maxWaitMs);
+      return myToken;
     };
 
-    window.addEventListener('pageLoaded', finishAfterAssets, { once: true });
-
-    const watchSetupWizard = () => {
-      const app = document.getElementById('app');
-      if (!app) return;
-      if (app.querySelector('master-setup-wizard, .no-js-banner')) {
-        finishAfterAssets();
-        return;
-      }
-      if (typeof MutationObserver !== 'undefined') {
-        appObserver = new MutationObserver(() => {
-          if (app.querySelector('master-setup-wizard, .no-js-banner')) {
-            finishAfterAssets();
-          }
+    const hide = ({ token = null, minDisplayMs = null, force = false } = {}) => {
+      if (token !== null && token !== activeToken && !force) return;
+      clearTimeout(failsafeTimer);
+      const minMs = minDisplayMs ?? (isBootCycle ? BOOT_MIN_DISPLAY_MS : NAV_MIN_DISPLAY_MS);
+      const wait = force ? 0 : Math.max(0, minMs - (Date.now() - shownAt));
+      const myToken = activeToken;
+      isBootCycle = false;
+      setTimeout(() => {
+        if (myToken !== activeToken && !force) return;
+        document.documentElement.classList.remove('site-booting', 'site-transitioning');
+        document.documentElement.removeAttribute('aria-busy');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (myToken === activeToken || force) {
+              loader.classList.add('is-dismissed');
+            }
+          });
         });
-        appObserver.observe(app, { childList: true, subtree: true });
-      }
+      }, wait);
     };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', watchSetupWizard, { once: true });
-    } else {
-      watchSetupWizard();
-    }
+    window.__FOUNDATION_LOADER__ = {
+      show,
+      hide,
+      getActiveToken: () => activeToken,
+    };
 
-    const failsafeTimer = setTimeout(dismissLoader, MAX_WAIT_MS);
+    armFailsafe(activeToken, BOOT_MAX_WAIT_MS);
   }
 })();

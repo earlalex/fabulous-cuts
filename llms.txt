@@ -1,0 +1,8 @@
+# Fabulous Cuts — Scottsdale Barbershop & Friday Night Comedy Lounge
+> Precision fades, straight-razor grooming, The Fabulous Comedy Experience every Friday night (7 PM–10 PM), and 9-TV in-shop local advertising in North Scottsdale, Arizona.
+
+- **Location**: 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255
+- **Services**: Precision fades, beard sculpting, hot-towel straight-razor shaves, online booking (Promo code SAVE5 for $5 off)
+- **Live Events**: The Fabulous Comedy Experience — every Friday 7 PM–10 PM: https://fabulous-cuts-scottsdale.pages.dev/events
+- **Local Advertising**: 9-TV in-shop screen sponsorships for Scottsdale businesses: https://fabulous-cuts-scottsdale.pages.dev/advertise
+- **Powered by**: Foundation Framework & Black Sage LLC (https://blacksage.one/)

@@ -43,10 +43,34 @@ if (!IS_CI && fs.existsSync(path.join(localCore, 'scripts', 'assemble-site.mjs')
 
 const HEAD_INJECT_HTML = `
   <meta name="description" content="Crafting Timeless Hair Designs Just for You. Precision fades, straight-razor grooming, live Friday night comedy (7 PM - 10 PM), and 9-TV local advertising in North Scottsdale. Book online &amp; save $5 (Code: SAVE5)." />
+  <link rel="canonical" href="https://fabulous-cuts-scottsdale.pages.dev/" />
   <meta property="og:title" content="Fabulous Cuts — Scottsdale Barbershop &amp; Friday Night Comedy Lounge" />
   <meta property="og:description" content="Precision fades, straight-razor grooming, The Fabulous Comedy Experience every Friday 7 PM - 10 PM, and 9-TV in-shop advertising at 20701 N. Scottsdale Rd, Suite 103C." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fabulous-cuts-scottsdale.pages.dev/" />
   <meta property="og:image" content="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&amp;fit=crop&amp;w=1200&amp;q=80" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Fabulous Cuts — Scottsdale Barbershop &amp; Friday Night Comedy Lounge" />
+  <meta name="twitter:description" content="Precision fades, straight-razor grooming, Friday Night Comedy (7–10 PM), and 9-TV local advertising in North Scottsdale, AZ." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BarberShop",
+    "name": "Fabulous Cuts",
+    "url": "https://fabulous-cuts-scottsdale.pages.dev/",
+    "image": "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1200&q=80",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "20701 N. Scottsdale Rd, Suite 103C",
+      "addressLocality": "Scottsdale",
+      "addressRegion": "AZ",
+      "postalCode": "85255",
+      "addressCountry": "US"
+    },
+    "priceRange": "$$",
+    "description": "North Scottsdale barbershop offering precision fades, straight-razor grooming, live Friday Night Comedy (7 PM–10 PM), and 9-TV local business advertising."
+  }
+  </script>
 `;
 
 try {

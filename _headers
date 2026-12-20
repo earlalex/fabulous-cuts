@@ -1,6 +1,21 @@
 /llms.txt
   Content-Type: text/markdown; charset=utf-8
 
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/site/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pages/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/components/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/core/*
+  Cache-Control: public, max-age=0, must-revalidate
+
 /*
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Cross-Origin-Embedder-Policy: unsafe-none

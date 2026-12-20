@@ -165,7 +165,237 @@
       localStorage.setItem('foundation_config', JSON.stringify(merged));
       localStorage.setItem(SEED_KEY, 'true');
     }
+
+    // Mount synchronous pre-paint branded loading screen so Foundation Core never flashes before assets load
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('fresh') !== '1') {
+      mountSiteBootLoader();
+    }
   } catch (err) {
     console.warn('[Fabulous Cuts Preload]: Hydrator warning:', err);
+  }
+
+  function mountSiteBootLoader() {
+    if (typeof document === 'undefined' || document.getElementById('site-boot-loader')) return;
+
+    const startedAt = Date.now();
+    const MIN_DISPLAY_MS = 220;
+    const MAX_WAIT_MS = 3800;
+
+    document.documentElement.classList.add('site-booting');
+    document.documentElement.setAttribute('aria-busy', 'true');
+
+    const styleEl = document.createElement('style');
+    styleEl.id = 'site-boot-loader-style';
+    styleEl.textContent = `
+      html.site-booting {
+        background: #0e1012 !important;
+        overflow: hidden !important;
+      }
+      html.site-booting > body {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      #site-boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.05rem;
+        padding: 2rem;
+        background: radial-gradient(circle at 50% 42%, #1b1812 0%, #121519 52%, #0e1012 100%);
+        color: #f4f4f6;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
+      }
+      #site-boot-loader.is-dismissed {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #site-boot-loader .sbl-crest {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(200, 155, 60, 0.65);
+        background: rgba(200, 155, 60, 0.08);
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #e0b454;
+        box-shadow: 0 0 32px rgba(200, 155, 60, 0.18);
+      }
+      #site-boot-loader .sbl-title {
+        font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #f4f4f6;
+        margin: 0;
+      }
+      #site-boot-loader .sbl-tagline {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #c89b3c;
+        margin: 0;
+      }
+      #site-boot-loader .sbl-track {
+        width: min(200px, 56vw);
+        height: 2px;
+        border-radius: 999px;
+        background: rgba(244, 244, 246, 0.12);
+        overflow: hidden;
+        position: relative;
+        margin-top: 0.25rem;
+      }
+      #site-boot-loader .sbl-bar {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 44%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, #c89b3c, #e0b454, transparent);
+        animation: sbl-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes sbl-sweep {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(250%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #site-boot-loader { transition: opacity 0.15s ease, visibility 0.15s ease; }
+        #site-boot-loader .sbl-bar { animation: none; width: 100%; background: #c89b3c; opacity: 0.8; }
+      }
+    `;
+    (document.head || document.documentElement).appendChild(styleEl);
+
+    const loader = document.createElement('div');
+    loader.id = 'site-boot-loader';
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-live', 'polite');
+    loader.setAttribute('aria-label', 'Loading Fabulous Cuts Scottsdale');
+    loader.innerHTML = `
+      <div class="sbl-crest" aria-hidden="true">FC</div>
+      <div class="sbl-title">Fabulous Cuts</div>
+      <p class="sbl-tagline">North Scottsdale · Barbershop &amp; Comedy Lounge</p>
+      <div class="sbl-track" aria-hidden="true"><div class="sbl-bar"></div></div>
+    `;
+    document.documentElement.appendChild(loader);
+
+    let dismissed = false;
+    let routeReady = false;
+    let routeReadyTimer = null;
+    let appObserver = null;
+
+    const waitForWindowLoad = () =>
+      document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+
+    const waitForFonts = () =>
+      document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+
+    const waitForVisibleImages = () => {
+      const imgs = Array.from(document.querySelectorAll('#global-header img, #app img, #global-footer img'));
+      const vh = window.innerHeight || 900;
+      const critical = imgs.filter((img) => {
+        if (!img.getAttribute('src')) return false;
+        const loadingAttr = (img.getAttribute('loading') || '').toLowerCase();
+        if (loadingAttr !== 'lazy') return true;
+        try {
+          const rect = img.getBoundingClientRect();
+          return rect.height > 0 && rect.top < vh * 1.25;
+        } catch (_) {
+          return false;
+        }
+      });
+      if (critical.length === 0) return Promise.resolve();
+      return Promise.all(
+        critical.map((img) => {
+          if (img.complete) {
+            return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+          }
+          return new Promise((resolve) => {
+            const done = () => {
+              img.removeEventListener('load', done);
+              img.removeEventListener('error', done);
+              resolve();
+            };
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+          });
+        })
+      );
+    };
+
+    const dismissLoader = () => {
+      if (dismissed) return;
+      dismissed = true;
+      clearTimeout(failsafeTimer);
+      if (routeReadyTimer) clearTimeout(routeReadyTimer);
+      if (appObserver) {
+        appObserver.disconnect();
+        appObserver = null;
+      }
+      document.documentElement.classList.remove('site-booting');
+      document.documentElement.removeAttribute('aria-busy');
+      requestAnimationFrame(() => {
+        loader.classList.add('is-dismissed');
+        setTimeout(() => {
+          loader.remove();
+          styleEl.remove();
+        }, 420);
+      });
+    };
+
+    const finishAfterAssets = () => {
+      if (dismissed || routeReady) return;
+      routeReady = true;
+      routeReadyTimer = setTimeout(() => {
+        Promise.all([waitForWindowLoad(), waitForFonts(), waitForVisibleImages()])
+          .then(() => {
+            const remaining = Math.max(0, MIN_DISPLAY_MS - (Date.now() - startedAt));
+            setTimeout(() => {
+              requestAnimationFrame(() => requestAnimationFrame(dismissLoader));
+            }, remaining);
+          })
+          .catch(dismissLoader);
+      }, 60);
+    };
+
+    window.addEventListener('pageLoaded', finishAfterAssets, { once: true });
+
+    const watchSetupWizard = () => {
+      const app = document.getElementById('app');
+      if (!app) return;
+      if (app.querySelector('master-setup-wizard, .no-js-banner')) {
+        finishAfterAssets();
+        return;
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        appObserver = new MutationObserver(() => {
+          if (app.querySelector('master-setup-wizard, .no-js-banner')) {
+            finishAfterAssets();
+          }
+        });
+        appObserver.observe(app, { childList: true, subtree: true });
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', watchSetupWizard, { once: true });
+    } else {
+      watchSetupWizard();
+    }
+
+    const failsafeTimer = setTimeout(dismissLoader, MAX_WAIT_MS);
   }
 })();

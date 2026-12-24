@@ -31,15 +31,15 @@ export async function initHomePage() {
           </div>
           <h3 style="font-size: 1.2rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.5rem 0;">${escapeHTML(svc.title)}</h3>
           <p style="font-size: 0.9rem; color: #A0A8B4; line-height: 1.6; margin: 0 0 1rem 0;">${escapeHTML(svc.description)}</p>
-          <ul style="list-style: none; padding: 0; margin: 0 0 1.25rem 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; color: #D5DAE2;">
-            ${svc.highlights.map(h => `<li><span style="color: #C89B3C; font-weight: 900;">▸</span> ${escapeHTML(h)}</li>`).join('')}
+          <ul style="list-style: none; padding: 0; margin: 0 0 1.25rem 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; color: #E2E2E8;">
+            ${svc.highlights.map(h => `<li><span style="color: #E63946; font-weight: 900;">▸</span> ${escapeHTML(h)}</li>`).join('')}
           </ul>
         </div>
-        <div style="border-top: 1px solid #1F242A; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <div style="border-top: 1px solid #24242B; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
           <div>
-            <span style="font-size: 1.35rem; font-weight: 900; color: #E0B454;">$${svc.onlinePrice}</span>
-            <span style="font-size: 0.8rem; color: #A0A8B4; text-decoration: line-through; margin-left: 0.35rem;">$${svc.price}</span>
-            <div style="font-size: 0.7rem; color: #C89B3C; font-weight: 700; text-transform: uppercase;">With Code SAVE5</div>
+            <span style="font-size: 1.35rem; font-weight: 900; color: #FF6B74;">$${svc.onlinePrice}</span>
+            <span style="font-size: 0.8rem; color: #A8A8B3; text-decoration: line-through; margin-left: 0.35rem;">$${svc.price}</span>
+            <div style="font-size: 0.7rem; color: #D4D4DC; font-weight: 700; text-transform: uppercase;">With Code SAVE5</div>
           </div>
           <button type="button" class="fc-btn fc-btn-brass fc-book-service-btn" data-service-id="${escapeHTML(svc.id)}" style="padding: 0.65rem 1rem; font-size: 0.75rem;">
             Book Now — Save $5
@@ -106,13 +106,13 @@ export async function initHomePage() {
           <span class="fc-badge ${idx === 2 ? 'fc-badge-cognac' : ''}" style="margin-bottom: 0.75rem;">${escapeHTML(pkg.tier)}</span>
           <h3 style="font-size: 1.2rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.35rem 0;">${escapeHTML(pkg.name)}</h3>
           <div style="margin: 0.75rem 0 1rem 0;">
-            <span style="font-size: 2rem; font-weight: 900; color: #E0B454;">$${pkg.price}</span>
-            <span style="font-size: 0.85rem; color: #A0A8B4;">${escapeHTML(pkg.billingLabel)}</span>
-            <div style="font-size: 0.75rem; color: #C89B3C; font-weight: 700; text-transform: uppercase; margin-top: 2px;">${escapeHTML(pkg.durationLabel)}</div>
+            <span style="font-size: 2rem; font-weight: 900; color: #FF6B74;">$${pkg.price}</span>
+            <span style="font-size: 0.85rem; color: #A8A8B3;">${escapeHTML(pkg.billingLabel)}</span>
+            <div style="font-size: 0.75rem; color: #D4D4DC; font-weight: 700; text-transform: uppercase; margin-top: 2px;">${escapeHTML(pkg.durationLabel)}</div>
           </div>
-          <p style="font-size: 0.88rem; color: #A0A8B4; line-height: 1.55; margin: 0 0 1rem 0;">${escapeHTML(pkg.description)}</p>
-          <ul style="list-style: none; padding: 0; margin: 0 0 1.25rem 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.82rem; color: #D5DAE2;">
-            ${pkg.features.map(f => `<li><span style="color: #C89B3C;">✓</span> ${escapeHTML(f)}</li>`).join('')}
+          <p style="font-size: 0.88rem; color: #A8A8B3; line-height: 1.55; margin: 0 0 1rem 0;">${escapeHTML(pkg.description)}</p>
+          <ul style="list-style: none; padding: 0; margin: 0 0 1.25rem 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.82rem; color: #E2E2E8;">
+            ${pkg.features.map(f => `<li><span style="color: #E63946;">✓</span> ${escapeHTML(f)}</li>`).join('')}
           </ul>
         </div>
         <div style="display: flex; flex-direction: column; gap: 0.5rem;">

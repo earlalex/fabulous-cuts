@@ -46,7 +46,7 @@ Captive 30–60 minute chair dwell time across **9 HD in-shop screens**, integra
 
 This repository contains **zero forks of Foundation Core**. At build time, `build.mjs` fetches `earlalex/foundation` (or reads a sibling `../foundation-main` directory in local dev) and invokes `assembleSite()` to layer Fabulous Cuts' custom theme, pages, components, and metadata into `./dist`:
 
-- **Obsidian & Brass Visual System:** Deep obsidian (`#0E1012` / `#16191D`) paired with burnished brass (`#C89B3C` / `#E0B454`) pre-hydrated synchronously via `site/preload.js` and registered in Foundation's Theme Studio via `site/site.js`.
+- **Obsidian & Crimson Visual System:** Deep carbon obsidian (`#0B0B0D` / `#141418`) paired with classic barbershop crimson red (`#C81E2B` / `#E63946`), oxblood burgundy (`#7F1D1D`), and brushed steel (`#D4D4DC`), pre-hydrated synchronously via `site/preload.js` and registered in Foundation's Theme Studio via `site/site.js`.
 - **Instant-Render Seeding:** `site/seedFabulousCuts.js` populates services, upcoming Friday events, video channels, grooming products, gallery lookbook, reviews, blog, and podcast entries on first boot (append `?fresh=1` to bypass and test a clean-slate reset).
 - **Protected i18n Nouns:** Preserves `"Fabulous Cuts"`, `"The Fabulous Comedy Experience"`, `"The Fabulous Experience"`, `"North Scottsdale"`, and `"SAVE5"` across all 6 bundled locales (`en`, `es`, `fr`, `de`, `ja`, `zh`).
 
@@ -62,10 +62,10 @@ fabulous-cuts/
 ├── _headers / _redirects              # Security headers & SPA routing rules
 ├── llms.txt / robots.txt / sitemap.xml
 ├── site/
-│   ├── preload.js                     # Synchronous pre-boot Obsidian & Brass theme, AI concierge, calendar & Yodeck config
+│   ├── preload.js                     # Synchronous pre-boot Obsidian & Crimson theme, AI concierge, calendar & Yodeck config
 │   ├── site.js                        # Overlay hooks (Theme Studio preset, 8.05% Scottsdale tax, i18n protected terms)
 │   ├── seedFabulousCuts.js            # Services, barbers, 9-TV ad tiers, dynamic Friday comedy events, shop & media seed
-│   ├── theme.css                      # Custom Obsidian & Brass layout/card/button styles
+│   ├── theme.css                      # Custom Obsidian & Crimson layout/card/button styles
 │   └── favicon.* / apple-touch-icon.png
 ├── pages/                             # Bespoke page overrides overlaid onto Foundation Core
 │   ├── home/                          # Services grid, Friday comedy quick-tickets, video preview & 9-TV packages

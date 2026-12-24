@@ -462,7 +462,7 @@ export function buildFabulousCutsContentSeed() {
       type: 'product',
       id: 'prod-fabulous-lounge-tee',
       title: 'Fabulous Cuts Heavyweight Obsidian Tee',
-      description: '260GSM combed cotton tee in deep obsidian with burnished brass chest crest. Built for the barbershop floor and Friday comedy nights.',
+      description: '260GSM combed cotton tee in deep obsidian with crimson red chest crest. Built for the barbershop floor and Friday comedy nights.',
       longFormText: ['Available for instant in-shop pickup at 20701 N. Scottsdale Rd or direct shipping.'],
       category: 'Apparel',
       pricing: { basePrice: 3400, currency: 'USD', paymentType: 'full_upfront' },
@@ -643,7 +643,7 @@ export function buildFabulousCutsContentSeed() {
 export function seedFabulousCuts(configManager) {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
 
-  const SEED_VERSION = 'fabulous-cuts-scottsdale-v1';
+  const SEED_VERSION = 'fabulous-cuts-scottsdale-v2-crimson';
 
   // Ensure site renders immediately on boot (bypassing Setup Wizard unless explicitly reset via ?fresh=1)
   const params = new URLSearchParams(window.location.search || '');

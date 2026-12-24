@@ -105,7 +105,7 @@ export async function initShopPage() {
     const renderStars = (rating = 4.8) => {
       const fullStars = Math.floor(rating);
       const emptyStars = 5 - fullStars;
-      return `<span style="color: #ecc94b; letter-spacing: 1px;">` + '★'.repeat(fullStars) + '☆'.repeat(emptyStars) + `</span><span style="font-size: 0.8rem; color: #718096; margin-left: 6px; font-weight: bold;">${rating}</span>`;
+      return `<span style="color: #FF5A65; letter-spacing: 1px;">` + '★'.repeat(fullStars) + '☆'.repeat(emptyStars) + `</span><span style="font-size: 0.8rem; color: #A8A8B3; margin-left: 6px; font-weight: bold;">${rating}</span>`;
     };
 
     const filterAndRenderCatalog = () => {
@@ -212,7 +212,7 @@ export async function initShopPage() {
 
         const tagsHtml = tags.map(t => {
           const safeTag = escapeHTML(t);
-          return `<a href="/tag/${safeTag}" style="background: #e6fffa; color: #319795; font-size: 0.72rem; font-weight: bold; text-decoration: none; padding: 2px 6px; border-radius: 4px;" class="tag-chip">🏷️ ${safeTag}</a>`;
+          return `<a href="/tag/${safeTag}" style="background: rgba(212, 212, 220, 0.1); color: #D4D4DC; border: 1px solid rgba(212, 212, 220, 0.22); font-size: 0.72rem; font-weight: bold; text-decoration: none; padding: 2px 6px; border-radius: 4px;" class="tag-chip">🏷️ ${safeTag}</a>`;
         }).join(' ');
 
         // Determine stock availability badge details gracefully
@@ -231,22 +231,22 @@ export async function initShopPage() {
           isLowStock = stockQty <= 5;
         }
 
-        let alertBadge = `<span style="color:#38a169; font-size:0.75rem; font-weight:bold;">🟢 In Stock</span>`;
+        let alertBadge = `<span style="color:#34D399; font-size:0.75rem; font-weight:bold;">🟢 In Stock</span>`;
         if (isTracked) {
           if (stockQty <= 0) {
-            alertBadge = `<span style="background:#fed7d7; color:#9b2c2c; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; border:1px solid #feb2b2; display:inline-block;">❌ Sold Out</span>`;
+            alertBadge = `<span style="background:rgba(200,30,43,0.22); color:#FCA5A5; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; border:1px solid rgba(200,30,43,0.45); display:inline-block;">❌ Sold Out</span>`;
           } else if (isLowStock) {
-            alertBadge = `<span style="background:#fff5f5; color:#e53e3e; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; border:1px solid #fed7d7; display:inline-block;">⚠️ Low Stock: ${stockQty} left!</span>`;
+            alertBadge = `<span style="background:rgba(200,30,43,0.16); color:#FF858D; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; border:1px solid rgba(200,30,43,0.4); display:inline-block;">⚠️ Low Stock: ${stockQty} left!</span>`;
           }
         } else {
-          alertBadge = `<span style="background:#e2e8f0; color:#4a5568; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; display:inline-block;">✓ Unlimited Digital</span>`;
+          alertBadge = `<span style="background:rgba(212,212,220,0.12); color:#D4D4DC; font-size:0.75rem; font-weight:bold; padding:4px 8px; border-radius:4px; display:inline-block;">✓ Instant Digital</span>`;
         }
 
         return `
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--theme-color-border, #e2e8f0); border-radius: 8px; overflow: hidden; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transition: transform 0.2s, box-shadow 0.2s; height: 100%;">
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--theme-color-border, #24242B); border-radius: 4px; overflow: hidden; background: var(--theme-color-surface, #141418); box-shadow: 0 4px 12px rgba(0,0,0,0.28); transition: transform 0.2s, box-shadow 0.2s; height: 100%;">
 
             <!-- Product Thumbnail Image with lazyLoader scan formatting -->
-            <div style="position: relative; padding-bottom: 60%; height: 0; background: #f7fafc; overflow: hidden; border-bottom: 1px solid #edf2f7;">
+            <div style="position: relative; padding-bottom: 60%; height: 0; background: #0B0B0D; overflow: hidden; border-bottom: 1px solid #24242B;">
               <img data-src="${imgUrl}" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
                    alt="${title}"
                    class="lazy-product-img"
@@ -255,36 +255,36 @@ export async function initShopPage() {
 
             <div style="padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <span style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: var(--theme-color-primary, #2b6cb0); letter-spacing: 0.5px; background: #ebf8ff; padding: 2px 8px; border-radius: 12px;">
+                <span style="font-size: 0.7rem; text-transform: uppercase; font-weight: 800; color: #FF858D; letter-spacing: 0.5px; background: rgba(200, 30, 43, 0.16); border: 1px solid rgba(200, 30, 43, 0.4); padding: 2px 8px; border-radius: 3px;">
                   ${category}
                 </span>
                 <div>${alertBadge}</div>
               </div>
 
-              <h3 style="margin: 0 0 0.5rem 0; font-size: 1.15rem; font-weight: 800; color: var(--theme-color-text-primary, #1a202c); line-height: 1.3;">${title}</h3>
+              <h3 style="margin: 0 0 0.5rem 0; font-size: 1.15rem; font-weight: 800; color: var(--theme-color-text-primary, #F8F7F4); line-height: 1.3;">${title}</h3>
 
               <!-- Star Ratings -->
               <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
                 ${renderStars(rating)}
               </div>
 
-              <p style="margin: 0 0 1.25rem 0; font-size: 0.88rem; color: var(--theme-color-text-secondary, #4a5568); line-height: 1.5; min-height: 2.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;">
+              <p style="margin: 0 0 1.25rem 0; font-size: 0.88rem; color: var(--theme-color-text-secondary, #A8A8B3); line-height: 1.5; min-height: 2.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;">
                 ${description}
               </p>
 
               <div style="margin-top: auto;">
                 <div style="display: flex; gap: 0.25rem; flex-wrap: wrap; margin-bottom: 1rem;">${tagsHtml}</div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7; padding-top: 1rem; flex-wrap: wrap; gap: 0.5rem;">
-                  <span style="font-size: 1.4rem; font-weight: 900; color: var(--theme-color-text-primary, #1a202c);">$${price.toFixed(2)}</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #24242B; padding-top: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                  <span style="font-size: 1.4rem; font-weight: 900; color: #FF6B74;">$${price.toFixed(2)}</span>
 
                   <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 0.5rem;">
                     <button class="btn-primary btn-add-product-cart" data-id="${id}" data-price="${price}" data-name="${title}" data-stripe-price-id="${stripePriceId}"
-                            style="flex: 1; padding: 10px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 6px; background: var(--theme-color-primary, #2b6cb0); color: white; border: none; cursor: pointer; transition: background 0.2s;">
-                      [ Add to Cart ]
+                            style="flex: 1; padding: 10px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; background: var(--theme-color-primary, #C81E2B); color: #FFFFFF; border: none; cursor: pointer; transition: background 0.2s;">
+                      Add to Cart
                     </button>
                     <button class="btn-secondary btn-quick-view" data-id="${id}"
-                            style="padding: 10px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 6px; background: white; color: var(--theme-color-text-secondary, #4a5568); border: 1px solid var(--theme-color-border, #cbd5e1); cursor: pointer; transition: all 0.2s; white-space: nowrap;">
+                            style="padding: 10px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 4px; background: transparent; color: #F8F7F4; border: 1px solid rgba(212, 212, 220, 0.38); cursor: pointer; transition: all 0.2s; white-space: nowrap;">
                       Quick View
                     </button>
                   </div>

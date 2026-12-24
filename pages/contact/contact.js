@@ -62,14 +62,14 @@ function renderSavedReservations() {
 
   wrap.style.display = 'block';
   listEl.innerHTML = list.slice(0, 5).map((r) => `
-    <div style="padding: 0.75rem 1rem; background: #0E1012; border: 1px solid rgba(200,155,60,0.35); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+    <div style="padding: 0.75rem 1rem; background: #0B0B0D; border: 1px solid rgba(200,30,43,0.42); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
       <div>
-        <strong style="color: #F4F4F6; display: block; font-size: 0.9rem;">${escapeHTML(r.serviceTitle)} &bull; ${escapeHTML(r.barberName)}</strong>
-        <span style="font-size: 0.8rem; color: #A0A8B4;">📅 ${escapeHTML(r.date)} at ${escapeHTML(r.timeSlot)} ${r.notes ? `• "${escapeHTML(r.notes)}"` : ''}</span>
+        <strong style="color: #F8F7F4; display: block; font-size: 0.9rem;">${escapeHTML(r.serviceTitle)} &bull; ${escapeHTML(r.barberName)}</strong>
+        <span style="font-size: 0.8rem; color: #A8A8B3;">📅 ${escapeHTML(r.date)} at ${escapeHTML(r.timeSlot)} ${r.notes ? `• "${escapeHTML(r.notes)}"` : ''}</span>
       </div>
       <div style="text-align: right;">
-        <strong style="color: #E0B454; font-size: 0.95rem;">$${r.finalPrice}</strong>
-        <span style="display: block; font-size: 0.7rem; color: #C89B3C; font-weight: 700;">${escapeHTML(r.paymentStatus)}</span>
+        <strong style="color: #FF6B74; font-size: 0.95rem;">$${r.finalPrice}</strong>
+        <span style="display: block; font-size: 0.7rem; color: #D4D4DC; font-weight: 700;">${escapeHTML(r.paymentStatus)}</span>
       </div>
     </div>
   `).join('');
@@ -150,7 +150,7 @@ export async function initContactPage() {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
 
       let daysGrid = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
-        .map((d) => `<div style="text-align: center; font-size: 0.72rem; font-weight: 800; color: #C89B3C; padding: 4px 0;">${d}</div>`)
+        .map((d) => `<div style="text-align: center; font-size: 0.72rem; font-weight: 800; color: #FF6B74; padding: 4px 0;">${d}</div>`)
         .join('');
 
       for (let pad = 0; pad < firstDay; pad++) {
@@ -176,9 +176,9 @@ export async function initContactPage() {
               font-size: 0.8rem;
               font-weight: 700;
               border-radius: 3px;
-              border: 1px solid ${isSelected ? '#C89B3C' : (isPast ? 'transparent' : '#262C35')};
-              background: ${isSelected ? '#C89B3C' : (isPast ? 'transparent' : '#16191D')};
-              color: ${isSelected ? '#0E1012' : (isPast ? '#4B525D' : '#F4F4F6')};
+              border: 1px solid ${isSelected ? '#E63946' : (isPast ? 'transparent' : '#2A2A33')};
+              background: ${isSelected ? '#C81E2B' : (isPast ? 'transparent' : '#141418')};
+              color: ${isSelected ? '#FFFFFF' : (isPast ? '#52525E' : '#F8F7F4')};
               cursor: ${isPast ? 'not-allowed' : 'pointer'};
             "
             title="${isFri ? 'Friday Grooming 9 AM – 5 PM (+ Comedy Lounge 7–10 PM)' : 'Available for Booking'}"
@@ -187,8 +187,8 @@ export async function initContactPage() {
       }
 
       monthsHtml.push(`
-        <div style="background: #0E1012; border: 1px solid #1F242A; padding: 1rem; border-radius: 4px;">
-          <div style="text-align: center; font-weight: 800; color: #F4F4F6; margin-bottom: 0.65rem; font-size: 0.9rem; letter-spacing: 0.04em; text-transform: uppercase;">${monthName}</div>
+        <div style="background: #0B0B0D; border: 1px solid #24242B; padding: 1rem; border-radius: 4px;">
+          <div style="text-align: center; font-weight: 800; color: #F8F7F4; margin-bottom: 0.65rem; font-size: 0.9rem; letter-spacing: 0.04em; text-transform: uppercase;">${monthName}</div>
           <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;">${daysGrid}</div>
         </div>
       `);

@@ -1,42 +1,50 @@
-/* site/theme.css — Fabulous Cuts Scottsdale Masculine Obsidian & Brass Design System */
+/* site/theme.css — Fabulous Cuts Scottsdale Masculine Obsidian, Crimson Red & Brushed Steel Design System */
 :root {
-  --color-dark-bg: #0E1012;
-  --color-dark-text: #F4F4F6;
-  --color-light-bg: #16191D;
-  --color-light-text: #F4F4F6;
-  --fc-obsidian: #0E1012;
-  --fc-charcoal: #16191D;
-  --fc-surface-elevated: #1B2026;
-  --fc-border: #1F242A;
-  --fc-border-brass: rgba(200, 155, 60, 0.38);
-  --fc-brass: #C89B3C;
-  --fc-brass-hover: #E0B454;
-  --fc-cognac: #8B4513;
-  --fc-ivory: #F4F4F6;
-  --fc-steel: #A0A8B4;
-  --theme-color-primary: #C89B3C;
-  --theme-color-primary-hover: #E0B454;
-  --theme-color-on-primary: #0E1012;
-  --theme-color-surface: #16191D;
-  --theme-color-background: #0E1012;
-  --theme-color-text-primary: #F4F4F6;
-  --theme-color-text-secondary: #A0A8B4;
-  --theme-color-surface-alt: #121519;
-  --theme-color-border: #1F242A;
-  --theme-color-accent: #8B4513;
-  --theme-color-danger: #D94F4F;
+  --color-dark-bg: #0B0B0D;
+  --color-dark-text: #F8F7F4;
+  --color-light-bg: #141418;
+  --color-light-text: #F8F7F4;
+  --fc-obsidian: #0B0B0D;
+  --fc-charcoal: #141418;
+  --fc-surface-elevated: #1B1B21;
+  --fc-border: #24242B;
+  --fc-border-crimson: rgba(200, 30, 43, 0.42);
+  --fc-border-brass: rgba(200, 30, 43, 0.42);
+  --fc-crimson: #C81E2B;
+  --fc-crimson-hover: #E63946;
+  --fc-crimson-text: #FF6B74;
+  --fc-brass: #C81E2B;
+  --fc-brass-hover: #E63946;
+  --fc-oxblood: #7F1D1D;
+  --fc-oxblood-hover: #991B1B;
+  --fc-cognac: #7F1D1D;
+  --fc-silver: #D4D4DC;
+  --fc-ivory: #F8F7F4;
+  --fc-steel: #A8A8B3;
+  --theme-color-primary: #C81E2B;
+  --theme-color-primary-hover: #E63946;
+  --theme-color-on-primary: #FFFFFF;
+  --theme-color-surface: #141418;
+  --theme-color-background: #0B0B0D;
+  --theme-color-text-primary: #F8F7F4;
+  --theme-color-text-secondary: #A8A8B3;
+  --theme-color-surface-alt: #101014;
+  --theme-color-border: #24242B;
+  --theme-color-accent: #7F1D1D;
+  --theme-color-danger: #F87171;
   --theme-layout-border-radius: 4px;
   --theme-layout-container-max-width: 1240px;
-  --theme-layout-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --shadow-elevation-high: 0 24px 48px rgba(0, 0, 0, 0.65);
+  --theme-layout-box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-elevation-high: 0 24px 48px rgba(0, 0, 0, 0.7);
 }
 /* ============================================================================
    FABULOUS CUTS — MASCULINE ARCHITECTURAL BARBERSHOP DESIGN SYSTEM
-   Obsidian (#0E1012) • Charcoal (#16191D) • Burnished Brass (#C89B3C) • Cognac (#8B4513)
+   Carbon Obsidian (#0B0B0D) • Smoked Charcoal (#141418) • Barbershop Crimson (#C81E2B)
+   Oxblood Burgundy (#7F1D1D) • Brushed Steel (#D4D4DC) • Crisp Ivory (#F8F7F4)
    ============================================================================ */
 body {
-  background-color: var(--theme-color-background, #0E1012);
-  color: var(--theme-color-text-primary, #F4F4F6);
+  background-color: var(--theme-color-background, #0B0B0D);
+  color: var(--theme-color-text-primary, #F8F7F4);
   padding-bottom: 0;
 }
 
@@ -49,7 +57,7 @@ body.has-sticky-player {
 }
 
 :focus-visible {
-  outline: 2px solid #E0B454 !important;
+  outline: 2px solid #E63946 !important;
   outline-offset: 2px;
 }
 
@@ -66,20 +74,20 @@ body.has-sticky-player {
 }
 
 #utility-header {
-  background: #0A0C0E !important;
-  border-bottom: 1px solid #1F242A !important;
-  color: #A0A8B4 !important;
+  background: #08080A !important;
+  border-bottom: 1px solid #24242B !important;
+  color: #A8A8B3 !important;
 }
 
 #main-header {
-  background: rgba(14, 16, 18, 0.94) !important;
+  background: rgba(11, 11, 13, 0.95) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(200, 155, 60, 0.25) !important;
+  border-bottom: 1px solid rgba(200, 30, 43, 0.34) !important;
 }
 
 #main-header .nav-link {
-  color: #D5DAE2 !important;
+  color: #E2E2E8 !important;
   text-transform: uppercase;
   font-size: 0.78rem !important;
   letter-spacing: 0.08em;
@@ -88,20 +96,20 @@ body.has-sticky-player {
 
 #main-header .nav-link:hover,
 #main-header .nav-link.active {
-  color: #C89B3C !important;
-  background: rgba(200, 155, 60, 0.1) !important;
+  color: #FF6B74 !important;
+  background: rgba(200, 30, 43, 0.14) !important;
 }
 
 #nav-auth-btn, #mobile-nav-auth-btn {
-  background: rgba(200, 155, 60, 0.14) !important;
-  color: #E0B454 !important;
-  border: 1px solid rgba(200, 155, 60, 0.45) !important;
+  background: rgba(200, 30, 43, 0.16) !important;
+  color: #FF858D !important;
+  border: 1px solid rgba(200, 30, 43, 0.5) !important;
 }
 
 #nav-admin-link, #mobile-nav-admin-link {
-  background: rgba(139, 69, 19, 0.28) !important;
-  color: #E0B454 !important;
-  border: 1px solid rgba(200, 155, 60, 0.45) !important;
+  background: rgba(127, 29, 29, 0.36) !important;
+  color: #FCA5A5 !important;
+  border: 1px solid rgba(200, 30, 43, 0.5) !important;
 }
 
 /* Sharp Architectural Primitives */
@@ -113,16 +121,16 @@ body.has-sticky-player {
 
 .fc-section {
   padding: clamp(3.75rem, 6.5vw, 5.75rem) 0;
-  border-bottom: 1px solid #1F242A;
+  border-bottom: 1px solid #24242B;
 }
 
 .fc-section-alt {
-  background: #121519;
+  background: #101014;
 }
 
 .fc-divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(200, 155, 60, 0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(200, 30, 43, 0.6), transparent);
   border: none;
   margin: 2rem 0;
 }
@@ -135,7 +143,7 @@ body.has-sticky-player {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  color: #C89B3C;
+  color: #FF6B74;
   margin-bottom: 0.75rem;
 }
 
@@ -143,7 +151,7 @@ body.has-sticky-player {
   content: "";
   width: 24px;
   height: 2px;
-  background: #C89B3C;
+  background: #C81E2B;
   display: inline-block;
 }
 
@@ -152,34 +160,34 @@ body.has-sticky-player {
   font-weight: 900;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: #F4F4F6;
+  color: #F8F7F4;
   margin: 0 0 1rem 0;
 }
 
 .fc-subtitle {
   font-size: 1.05rem;
-  color: #A0A8B4;
+  color: #A8A8B3;
   line-height: 1.65;
   max-width: 680px;
 }
 
 .fc-card {
-  background: #16191D;
-  border: 1px solid #1F242A;
+  background: #141418;
+  border: 1px solid #24242B;
   border-radius: 4px;
   padding: 1.75rem;
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .fc-card:hover {
-  border-color: rgba(200, 155, 60, 0.55);
+  border-color: rgba(200, 30, 43, 0.58);
   transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
 }
 
 .fc-card-featured {
-  border-top: 3px solid #C89B3C;
-  background: linear-gradient(180deg, #1B1F25 0%, #16191D 100%);
+  border-top: 3px solid #C81E2B;
+  background: linear-gradient(180deg, #1C171A 0%, #141418 100%);
 }
 
 .fc-badge {
@@ -190,15 +198,16 @@ body.has-sticky-player {
   letter-spacing: 0.14em;
   padding: 0.28rem 0.65rem;
   border-radius: 2px;
-  background: rgba(200, 155, 60, 0.14);
-  color: #E0B454;
-  border: 1px solid rgba(200, 155, 60, 0.4);
+  background: rgba(200, 30, 43, 0.16);
+  color: #FF858D;
+  border: 1px solid rgba(200, 30, 43, 0.45);
 }
 
-.fc-badge-cognac {
-  background: rgba(139, 69, 19, 0.28);
-  color: #F2C38B;
-  border-color: rgba(200, 155, 60, 0.35);
+.fc-badge-cognac,
+.fc-badge-oxblood {
+  background: rgba(212, 212, 220, 0.1);
+  color: #E4E4EC;
+  border-color: rgba(212, 212, 220, 0.3);
 }
 
 .fc-btn {
@@ -218,48 +227,53 @@ body.has-sticky-player {
   transition: all 0.2s ease;
 }
 
-.fc-btn-brass {
-  background: #C89B3C;
-  color: #0E1012 !important;
-  box-shadow: 0 8px 24px rgba(200, 155, 60, 0.24);
+.fc-btn-brass,
+.fc-btn-crimson {
+  background: #C81E2B;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(200, 30, 43, 0.32);
 }
 
-.fc-btn-brass:hover {
-  background: #E0B454;
+.fc-btn-brass:hover,
+.fc-btn-crimson:hover {
+  background: #E63946;
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(200, 155, 60, 0.34);
+  box-shadow: 0 12px 28px rgba(230, 57, 70, 0.42);
 }
 
 .fc-btn-outline {
   background: transparent;
-  color: #F4F4F6 !important;
-  border-color: rgba(200, 155, 60, 0.55);
+  color: #F8F7F4 !important;
+  border-color: rgba(212, 212, 220, 0.42);
 }
 
 .fc-btn-outline:hover {
-  background: rgba(200, 155, 60, 0.12);
-  border-color: #E0B454;
+  background: rgba(200, 30, 43, 0.14);
+  border-color: #E63946;
+  color: #FFFFFF !important;
 }
 
-.fc-btn-cognac {
-  background: #8B4513;
-  color: #F4F4F6 !important;
-  border-color: rgba(200, 155, 60, 0.35);
+.fc-btn-cognac,
+.fc-btn-oxblood {
+  background: #7F1D1D;
+  color: #F8F7F4 !important;
+  border-color: rgba(230, 57, 70, 0.42);
 }
 
-.fc-btn-cognac:hover {
-  background: #A0522D;
+.fc-btn-cognac:hover,
+.fc-btn-oxblood:hover {
+  background: #991B1B;
 }
 
 .fc-promo-strip {
-  background: linear-gradient(90deg, #8B4513 0%, #5A2D0C 50%, #8B4513 100%);
-  border-top: 1px solid rgba(200, 155, 60, 0.5);
-  border-bottom: 1px solid rgba(200, 155, 60, 0.5);
-  color: #F4F4F6;
+  background: linear-gradient(90deg, #6E1119 0%, #450A0F 50%, #6E1119 100%);
+  border-top: 1px solid rgba(230, 57, 70, 0.5);
+  border-bottom: 1px solid rgba(230, 57, 70, 0.5);
+  color: #F8F7F4;
   padding: 0.85rem 1.25rem;
 }
 
-/* Harmonize Foundation Standard Cards, Forms & Subpages with Obsidian & Brass */
+/* Harmonize Foundation Standard Cards, Forms & Subpages with Obsidian, Crimson & Steel */
 [data-high-contrast="false"] #app .card,
 html:not([data-high-contrast="true"]) #app .card,
 html:not([data-high-contrast="true"]) #app .bento-card,
@@ -267,68 +281,68 @@ html:not([data-high-contrast="true"]) #app .product-card,
 html:not([data-high-contrast="true"]) #app .event-card,
 html:not([data-high-contrast="true"]) #app .video-card,
 html:not([data-high-contrast="true"]) #app .gallery-card {
-  background: #16191D !important;
-  color: #F4F4F6 !important;
-  border: 1px solid #1F242A !important;
+  background: #141418 !important;
+  color: #F8F7F4 !important;
+  border: 1px solid #24242B !important;
   border-radius: 4px !important;
 }
 
 html:not([data-high-contrast="true"]) #app content-card article.card h3,
 html:not([data-high-contrast="true"]) #app content-card article.card h3 a,
 html:not([data-high-contrast="true"]) #current-podcast-title {
-  color: #F4F4F6 !important;
+  color: #F8F7F4 !important;
 }
 
 html:not([data-high-contrast="true"]) #app content-card article.card p {
-  color: #A0A8B4 !important;
+  color: #A8A8B3 !important;
 }
 
 html:not([data-high-contrast="true"]) #app input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
 html:not([data-high-contrast="true"]) #app select,
 html:not([data-high-contrast="true"]) #app textarea,
 html:not([data-high-contrast="true"]) app-footer input[type="email"] {
-  background: #0E1012 !important;
-  color: #F4F4F6 !important;
-  border: 1px solid #2A313B !important;
+  background: #0B0B0D !important;
+  color: #F8F7F4 !important;
+  border: 1px solid #2E2E38 !important;
   border-radius: 3px !important;
 }
 
 html:not([data-high-contrast="true"]) #app .btn-primary {
-  background: #C89B3C !important;
-  color: #0E1012 !important;
+  background: #C81E2B !important;
+  color: #FFFFFF !important;
   font-weight: 800 !important;
   border: none !important;
 }
 
 html:not([data-high-contrast="true"]) #app .btn-primary:hover {
-  background: #E0B454 !important;
+  background: #E63946 !important;
 }
 
 html:not([data-high-contrast="true"]) .shop-filter-btn,
 html:not([data-high-contrast="true"]) video-library .category-pill {
-  background: #16191D !important;
-  color: #D5DAE2 !important;
-  border: 1px solid #2A313B !important;
+  background: #141418 !important;
+  color: #E2E2E8 !important;
+  border: 1px solid #2E2E38 !important;
 }
 
 html:not([data-high-contrast="true"]) .shop-filter-btn.active,
 html:not([data-high-contrast="true"]) video-library .category-pill.active {
-  background: #C89B3C !important;
-  color: #0E1012 !important;
-  border-color: #C89B3C !important;
+  background: #C81E2B !important;
+  color: #FFFFFF !important;
+  border-color: #C81E2B !important;
 }
 
 html:not([data-high-contrast="true"]) video-library .playlist-item:hover,
 html:not([data-high-contrast="true"]) video-library .playlist-item.active {
-  background: rgba(200, 155, 60, 0.16) !important;
-  border: 1px solid rgba(200, 155, 60, 0.4);
+  background: rgba(200, 30, 43, 0.18) !important;
+  border: 1px solid rgba(200, 30, 43, 0.48);
 }
 
 html:not([data-high-contrast="true"]) #global-footer,
 html:not([data-high-contrast="true"]) app-footer {
-  background: #0A0C0E !important;
-  border-top: 1px solid rgba(200, 155, 60, 0.25) !important;
-  color: #F4F4F6 !important;
+  background: #08080A !important;
+  border-top: 1px solid rgba(200, 30, 43, 0.34) !important;
+  color: #F8F7F4 !important;
 }
 
 /* Responsive grid helpers for Fabulous Cuts */

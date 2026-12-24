@@ -1,26 +1,27 @@
 /**
  * site/preload.js — Synchronous Pre-Boot Hydrator for Fabulous Cuts Scottsdale
- * Seeds the Obsidian & Brass barbershop theme, Scottsdale identity, and AI concierge
+ * Seeds the Obsidian & Crimson Red barbershop theme, Scottsdale identity, and AI concierge
  * before Foundation Core boots — zero core edits required.
  */
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v3';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v4_crimson';
 
     const FABULOUS_THEME = {
-      name: 'Fabulous Cuts Obsidian & Brass',
+      name: 'Fabulous Cuts Obsidian & Crimson',
       colors: {
-        primary: '#C89B3C',
-        primaryHover: '#E0B454',
-        surface: '#16191D',
-        surfaceAlt: '#121519',
-        background: '#0E1012',
-        textPrimary: '#F4F4F6',
-        textSecondary: '#A0A8B4',
-        border: '#1F242A',
-        accent: '#8B4513',
-        danger: '#D94F4F'
+        primary: '#C81E2B',
+        primaryHover: '#E63946',
+        onPrimary: '#FFFFFF',
+        surface: '#141418',
+        surfaceAlt: '#101014',
+        background: '#0B0B0D',
+        textPrimary: '#F8F7F4',
+        textSecondary: '#A8A8B3',
+        border: '#24242B',
+        accent: '#7F1D1D',
+        danger: '#F87171'
       },
       typography: {
         fontFamily: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -148,7 +149,13 @@
     document.documentElement.setAttribute('data-foundation-theme', 'fabulous-cuts');
 
     const existingThemeRaw = localStorage.getItem('foundation_theme_config');
-    if (!existingThemeRaw || existingThemeRaw.includes('Foundation Default') || !localStorage.getItem(SEED_KEY)) {
+    if (
+      !existingThemeRaw ||
+      existingThemeRaw.includes('Foundation Default') ||
+      existingThemeRaw.includes('Obsidian & Brass') ||
+      existingThemeRaw.includes('#C89B3C') ||
+      !localStorage.getItem(SEED_KEY)
+    ) {
       localStorage.setItem('foundation_theme_config', JSON.stringify(FABULOUS_THEME));
     }
 
@@ -190,7 +197,7 @@
     styleEl.id = 'site-boot-loader-style';
     styleEl.textContent = `
       html.site-booting, html.site-transitioning {
-        background: #0e1012 !important;
+        background: #0b0b0d !important;
         overflow: hidden !important;
       }
       html.site-booting > body {
@@ -211,8 +218,8 @@
         justify-content: center;
         gap: 1.05rem;
         padding: 2rem;
-        background: radial-gradient(circle at 50% 42%, #1b1812 0%, #121519 52%, #0e1012 100%);
-        color: #f4f4f6;
+        background: radial-gradient(circle at 50% 42%, #240c10 0%, #101014 52%, #0b0b0d 100%);
+        color: #f8f7f4;
         font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         text-align: center;
         opacity: 1;
@@ -231,22 +238,22 @@
         width: 58px;
         height: 58px;
         border-radius: 50%;
-        border: 1.5px solid rgba(200, 155, 60, 0.65);
-        background: rgba(200, 155, 60, 0.08);
+        border: 1.5px solid rgba(200, 30, 43, 0.78);
+        background: rgba(200, 30, 43, 0.14);
         display: grid;
         place-items: center;
         font-size: 1.15rem;
         font-weight: 800;
         letter-spacing: 0.08em;
-        color: #e0b454;
-        box-shadow: 0 0 32px rgba(200, 155, 60, 0.18);
+        color: #f8f7f4;
+        box-shadow: 0 0 32px rgba(200, 30, 43, 0.28);
       }
       #site-boot-loader .sbl-title {
         font-size: clamp(1.35rem, 3.6vw, 1.85rem);
         font-weight: 800;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #f4f4f6;
+        color: #f8f7f4;
         margin: 0;
       }
       #site-boot-loader .sbl-tagline {
@@ -254,14 +261,14 @@
         font-weight: 600;
         letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: #c89b3c;
+        color: #ff6b74;
         margin: 0;
       }
       #site-boot-loader .sbl-track {
         width: min(200px, 56vw);
         height: 2px;
         border-radius: 999px;
-        background: rgba(244, 244, 246, 0.12);
+        background: rgba(248, 247, 244, 0.14);
         overflow: hidden;
         position: relative;
         margin-top: 0.25rem;
@@ -271,7 +278,7 @@
         inset: 0 auto 0 0;
         width: 44%;
         border-radius: 999px;
-        background: linear-gradient(90deg, transparent, #c89b3c, #e0b454, transparent);
+        background: linear-gradient(90deg, transparent, #c81e2b, #ff6b74, transparent);
         animation: sbl-sweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
       @keyframes sbl-sweep {
@@ -280,7 +287,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         #site-boot-loader { transition: opacity 0.15s ease, visibility 0.15s ease; }
-        #site-boot-loader .sbl-bar { animation: none; width: 100%; background: #c89b3c; opacity: 0.8; }
+        #site-boot-loader .sbl-bar { animation: none; width: 100%; background: #c81e2b; opacity: 0.85; }
       }
     `;
     (document.head || document.documentElement).appendChild(styleEl);

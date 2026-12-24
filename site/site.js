@@ -16,20 +16,21 @@ export async function initSiteOverlay() {
   addAction('foundation_init', () => {
     try { seedFabulousCuts(configManager); } catch (_) {}
   });
-  // Register Obsidian & Brass preset inside Foundation Theme Studio
-  themePresets['Fabulous Cuts Obsidian & Brass'] = {
-    name: 'Fabulous Cuts Obsidian & Brass',
+  // Register Obsidian & Crimson Red preset inside Foundation Theme Studio
+  themePresets['Fabulous Cuts Obsidian & Crimson'] = {
+    name: 'Fabulous Cuts Obsidian & Crimson',
     colors: {
-      primary: '#C89B3C',
-      primaryHover: '#E0B454',
-      surface: '#16191D',
-      surfaceAlt: '#121519',
-      background: '#0E1012',
-      textPrimary: '#F4F4F6',
-      textSecondary: '#A0A8B4',
-      border: '#1F242A',
-      accent: '#8B4513',
-      danger: '#D94F4F'
+      primary: '#C81E2B',
+      primaryHover: '#E63946',
+      onPrimary: '#FFFFFF',
+      surface: '#141418',
+      surfaceAlt: '#101014',
+      background: '#0B0B0D',
+      textPrimary: '#F8F7F4',
+      textSecondary: '#A8A8B3',
+      border: '#24242B',
+      accent: '#7F1D1D',
+      danger: '#F87171'
     },
     typography: {
       fontFamily: "'Inter', system-ui, sans-serif",
@@ -62,5 +63,5 @@ export async function initSiteOverlay() {
     'SAVE5'
   ]);
 
-  console.log('[Fabulous Cuts Overlay]: Obsidian & Brass theme, Scottsdale tax, and i18n hooks registered.');
+  console.log('[Fabulous Cuts Overlay]: Obsidian & Crimson theme, Scottsdale tax, and i18n hooks registered.');
 }

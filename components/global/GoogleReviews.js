@@ -133,10 +133,10 @@ export class GoogleReviews extends HTMLElement {
 
     if (ratingSummary) {
       ratingSummary.innerHTML = `
-        <div style="font-size: 2.25rem; font-weight: 800; color: ${this.theme === 'dark' ? '#f6e05e' : '#dd6b20'}; line-height: 1;">${rating.toFixed(1)}</div>
+        <div style="font-size: 2.25rem; font-weight: 800; color: ${this.theme === 'dark' ? '#FF6B74' : '#C81E2B'}; line-height: 1;">${rating.toFixed(1)}</div>
         <div style="margin-left: 0.75rem;">
-          <div style="color: #f6e05e; font-size: 1.15rem; letter-spacing: 1px;" role="img" aria-label="${rating.toFixed(1)} out of 5 stars">${stars}</div>
-          <div style="font-size: 0.8rem; color: ${this.theme === 'dark' ? '#a0aec0' : '#718096'}; font-weight: 600;">${basedOnTxt} ${count} ${googleRevTxt}</div>
+          <div style="color: #FF5A65; font-size: 1.15rem; letter-spacing: 1px;" role="img" aria-label="${rating.toFixed(1)} out of 5 stars">${stars}</div>
+          <div style="font-size: 0.8rem; color: ${this.theme === 'dark' ? '#A8A8B3' : '#718096'}; font-weight: 600;">${basedOnTxt} ${count} ${googleRevTxt}</div>
         </div>
       `;
     }
@@ -154,17 +154,17 @@ export class GoogleReviews extends HTMLElement {
       const text = rev.text?.text || rev.text || "";
 
       return `
-        <div style="background: ${this.theme === 'dark' ? '#2d3748' : '#ffffff'}; border: 1px solid ${this.theme === 'dark' ? '#4a5568' : '#e2e8f0'}; border-radius: var(--theme-layout-border-radius, 8px); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: var(--theme-layout-box-shadow, 0 1px 3px rgba(0,0,0,0.05)); transition: transform 0.2s;">
+        <div style="background: ${this.theme === 'dark' ? '#1B1B21' : '#ffffff'}; border: 1px solid ${this.theme === 'dark' ? '#2A2A33' : '#e2e8f0'}; border-radius: var(--theme-layout-border-radius, 4px); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: var(--theme-layout-box-shadow, 0 1px 3px rgba(0,0,0,0.05)); transition: transform 0.2s;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <img src="${photo}" alt="${name}'s profile photo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 100 100\\'><circle cx=\\'50\\' cy=\\'50\\' r=\\'50\\' fill=\\'%23cbd5e0\\'/><text x=\\'50%\\' y=\\'65%\\' font-size=\\'50\\' text-anchor=\\'middle\\' fill=\\'%23ffffff\\'>👤</text></svg>'" />
+            <img src="${photo}" alt="${name}'s profile photo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(200,30,43,0.4);" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' viewBox=\\'0 0 100 100\\'><circle cx=\\'50\\' cy=\\'50\\' r=\\'50\\' fill=\\'%232A2A33\\'/><text x=\\'50%\\' y=\\'65%\\' font-size=\\'50\\' text-anchor=\\'middle\\' fill=\\'%23ffffff\\'>👤</text></svg>'" />
             <div>
-              <strong style="display: block; font-size: 0.9rem; color: ${this.theme === 'dark' ? '#f7fafc' : '#2d3748'};">${name}</strong>
-              <span style="font-size: 0.75rem; color: ${this.theme === 'dark' ? '#a0aec0' : '#718096'};">${rev.relativePublishTimeDescription || 'Recently'}</span>
+              <strong style="display: block; font-size: 0.9rem; color: ${this.theme === 'dark' ? '#F8F7F4' : '#2d3748'};">${name}</strong>
+              <span style="font-size: 0.75rem; color: ${this.theme === 'dark' ? '#A8A8B3' : '#718096'};">${rev.relativePublishTimeDescription || 'Recently'}</span>
             </div>
           </div>
           <div>
-            <div style="color: #f6e05e; font-size: 0.9rem; margin-bottom: 0.25rem; letter-spacing: 0.5px;" role="img" aria-label="${rev.rating} out of 5 stars">${revStars}</div>
-            <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; color: ${this.theme === 'dark' ? '#e2e8f0' : '#4a5568'};">${text}</p>
+            <div style="color: #FF5A65; font-size: 0.9rem; margin-bottom: 0.25rem; letter-spacing: 0.5px;" role="img" aria-label="${rev.rating} out of 5 stars">${revStars}</div>
+            <p style="margin: 0; font-size: 0.85rem; line-height: 1.5; color: ${this.theme === 'dark' ? '#E2E2E8' : '#4a5568'};">${text}</p>
           </div>
         </div>
       `;
@@ -177,36 +177,36 @@ export class GoogleReviews extends HTMLElement {
 
     this.innerHTML = `
       <section class="google-reviews-showcase" style="
-        background: ${this.theme === 'dark' ? '#1a202c' : '#f7fafc'};
-        color: ${this.theme === 'dark' ? '#f7fafc' : '#2d3748'};
-        border: 1px solid ${this.theme === 'dark' ? '#2d3748' : '#e2e8f0'};
-        border-radius: var(--theme-layout-border-radius, 12px);
+        background: ${this.theme === 'dark' ? '#141418' : '#f7fafc'};
+        color: ${this.theme === 'dark' ? '#F8F7F4' : '#2d3748'};
+        border: 1px solid ${this.theme === 'dark' ? '#24242B' : '#e2e8f0'};
+        border-radius: var(--theme-layout-border-radius, 4px);
         padding: 1.5rem;
         margin: var(--theme-spacing-24, 24px) 0;
         font-family: var(--theme-font-font-family, system-ui, sans-serif);
       ">
         <!-- Top bar with overall score and CTA -->
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; border-bottom: 2px solid ${this.theme === 'dark' ? '#2d3748' : '#edf2f7'}; padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; border-bottom: 2px solid ${this.theme === 'dark' ? '#24242B' : '#edf2f7'}; padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
           <div style="display: flex; align-items: center;" class="reviews-rating-summary">
-            <div style="font-size: 2.25rem; font-weight: 800; color: #cbd5e0; line-height: 1;">--</div>
+            <div style="font-size: 2.25rem; font-weight: 800; color: #FF6B74; line-height: 1;">--</div>
             <div style="margin-left: 0.75rem;">
-              <div style="color: #cbd5e0; font-size: 1.15rem;" role="img" aria-label="Loading star ratings">★★★★★</div>
-              <div style="font-size: 0.8rem; color: #a0aec0;">${loadingTxt}</div>
+              <div style="color: #FF5A65; font-size: 1.15rem;" role="img" aria-label="Loading star ratings">★★★★★</div>
+              <div style="font-size: 0.8rem; color: #A8A8B3;">${loadingTxt}</div>
             </div>
           </div>
           <a href="https://search.google.com/local/writereview?placeid=${encodeURIComponent(this.placeId)}" target="_blank" rel="noopener noreferrer" class="btn-primary" aria-label="${leaveRevTxt} (opens in a new tab)" style="
-            background: #4285f4;
-            color: white;
+            background: #C81E2B;
+            color: #FFFFFF;
             border: none;
-            border-radius: var(--theme-layout-border-radius, 6px);
-            font-weight: bold;
+            border-radius: var(--theme-layout-border-radius, 4px);
+            font-weight: 800;
             padding: 10px 20px;
             font-size: 0.85rem;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 2px 4px rgba(66, 133, 244, 0.2);
+            box-shadow: 0 4px 14px rgba(200, 30, 43, 0.32);
             transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
             outline-offset: 2px;
           ">

@@ -4,6 +4,7 @@
 
 Built as a **Foundation Framework Thin Overlay Child Site (`Option B`)** powered by [`earlalex/foundation`](https://github.com/earlalex/foundation) and **Black Sage LLC** (`blacksage.one`), deployed on **Cloudflare Pages**.
 
+- **Owner Setup & Account Guide (Start Here!):** [`CLIENT_SETUP_GUIDE.md`](./CLIENT_SETUP_GUIDE.md)
 - **Live Preview:** `https://fabulous-cuts-scottsdale.pages.dev/`
 - **Location:** 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255
 - **Phone:** `(480) 513-1099`

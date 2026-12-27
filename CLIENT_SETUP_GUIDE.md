@@ -13,12 +13,12 @@ Create or sign in to each account below using **`contact@thefabulousexperience.c
 | # | Service | What It Powers | Cost | Direct Link |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | **Cloudflare** | Live website hosting, fast global CDN & free SSL | Free | [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up) |
-| 2 | **Google Workspace** | Barber booking calendars, Google Drive catalog & CRM | *Already active on `thefabulousexperience.com`!* | [workspace.google.com](https://workspace.google.com/) |
+| 2 | **Google Workspace** | Barber booking calendars, Google Drive catalog & CRM | *Already active on `thefabulousexperience.com`!* | [Google Workspace](https://sharegoogleworkspace.advocate.impact.com/mzbaTkgu) |
 | 3 | **Firebase** | Secure `/admin` login & live website database | Free (Spark Plan) | [console.firebase.google.com](https://console.firebase.google.com/) |
 | 4 | **Stripe** | Grooming store, Friday Comedy tickets & 9-TV ad payments | Standard Stripe fees | [dashboard.stripe.com/register](https://dashboard.stripe.com/register) |
 | 5 | **Resend** | Automated chair booking confirmations & customer receipts | Free (3,000 emails/mo) | [resend.com/signup](https://resend.com/signup) |
 | 6 | **Google AI Studio** *(Optional)* | Live **Fabulous Cuts Concierge** AI chat & voice assistant | Free tier | [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) |
-| 7 | **Yodeck** *(Optional)* | Push sponsor commercials straight to your **9 in-shop HD TVs** | Yodeck plan | [yodeck.com](https://www.yodeck.com/) |
+| 7 | **Yodeck · Printful · NameSilo** *(Optional)* | 9 in-shop HD TVs, Print-on-Demand merch, or domains | Varies | [Yodeck](https://www.yodeck.com/) · [Printful](https://www.printful.com/a/16100060:fd04698b77b7ddd1794194a28560c43b) · [NameSilo](https://www.namesilo.com/?rid=6ceee89tg) |
 
 ### Quick Step-by-Step Key Locations (Also Built Right Into Foundation Studio!)
 - **Cloudflare:** Sign in → copy your **Account ID** (right sidebar) → go to [Profile → API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Custom Token** with `Account · Cloudflare Pages · Edit`. *(During initial launch, also invite `contact@blacksage.one` under **Manage Account → Members** as a temporary Admin so Black Sage can port your site & bind your domain cleanly; remove access anytime after launch.)*

@@ -1,0 +1,77 @@
+name: Deploy GitHub Pages Preview (Dev on Upstream / Staging on Client Fork)
+
+on:
+  push:
+    branches:
+      - development
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Self-aware 3-Tier Agency -> Client Fork Pipeline:
+    #  - Upstream Agency Repo (fork == false): `development` branch -> Agency GitHub Pages
+    #  - Client Fork          (fork == true) : `staging` branch     -> Client GitHub Pages
+    #  - Production (`prod` branch on Client Fork) deploys exclusively to Client's Cloudflare Pages!
+    if: >-
+      (github.event.repository.fork == false && github.ref == 'refs/heads/development') ||
+      (github.event.repository.fork == true && github.ref == 'refs/heads/staging') ||
+      github.event_name == 'workflow_dispatch'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Foundation Core Token
+        id: token_check
+        env:
+          FOUNDATION_GITHUB_TOKEN: ${{ secrets.FOUNDATION_GITHUB_TOKEN }}
+        run: |
+          if [ -z "$FOUNDATION_GITHUB_TOKEN" ]; then
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::FOUNDATION_GITHUB_TOKEN Actions secret is not configured yet — skipping GitHub Pages static preview. Cloudflare Pages branch previews (staging / prod) will still build normally."
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout child site overlay
+        if: steps.token_check.outputs.has_token == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: steps.token_check.outputs.has_token == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Assemble Foundation Child Site for GitHub Pages Preview
+        if: steps.token_check.outputs.has_token == 'true'
+        env:
+          CI: 'true'
+          GITHUB_PAGES: '1'
+          FOUNDATION_GITHUB_TOKEN: ${{ secrets.FOUNDATION_GITHUB_TOKEN }}
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        if: steps.token_check.outputs.has_token == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload ./dist artifact
+        if: steps.token_check.outputs.has_token == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+      - name: Deploy to GitHub Pages
+        if: steps.token_check.outputs.has_token == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

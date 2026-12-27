@@ -5,6 +5,7 @@
 Built as a **Foundation Framework Thin Overlay Child Site (`Option B`)** powered by [`earlalex/foundation`](https://github.com/earlalex/foundation) and **Black Sage LLC** (`blacksage.one`), deployed on **Cloudflare Pages**.
 
 - **Owner Setup & Account Guide (Start Here!):** [`CLIENT_SETUP_GUIDE.md`](./CLIENT_SETUP_GUIDE.md)
+- **3-Tier Branch & Deployment Guide (`development` → `staging` → `prod`):** [`DEPLOYMENT.md`](./DEPLOYMENT.md)
 - **Live Preview:** `https://fabulous-cuts-scottsdale.pages.dev/`
 - **Location:** 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255
 - **Phone:** `(480) 513-1099`
@@ -34,11 +35,11 @@ Captive 30–60 minute chair dwell time across **9 HD in-shop screens**, integra
 - **Prime Chair-Side & Comedy Night Takeover (`$599/mo`):** 30-second HD spot + Friday Comedy Lounge screen takeover, live emcee shoutout, and on-screen QR lead capture.
 - **Full Brand Partner (`$999/mo`):** Priority 30-second 9-TV rotation, physical lounge counter display, featured shoutout on *The Fabulous Experience* web series, and 2 VIP Friday comedy tickets.
 
-### 4. Dual-Channel Video Hub, Lookbook, Google Drive Etsy Store & Shop Asset Tracker
+### 4. Dual-Channel Video Hub, Lookbook, Google Drive Storefront & Shop Asset Tracker
 - **Video Hub (`/videos`):** Houses *The Fabulous Experience* (behind-the-chair series & Scottsdale entrepreneur interviews) and *Fabulous Comedy Clips* (live stand-up sets and crowd work).
-- **Google Drive–First Grooming Store (`/shop`, `/detail`):** Small-batch grooming essentials (*Bourbon & Cedar Beard Oil*, *Scottsdale Matte Sculpting Clay*, *Eucalyptus & Charcoal Post-Shave Balm*, *Heavyweight Obsidian Tee*, *Executive Home Grooming Kit*) plus 9-TV ad packages and live products added directly from Google Drive `02_Products_&_Inventory/Catalog/` (or `/admin` / **Foundation Studio**), complete with Etsy price/attribute filters, multi-photo galleries, buyer personalization, and an automatic **Scottsdale, AZ `8.05%` sales tax filter** registered in `site/site.js`.
-- **Snipe-IT × AssetTiger Shop Equipment & Supply Tracker (`/admin` → `📦 Asset Tracker`):** Track barber chairs, clippers, 9 in-shop TVs, software licenses, and grooming consumables with QR sticker tags, low-stock alerts, maintenance logs, and Google Drive / 3-tab Google Sheet sync.
-- **Eventbrite-Grade Friday Comedy Ticketing (`/events`), Full-Page Smart i18n & Validated Admin:** Accessible ticket modals, multi-tier passes, full-page translation preserving protected brand nouns, compact Admin section pill nav, persistent Helpful Tips toggle, and universal 42-form field validation.
+- **Google Drive–First Grooming Store (`/shop`, `/detail`):** Small-batch grooming essentials (*Bourbon & Cedar Beard Oil*, *Scottsdale Matte Sculpting Clay*, *Eucalyptus & Charcoal Post-Shave Balm*, *Heavyweight Obsidian Tee*, *Executive Home Grooming Kit*) plus 9-TV ad packages and live products added directly from Google Drive `02_Products_&_Inventory/Catalog/` (or `/admin` / **Foundation Studio**), complete with price/attribute filters, multi-photo galleries, buyer personalization, and an automatic **Scottsdale, AZ `8.05%` sales tax filter** registered in `site/site.js`.
+- **Shop Equipment & Supply Asset Tracker (`/admin` → `📦 Asset Tracker`):** Track barber chairs, clippers, 9 in-shop TVs, software licenses, and grooming consumables with QR sticker tags, low-stock alerts, maintenance logs, and Google Drive / Google Sheet sync.
+- **Full-Featured Friday Comedy Ticketing (`/events`), Full-Page Smart i18n & Validated Admin:** Accessible ticket modals, multi-tier passes, full-page translation preserving protected brand nouns, compact Admin section pill nav, persistent Helpful Tips toggle, and universal form field validation.
 - **Reviews & AI Concierge:** Custom `<google-reviews>` Web Component (`components/global/GoogleReviews.js`) blending live Google Business Place reviews (`/api/google-business`) with local/Firestore reviews, alongside the **Fabulous Cuts Concierge** AI chat & voice assistant (`site/preload.js`).
 
 ---
@@ -102,11 +103,14 @@ npm run build
 
 This assembles the deployable static site + Cloudflare Pages Functions into `./dist` (alongside synced `functions/` and `utils/`).
 
-### Deploy to Cloudflare Pages
+### Deploy to Cloudflare Pages (3-Tier Client Fork Workflow)
 
-1. Connect `earlalex/fabulous-cuts` in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
-2. Set **Build command** to `npm run build` and **Build output directory** to `dist`.
-3. Configure **Encrypted Secrets** in Cloudflare Pages (never add a `"vars"` block to `wrangler.json`):
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the complete `development` → `staging` → `prod` branch workflow.
+
+1. Fork `earlalex/fabulous-cuts` into your own GitHub account (uncheck *"Copy the `main` branch only"* so `development`, `staging`, `prod`, and `main` are all copied).
+2. Connect your forked repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
+3. Set **Production branch** to `prod`, **Build command** to `npm run build`, and **Build output directory** to `dist` (Cloudflare Pages automatically generates live preview deployments for `staging`).
+4. Configure **Encrypted Secrets** in Cloudflare Pages (never add a `"vars"` block to `wrangler.json`):
    - `FOUNDATION_GITHUB_TOKEN` — Fine-grained read-only Contents PAT for `earlalex/foundation` (required for CI builds).
    - `YODECK_API_TOKEN` — Yodeck v2 API token for pushing sponsor media to the 9 in-shop TVs.
    - Standard Foundation runtime secrets (Firebase, Google Workspace Calendar/Drive, Stripe, Resend, Google Business Places) as needed.

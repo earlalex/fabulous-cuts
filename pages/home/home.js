@@ -1,4 +1,4 @@
-// pages/home/home.js — Fabulous Cuts Scottsdale Homepage Controller
+// pages/home/home.js — Fabulous Cuts Scottsdale Homepage Controller (4-Category Menu + Authentic Media)
 import { contentDB } from '../../core/db.js';
 import { errorHandler } from '../../core/error-handler.js';
 import { toast } from '../../utils/toast.js';
@@ -17,32 +17,35 @@ function escapeHTML(str) {
 }
 
 export async function initHomePage() {
-  console.log('[Home Page]: Initializing Fabulous Cuts Scottsdale showcase...');
+  console.log('[Home Page]: Initializing Fabulous Cuts Scottsdale authentic showcase...');
 
-  // 1. Render Core Grooming Services Catalog (Phase 2)
+  // 1. Render Interactive 4-Category Grooming & Salon Menu
   const servicesGrid = document.getElementById('fc-services-grid');
-  if (servicesGrid) {
-    servicesGrid.innerHTML = FABULOUS_SERVICES.map((svc) => `
-      <article class="fc-card ${svc.id === 'svc-executive-package' ? 'fc-card-featured' : ''}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
+  const menuTabs = document.querySelectorAll('.fc-menu-tab');
+
+  function renderCategoryServices(category) {
+    if (!servicesGrid) return;
+    const filtered = FABULOUS_SERVICES.filter((s) => s.category === category);
+    servicesGrid.innerHTML = filtered.map((svc) => `
+      <article class="fc-card ${svc.featured ? 'fc-card-featured' : ''}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;">
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; gap: 0.5rem;">
             <span class="fc-badge">${escapeHTML(svc.badge)}</span>
             <span style="font-size: 0.78rem; color: #A0A8B4; font-weight: 700; text-transform: uppercase;">⏱ ${escapeHTML(svc.duration)}</span>
           </div>
-          <h3 style="font-size: 1.2rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.5rem 0;">${escapeHTML(svc.title)}</h3>
-          <p style="font-size: 0.9rem; color: #A0A8B4; line-height: 1.6; margin: 0 0 1rem 0;">${escapeHTML(svc.description)}</p>
-          <ul style="list-style: none; padding: 0; margin: 0 0 1.25rem 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; color: #E2E2E8;">
-            ${svc.highlights.map(h => `<li><span style="color: #E63946; font-weight: 900;">▸</span> ${escapeHTML(h)}</li>`).join('')}
+          <h3 style="font-size: 1.18rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.5rem 0;">${escapeHTML(svc.title)}</h3>
+          <p style="font-size: 0.88rem; color: #A8A8B3; line-height: 1.6; margin: 0 0 1rem 0;">${escapeHTML(svc.description)}</p>
+          <ul style="list-style: none; padding: 0; margin: 0 0 1rem 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; color: #E2E2E8;">
+            ${(svc.highlights || []).map(h => `<li><span style="color: #E63946; font-weight: 900;">▸</span> ${escapeHTML(h)}</li>`).join('')}
           </ul>
         </div>
         <div style="border-top: 1px solid #24242B; padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
           <div>
-            <span style="font-size: 1.35rem; font-weight: 900; color: #FF6B74;">$${svc.onlinePrice}</span>
-            <span style="font-size: 0.8rem; color: #A8A8B3; text-decoration: line-through; margin-left: 0.35rem;">$${svc.price}</span>
-            <div style="font-size: 0.7rem; color: #D4D4DC; font-weight: 700; text-transform: uppercase;">With Code SAVE5</div>
+            <span style="font-size: 1.32rem; font-weight: 900; color: #FF6B74;">${escapeHTML(svc.priceDisplay || `$${svc.price}`)}</span>
+            ${svc.onlinePrice < svc.price ? `<span style="font-size: 0.76rem; color: #D4D4DC; display: block; font-weight: 700;">$${svc.onlinePrice} w/ SAVE5</span>` : ''}
           </div>
-          <button type="button" class="fc-btn fc-btn-brass fc-book-service-btn" data-service-id="${escapeHTML(svc.id)}" style="padding: 0.65rem 1rem; font-size: 0.75rem;">
-            Book Now — Save $5
+          <button type="button" class="fc-btn fc-btn-brass fc-book-service-btn" data-service-id="${escapeHTML(svc.id)}" style="padding: 0.62rem 1rem; font-size: 0.74rem;">
+            Book Chair
           </button>
         </div>
       </article>
@@ -58,13 +61,30 @@ export async function initHomePage() {
     });
   }
 
-  // 2. Bind Friday Comedy Night Quick-Reserve Buttons (Phase 3)
+  menuTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const cat = tab.getAttribute('data-category');
+      menuTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('fc-btn-brass', active);
+        t.classList.toggle('fc-btn-outline', !active);
+      });
+      renderCategoryServices(cat);
+    });
+  });
+
+  renderCategoryServices("Men's");
+
+  // 2. Bind Friday Comedy Night Quick-Reserve Buttons (6 PM Doors / 7–10 PM Show)
   document.querySelectorAll('.fc-quick-ticket-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tier = btn.getAttribute('data-tier');
       if (tier === 'vip') {
         universalCart.addItem('fabulous-comedy-friday-1', 'ticket', 'fabulous-comedy-friday-1-vip-table', 1, 120, 'The Fabulous Comedy Experience — VIP Lounge Table (4 Guests)');
-        toast.success('VIP Lounge Table ($120) added to cart! Ready for checkout.');
+        toast.success('VIP Lounge Table ($120) added to cart! Ready for Stripe checkout.');
+      } else if (tier === 'vip-pair') {
+        universalCart.addItem('fabulous-comedy-friday-1', 'ticket', 'fabulous-comedy-friday-1-vip-pair', 1, 65, 'The Fabulous Comedy Experience — Front-Row Barber Chair VIP (2 Seats)');
+        toast.success('Front-Row VIP Pair ($65) added to cart!');
       } else {
         universalCart.addItem('fabulous-comedy-friday-1', 'ticket', 'fabulous-comedy-friday-1-ga', 1, 20, 'The Fabulous Comedy Experience — Friday General Admission Seat');
         toast.success('Friday Comedy GA Seat ($20) added to cart!');
@@ -72,18 +92,18 @@ export async function initHomePage() {
     });
   });
 
-  // 3. Render Homepage Video Series & Comedy Clips Preview (Phase 4)
+  // 3. Render Homepage Video Series & Comedy Clips Preview
   const videosGrid = document.getElementById('fc-home-videos-grid');
   if (videosGrid) {
     try {
       const videos = await contentDB.getContentByType('video', 6);
-      const featured = (videos || []).slice(0, 3);
+      const featured = (videos || []).filter((v) => v.id !== 'vid-fabulous-cuts-commercial').slice(0, 3);
       videosGrid.innerHTML = featured.map((v) => `
         <article class="fc-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
           <div style="position: relative; aspect-ratio: 16/9; background: #000;">
             <img src="${escapeHTML(v.poster || v.thumbnail)}" alt="${escapeHTML(v.title)}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy" />
             <span style="position: absolute; top: 0.75rem; left: 0.75rem;" class="fc-badge">${escapeHTML(v.category || 'Media')}</span>
-            <span style="position: absolute; bottom: 0.75rem; right: 0.75rem; background: rgba(14,16,18,0.88); color: #F4F4F6; padding: 2px 8px; font-size: 0.75rem; font-weight: 700;">${escapeHTML(v.duration || '08:00')}</span>
+            <span style="position: absolute; bottom: 0.75rem; right: 0.75rem; background: rgba(14,16,18,0.88); color: #F4F4F6; padding: 2px 8px; font-size: 0.75rem; font-weight: 700;">${escapeHTML(v.duration || 'LIVE')}</span>
           </div>
           <div style="padding: 1.25rem; display: flex; flex-direction: column; flex: 1; gap: 0.65rem;">
             <h3 style="font-size: 1.05rem; font-weight: 800; color: #F4F4F6; margin: 0; line-height: 1.35;">${escapeHTML(v.title)}</h3>
@@ -97,7 +117,7 @@ export async function initHomePage() {
     }
   }
 
-  // 4. Render 9-TV In-Shop Advertising Packages (Phase 5)
+  // 4. Render 9-TV In-Shop Advertising Packages
   const adsGrid = document.getElementById('fc-home-ads-grid');
   if (adsGrid) {
     adsGrid.innerHTML = NINE_TV_AD_PACKAGES.map((pkg, idx) => `
@@ -119,7 +139,7 @@ export async function initHomePage() {
           <button type="button" class="fc-btn fc-btn-brass fc-reserve-ad-btn" data-ad-id="${escapeHTML(pkg.id)}" style="width: 100%; padding: 0.7rem;">
             Reserve Package (Add to Cart)
           </button>
-          <a href="/advertise" class="fc-btn fc-btn-outline" style="width: 100%; padding: 0.6rem; font-size: 0.75rem;" data-link>
+          <a href="/contact" class="fc-btn fc-btn-outline" style="width: 100%; padding: 0.6rem; font-size: 0.75rem;" data-link>
             Request Custom 9-TV Placement
           </a>
         </div>
@@ -171,8 +191,5 @@ export async function initHomePage() {
     };
   }
 
-  // 6. Trigger Scroll Reveal
-  try {
-    initScrollReveal();
-  } catch (_) {}
+  try { initScrollReveal(); } catch (_) {}
 }

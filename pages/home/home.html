@@ -1,30 +1,51 @@
-<!-- pages/home/home.html — Fabulous Cuts Scottsdale Barbershop & Comedy Lounge -->
+<!-- pages/home/home.html — Fabulous Cuts Scottsdale Barbershop, Salon & Friday Comedy Lounge -->
 <div class="fc-fullbleed">
 
   <!-- TOP PROMO HOOK BAR -->
   <div class="fc-promo-strip" role="region" aria-label="Online Booking Promotion">
     <div class="fc-container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; font-weight: 700;">
       <div>
-        <span style="color: #FCA5A5; text-transform: uppercase; letter-spacing: 0.08em;">Limited Online Offer:</span>
-        Book Online &amp; Save <strong>$5</strong> on Your Appointment &mdash; Code: <strong style="background: #0B0B0D; color: #FFFFFF; padding: 2px 8px; border: 1px solid #E63946; letter-spacing: 0.1em;">SAVE5</strong>
+        <span style="color: #FCA5A5; text-transform: uppercase; letter-spacing: 0.08em;">Book Online &amp; Save:</span>
+        Take <strong>$5 Off</strong> Your Appointment + Signature Hot Towel &amp; 1-Min Massage &mdash; Code: <strong style="background: #0B0B0D; color: #FFFFFF; padding: 2px 8px; border: 1px solid #E63946; letter-spacing: 0.1em;">SAVE5</strong>
       </div>
       <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; color: #F8F7F4;">
-        <span>📍 20701 N. Scottsdale Rd, Suite 103C</span>
+        <span>📍 Grayhawk Plaza &bull; 20701 N. Scottsdale Rd, Suite 103C</span>
         <a href="tel:+14805131099" style="color: #FFFFFF; text-decoration: none; font-weight: 800;">📞 (480) 513-1099</a>
       </div>
     </div>
   </div>
 
-  <!-- 1. HERO SECTION -->
-  <section id="homepage-hero-section" aria-labelledby="hero-title" style="position: relative; overflow: hidden; background: linear-gradient(110deg, rgba(11,11,13,0.96) 0%, rgba(18,12,14,0.88) 52%, rgba(45,10,14,0.72) 100%), url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat; padding: clamp(4.25rem, 8vw, 6.75rem) 0; border-bottom: 1px solid rgba(200,30,43,0.38);">
-    <div class="fc-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 3rem; align-items: center;">
+  <!-- 1. HERO SECTION — AUTHENTIC LIVE SHOP VIDEO BACKGROUND -->
+  <section id="homepage-hero-section" aria-labelledby="hero-title" style="position: relative; overflow: hidden; background: #0B0B0D; padding: clamp(4.25rem, 8vw, 6.75rem) 0; border-bottom: 1px solid rgba(200,30,43,0.38);">
+    <!-- Real Fabulous Cuts In-Shop Haircut Footage Background -->
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster="./assets/media/commercial-still-15.jpg"
+      aria-hidden="true"
+      style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none;"
+    >
+      <source src="./assets/media/fabulous-cuts-hero-bg.mp4" type="video/mp4" />
+    </video>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(110deg, rgba(11,11,13,0.92) 0%, rgba(16,12,15,0.78) 54%, rgba(56,10,16,0.68) 100%); pointer-events: none;"></div>
+
+    <div class="fc-container" style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 3rem; align-items: center;">
       <div>
-        <span class="fc-kicker">North Scottsdale's Premier Barbershop &amp; Lounge</span>
-        <h1 id="hero-title" style="font-size: clamp(2.4rem, 5.2vw, 4rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; color: #F4F4F6; margin: 0 0 1.25rem 0;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+          <img src="./assets/media/fabulous-cuts-logo.png" alt="Fabulous Cuts Scottsdale Official Crest" style="width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.65));" />
+          <div>
+            <span class="fc-kicker" style="margin-bottom: 0.25rem;">Grayhawk Plaza &bull; North Scottsdale</span>
+            <div style="font-size: 0.8rem; color: #D4D4DC; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;">Cultured. Confident. Untouchable.</div>
+          </div>
+        </div>
+        <h1 id="hero-title" style="font-size: clamp(2.35rem, 5vw, 3.85rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; color: #F4F4F6; margin: 0 0 1.25rem 0;">
           Crafting Timeless Hair Designs Just for You
         </h1>
-        <p id="hero-subtitle" style="font-size: clamp(1.05rem, 1.8vw, 1.25rem); color: #D5DAE2; line-height: 1.65; margin: 0 0 2rem 0; max-width: 620px;">
-          Precision fades, straight-razor grooming, live Friday night comedy, and local media in North Scottsdale.
+        <p id="hero-subtitle" style="font-size: clamp(1.02rem, 1.75vw, 1.2rem); color: #E2E5EC; line-height: 1.65; margin: 0 0 2rem 0; max-width: 620px;">
+          Men&rsquo;s precision fades, straight-razor shaves, women&rsquo;s &amp; kids styling, signature hot towels &amp; complimentary 1-minute massage, plus live Friday night stand-up comedy &amp; 9-TV local media.
         </p>
 
         <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
@@ -32,53 +53,62 @@
             Book Online &amp; Save $5 (SAVE5)
           </a>
           <a href="/events" id="hero-secondary-cta" class="fc-btn fc-btn-outline" data-link>
-            Friday Comedy Tickets (7–10 PM)
+            Friday Comedy (6–10 PM)
           </a>
         </div>
 
-        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; padding-top: 1.25rem; border-top: 1px solid rgba(248,247,244,0.12); font-size: 0.85rem; color: #A8A8B3;">
-          <div><strong style="color: #FF6B74;">★ 4.9 / 5.0</strong> North Scottsdale Rated</div>
-          <div><strong style="color: #F8F7F4;">9 HD TVs</strong> Live Sports &amp; Local Ads</div>
-          <div><strong style="color: #F8F7F4;">Fridays 7–10 PM</strong> Live Stand-Up Comedy</div>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; padding-top: 1.25rem; border-top: 1px solid rgba(248,247,244,0.16); font-size: 0.85rem; color: #D4D4DC;">
+          <div><strong style="color: #FF6B74;">★ 4.9 / 5.0</strong> (475+ Scottsdale Reviews)</div>
+          <div><strong style="color: #F8F7F4;">8 Master Pros</strong> Open 7 Days</div>
+          <div><strong style="color: #F8F7F4;">9 HD TVs</strong> Sports &amp; Local Ads</div>
         </div>
       </div>
 
-      <!-- Shop Info & Hours Architectural Card -->
-      <aside class="fc-card fc-card-featured" style="background: rgba(11,11,13,0.9); backdrop-filter: blur(10px);">
+      <!-- Shop Info & Verified Hours Architectural Card -->
+      <aside class="fc-card fc-card-featured" style="background: rgba(11,11,13,0.88); backdrop-filter: blur(12px);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
           <span class="fc-badge">Walk-Ins &amp; Bookings</span>
           <span style="font-size: 0.78rem; color: #FF6B74; font-weight: 800; letter-spacing: 0.08em;">SCOTTSDALE, AZ 85255</span>
         </div>
-        <h2 style="font-size: 1.35rem; font-weight: 900; color: #F8F7F4; margin: 0 0 0.75rem 0;">Fabulous Cuts Lounge Hours</h2>
-        <div style="display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.9rem; border-top: 1px solid #24242B; border-bottom: 1px solid #24242B; padding: 1rem 0; margin-bottom: 1.25rem;">
+        <h2 style="font-size: 1.35rem; font-weight: 900; color: #F8F7F4; margin: 0 0 0.75rem 0;">Fabulous Cuts Shop Hours</h2>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem; border-top: 1px solid #24242B; border-bottom: 1px solid #24242B; padding: 1rem 0; margin-bottom: 1.25rem;">
           <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Mon – Thu</span><strong style="color: #F8F7F4;">9:00 AM – 7:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Fri – Sat (Grooming)</span><strong style="color: #F8F7F4;">9:00 AM – 5:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between; color: #FF6B74;"><span>Friday Night Comedy</span><strong>7:00 PM – 10:00 PM</strong></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Friday (Grooming)</span><strong style="color: #F8F7F4;">9:00 AM – 5:00 PM</strong></div>
+          <div style="display: flex; justify-content: space-between; color: #FF6B74;"><span>Friday Comedy Lounge</span><strong>6:00 PM – 10:00 PM</strong></div>
+          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Saturday</span><strong style="color: #F8F7F4;">9:00 AM – 5:00 PM</strong></div>
           <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Sunday</span><strong style="color: #F8F7F4;">10:00 AM – 5:00 PM</strong></div>
         </div>
         <p style="font-size: 0.85rem; color: #A0A8B4; margin: 0 0 1rem 0;">
-          20701 North Scottsdale Road, Suite 103C, Scottsdale, AZ 85255
+          Grayhawk Plaza &bull; 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255
         </p>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
           <a href="tel:+14805131099" class="fc-btn fc-btn-outline" style="flex: 1; padding: 0.7rem 1rem;">Call (480) 513-1099</a>
-          <a href="/advertise" class="fc-btn fc-btn-cognac" style="flex: 1; padding: 0.7rem 1rem;" data-link>9-TV Ads</a>
+          <a href="/about" class="fc-btn fc-btn-cognac" style="flex: 1; padding: 0.7rem 1rem;" data-link>8-Pro Schedules</a>
         </div>
       </aside>
     </div>
   </section>
 
-  <!-- 2. GROOMING SERVICES CATALOG -->
+  <!-- 2. COMPLETE 4-CATEGORY SERVICE MENU -->
   <section id="services-menu" class="fc-section" aria-labelledby="services-heading">
     <div class="fc-container">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem;">
         <div>
-          <span class="fc-kicker">Precision Grooming Menu</span>
-          <h2 id="services-heading" class="fc-title">Master Barber Services</h2>
+          <span class="fc-kicker">Full Scottsdale Menu &bull; Men&rsquo;s, Women&rsquo;s, Kids &amp; Spa</span>
+          <h2 id="services-heading" class="fc-title">Master Barber &amp; Salon Services</h2>
           <p class="fc-subtitle" style="margin: 0;">
-            Every chair session combines timeless straight-razor discipline, sharp North Scottsdale detailing, and unhurried craft. Book online with code <strong style="color: #FF6B74;">SAVE5</strong> for $5 off any appointment.
+            Every haircut includes our signature steamed hot towel and <strong style="color: #F8F7F4;">complimentary 1-minute massage</strong>. Book online with code <strong style="color: #FF6B74;">SAVE5</strong> for $5 off.
           </p>
         </div>
-        <a href="/gallery" class="fc-btn fc-btn-outline" data-link>View Fade &amp; Beard Art Lookbook &rarr;</a>
+        <a href="/gallery" class="fc-btn fc-btn-outline" data-link>View Real Cuts Lookbook &rarr;</a>
+      </div>
+
+      <!-- Interactive Category Filter Tabs -->
+      <div id="fc-menu-tabs" role="tablist" aria-label="Service Categories" style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2rem;">
+        <button type="button" class="fc-btn fc-btn-brass fc-menu-tab" data-category="Men's" style="padding: 0.65rem 1.15rem; font-size: 0.78rem;">Men&rsquo;s Grooming</button>
+        <button type="button" class="fc-btn fc-btn-outline fc-menu-tab" data-category="Women's" style="padding: 0.65rem 1.15rem; font-size: 0.78rem;">Women&rsquo;s Hair Care</button>
+        <button type="button" class="fc-btn fc-btn-outline fc-menu-tab" data-category="Kids" style="padding: 0.65rem 1.15rem; font-size: 0.78rem;">Kids &amp; Designs</button>
+        <button type="button" class="fc-btn fc-btn-outline fc-menu-tab" data-category="Waxing & Specialty" style="padding: 0.65rem 1.15rem; font-size: 0.78rem;">Facials &amp; Waxing</button>
       </div>
 
       <div id="fc-services-grid" class="fc-grid-3" style="margin-bottom: 2.5rem;">
@@ -87,43 +117,70 @@
 
       <!-- Quick Chair Reservation Widget -->
       <appointment-picker
-        title="Reserve Your Chair with Maria or Our Master Barber Crew"
-        subtitle="Lock in your time slot online and automatically apply code SAVE5 ($5 off). Reservations sync to our local booking desk and are ready for Stripe deposit wiring."
+        title="Book Directly With Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli or Tammy"
+        subtitle="Real shift-aware booking across all 8 master barbers & stylists — automatically applies code SAVE5 ($5 off online)."
         btn-text="Book Appointment — Save $5">
       </appointment-picker>
     </div>
   </section>
 
-  <!-- 3. THE FABULOUS COMEDY EXPERIENCE (FRIDAY NIGHT SPOTLIGHT) -->
-  <section id="comedy-spotlight" class="fc-section fc-section-alt" aria-labelledby="comedy-heading" style="background: linear-gradient(135deg, rgba(11,11,13,0.95) 0%, rgba(69,10,15,0.88) 100%), url('https://images.unsplash.com/photo-1585699324551-f6c309eedeca?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;">
+  <!-- 3. REAL SHOP SHOWCASE STRIP (AUTHENTIC PHOTOS FROM GRAYHAWK PLAZA) -->
+  <section class="fc-section fc-section-alt" aria-label="Real Cuts Inside Fabulous Cuts">
+    <div class="fc-container">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+          <span class="fc-kicker">100% Real Scottsdale Work</span>
+          <h2 class="fc-title">Fresh Off Our North Scottsdale Chairs</h2>
+        </div>
+        <a href="/gallery" class="fc-btn fc-btn-outline" data-link>Explore All Photos &rarr;</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+        <figure style="margin: 0; overflow: hidden; border-radius: 4px; border: 1px solid #24242B; background: #141418;">
+          <img src="./assets/media/shop-floor-scottsdale.jpg" alt="Fabulous Cuts Scottsdale barbers working the floor in Grayhawk Plaza" loading="lazy" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;" />
+        </figure>
+        <figure style="margin: 0; overflow: hidden; border-radius: 4px; border: 1px solid #24242B; background: #141418;">
+          <img src="./assets/media/cut-real-5.jpg" alt="High skin fade and beard taper cut at Fabulous Cuts Scottsdale" loading="lazy" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;" />
+        </figure>
+        <figure style="margin: 0; overflow: hidden; border-radius: 4px; border: 1px solid #24242B; background: #141418;">
+          <img src="./assets/media/cut-skin-fade-beard.jpg" alt="Precision taper fade and crisp beard lineup at Fabulous Cuts" loading="lazy" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;" />
+        </figure>
+        <figure style="margin: 0; overflow: hidden; border-radius: 4px; border: 1px solid #24242B; background: #141418;">
+          <img src="./assets/media/cut-razor-design-tvs.jpg" alt="Custom razor hair design inside Fabulous Cuts with 9-TV wall behind chairs" loading="lazy" style="width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block;" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. THE FABULOUS COMEDY EXPERIENCE (FRIDAY NIGHT SPOTLIGHT — 6 PM DOORS / 7–10 PM SHOW) -->
+  <section id="comedy-spotlight" class="fc-section" aria-labelledby="comedy-heading" style="background: linear-gradient(135deg, rgba(11,11,13,0.92) 0%, rgba(69,10,15,0.86) 100%), url('./assets/media/comedy-crowd-inside.jpg') center/cover no-repeat;">
     <div class="fc-container">
       <div class="fc-grid-2" style="align-items: center;">
         <div>
-          <span class="fc-kicker">Live Entertainment Lounge</span>
+          <span class="fc-kicker">Live Entertainment &bull; 18+ Friday Night Lounge</span>
           <h2 id="comedy-heading" class="fc-title">The Fabulous Comedy Experience</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
-            <span class="fc-badge">Every Friday Night • 7:00 PM – 10:00 PM</span>
-            <span class="fc-badge fc-badge-cognac">20701 N. Scottsdale Rd, Suite 103C</span>
+            <span class="fc-badge">Fridays &bull; Doors 6:00 PM &bull; Show 7–10 PM</span>
+            <span class="fc-badge fc-badge-cognac">Host: Nick Stamos &bull; Barro&rsquo;s Pizza</span>
           </div>
           <p style="font-size: 1.05rem; color: #E2E6ED; line-height: 1.7; margin: 0 0 1.5rem 0;">
-            After the clippers power down, Fabulous Cuts transforms into an intimate, high-energy Scottsdale comedy lounge featuring stand-up headliners, local Arizona comics, razor-sharp crowd work, and unfiltered barbershop banter.
+            Every Friday evening after cuts wrap, Fabulous Cuts flips into North Scottsdale&rsquo;s electric stand-up comedy &amp; entrepreneur networking lounge. Pro comics, open-mic keyword challenges, Barro&rsquo;s Pizza, and live broadcast on <strong>F.E. TV</strong>.
           </p>
           <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
             <a href="/events" class="fc-btn fc-btn-brass" data-link>Reserve Friday Seats &rarr;</a>
-            <a href="/videos" class="fc-btn fc-btn-outline" data-link>Watch Stand-Up Clips</a>
+            <a href="https://thefabulousexperience.com" target="_blank" rel="noopener noreferrer" class="fc-btn fc-btn-outline">Visit TheFabulousExperience.com</a>
           </div>
         </div>
 
         <div class="fc-card fc-card-featured" style="background: rgba(14,16,18,0.92);">
-          <span class="fc-badge" style="margin-bottom: 0.75rem;">Next Friday Show • Quick Reserve</span>
+          <span class="fc-badge" style="margin-bottom: 0.75rem;">Next Friday Show &bull; Native Stripe Checkout</span>
           <h3 style="font-size: 1.35rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.5rem 0;">Tickets &amp; VIP Lounge Tables</h3>
-          <p style="font-size: 0.9rem; color: #A0A8B4; margin: 0 0 1.25rem 0;">Add seats directly to your cart now—Stripe checkout integration ready.</p>
+          <p style="font-size: 0.9rem; color: #A0A8B4; margin: 0 0 1.25rem 0;">Doors &amp; entrepreneur networking 6:00 PM &bull; Live Comedy 7:00 PM – 10:00 PM.</p>
 
           <div style="display: flex; flex-direction: column; gap: 0.9rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem; background: #0B0B0D; border: 1px solid #24242B;">
               <div>
                 <strong style="display: block; color: #F8F7F4;">General Admission Seat</strong>
-                <span style="font-size: 0.8rem; color: #A8A8B3;">7:00 PM – 10:00 PM Comedy Lounge Access</span>
+                <span style="font-size: 0.8rem; color: #A8A8B3;">6 PM Doors &amp; Networking + 7–10 PM Comedy</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <strong style="color: #FF6B74; font-size: 1.1rem;">$20</strong>
@@ -131,14 +188,25 @@
               </div>
             </div>
 
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem; background: #0B0B0D; border: 1px solid rgba(200,30,43,0.35);">
+              <div>
+                <strong style="display: block; color: #F8F7F4;">Front-Row Barber Chair VIP (2 Seats)</strong>
+                <span style="font-size: 0.8rem; color: #A8A8B3;">Front-row sightlines + $5 grooming voucher</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <strong style="color: #FF6B74; font-size: 1.1rem;">$65</strong>
+                <button type="button" class="fc-btn fc-btn-outline fc-quick-ticket-btn" data-tier="vip-pair" style="padding: 0.5rem 0.9rem; font-size: 0.75rem;">Add Pair</button>
+              </div>
+            </div>
+
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.9rem; background: #0B0B0D; border: 1px solid rgba(200,30,43,0.45);">
               <div>
                 <strong style="display: block; color: #F8F7F4;">VIP Lounge Table (4 Guests)</strong>
-                <span style="font-size: 0.8rem; color: #A8A8B3;">Prime front sightlines + priority check-in</span>
+                <span style="font-size: 0.8rem; color: #A8A8B3;">Dedicated 4-guest table + priority check-in</span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.75rem;">
                 <strong style="color: #FF6B74; font-size: 1.1rem;">$120</strong>
-                <button type="button" class="fc-btn fc-btn-outline fc-quick-ticket-btn" data-tier="vip" style="padding: 0.5rem 0.9rem; font-size: 0.75rem;">Add VIP</button>
+                <button type="button" class="fc-btn fc-btn-outline fc-quick-ticket-btn" data-tier="vip" style="padding: 0.5rem 0.9rem; font-size: 0.75rem;">Add Table</button>
               </div>
             </div>
           </div>
@@ -147,18 +215,39 @@
     </div>
   </section>
 
-  <!-- 4. VIDEO SERIES & COMEDY CLIPS SHOWCASE -->
-  <section id="video-series-showcase" class="fc-section" aria-labelledby="videos-home-heading">
+  <!-- 5. OFFICIAL SHOP FILM & REAL YOUTUBE NETWORK -->
+  <section id="video-series-showcase" class="fc-section fc-section-alt" aria-labelledby="videos-home-heading">
     <div class="fc-container">
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.25rem;">
         <div>
-          <span class="fc-kicker">Fabulous Cuts Original Media</span>
-          <h2 id="videos-home-heading" class="fc-title">"The Fabulous Experience" &amp; Comedy Clips</h2>
+          <span class="fc-kicker">Fabulous Cuts &amp; F.E. TV Original Media</span>
+          <h2 id="videos-home-heading" class="fc-title">Inside the Shop &amp; The Fabulous Experience</h2>
           <p class="fc-subtitle" style="margin: 0;">
-            Stream episodes of <strong>The Fabulous Experience</strong>—behind-the-scenes shop culture, barber transformations, and chair interviews—plus stand-up sets from Friday nights.
+            Watch our real Grayhawk Plaza barbershop film, weekly <strong>F.E. TV</strong> comedy livestreams, and behind-the-chair conversations with Boris Shakarov.
           </p>
         </div>
         <a href="/videos" class="fc-btn fc-btn-outline" data-link>Open Full Video Theater &rarr;</a>
+      </div>
+
+      <!-- Featured Playable Real Shop Commercial -->
+      <div class="fc-card fc-card-featured" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: center; margin-bottom: 2rem;">
+        <div style="border-radius: 4px; overflow: hidden; border: 1px solid rgba(200,30,43,0.4); background: #000;">
+          <video controls playsinline preload="metadata" poster="./assets/media/commercial-still-15.jpg" style="width: 100%; display: block; aspect-ratio: 16/9;">
+            <source src="./assets/media/fabulous-cuts-commercial.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div>
+          <span class="fc-badge" style="margin-bottom: 0.65rem;">Official Shop Film &bull; Grayhawk Plaza</span>
+          <h3 style="font-size: 1.5rem; font-weight: 900; color: #F8F7F4; margin: 0 0 0.75rem 0;">Experience Fabulous Cuts Scottsdale</h3>
+          <p style="font-size: 0.95rem; color: #C6C6D0; line-height: 1.65; margin: 0 0 1.25rem 0;">
+            See our real chairs, precision clipper craft, relaxing emerald lounge, and Grayhawk Plaza storefront — then subscribe to our live channels for Friday stand-up comedy and Season 1 of <em>The Fabulous Reality Experience</em>.
+          </p>
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="https://www.youtube.com/@thefabulousstudio" target="_blank" rel="noopener noreferrer" class="fc-btn fc-btn-brass" style="padding: 0.65rem 1.1rem; font-size: 0.76rem;">▶ F.E. TV on YouTube</a>
+            <a href="https://www.youtube.com/@fabulousexperience-scottsdale" target="_blank" rel="noopener noreferrer" class="fc-btn fc-btn-outline" style="padding: 0.65rem 1.1rem; font-size: 0.76rem;">Shop Shorts</a>
+            <a href="https://www.instagram.com/fabulouscomedyexperience/" target="_blank" rel="noopener noreferrer" class="fc-btn fc-btn-outline" style="padding: 0.65rem 1.1rem; font-size: 0.76rem;">@fabulouscomedyexperience</a>
+          </div>
+        </div>
       </div>
 
       <div id="fc-home-videos-grid" class="fc-grid-3">
@@ -167,18 +256,18 @@
     </div>
   </section>
 
-  <!-- 5. ADVERTISE ON OUR 9 IN-SHOP TVS -->
-  <section id="nine-tv-advertising" class="fc-section fc-section-alt" aria-labelledby="ads-home-heading">
+  <!-- 6. ADVERTISE ON OUR 9 IN-SHOP TVS -->
+  <section id="nine-tv-advertising" class="fc-section" aria-labelledby="ads-home-heading">
     <div class="fc-container">
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2.25rem;">
         <div>
-          <span class="fc-kicker">Local Scottsdale Digital Media Network</span>
+          <span class="fc-kicker">North Scottsdale Digital Media Network</span>
           <h2 id="ads-home-heading" class="fc-title">Advertise on Our 9 In-Shop TVs</h2>
           <p class="fc-subtitle" style="margin: 0;">
-            Put your Scottsdale business directly in front of a high-visibility captive audience: daily grooming clients with <strong>30–60 minute average chair dwell times</strong> PLUS packed Friday night <em>Fabulous Comedy Experience</em> crowds (7 PM – 10 PM).
+            Put your Scottsdale business directly in front of affluent Grayhawk &amp; North Scottsdale guests with <strong>30–60 minute captive chair dwell times</strong> PLUS packed Friday Comedy Lounge crowds (6–10 PM).
           </p>
         </div>
-        <a href="/advertise" class="fc-btn fc-btn-brass" data-link>Full 9-TV Media Kit &amp; Inquiry &rarr;</a>
+        <a href="/contact" class="fc-btn fc-btn-brass" data-link>Request Custom 9-TV Placement &rarr;</a>
       </div>
 
       <div id="fc-home-ads-grid" class="fc-grid-3">
@@ -187,11 +276,26 @@
     </div>
   </section>
 
-  <!-- 6. VERIFIED SCOTTSDALE REVIEWS & COMMUNITY FEED -->
-  <section id="reviews-and-community" class="fc-section" aria-labelledby="reviews-home-heading">
+  <!-- 7. BARBER & STYLIST CAREERS + VERIFIED REVIEWS + VIP CLUB -->
+  <section id="reviews-and-community" class="fc-section fc-section-alt" aria-labelledby="reviews-home-heading">
     <div class="fc-container">
-      <div style="text-align: center; margin-bottom: 2.5rem;">
-        <span class="fc-kicker">Verified Scottsdale Proof</span>
+      <!-- Hiring Barbers & Stylists Callout -->
+      <div class="fc-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.75rem; align-items: center; margin-bottom: 3rem; border-left: 4px solid #C81E2B;">
+        <div>
+          <span class="fc-badge" style="margin-bottom: 0.5rem;">Now Hiring &bull; Licensed Arizona Pros</span>
+          <h3 style="font-size: 1.45rem; font-weight: 900; color: #F8F7F4; margin: 0 0 0.5rem 0;">Grow Your Chair at Fabulous Cuts Scottsdale</h3>
+          <p style="color: #B4B4C0; font-size: 0.94rem; margin: 0; line-height: 1.6;">
+            Looking for an established North Scottsdale clientele in Grayhawk Plaza? We&rsquo;re expanding our team of licensed barbers, hair stylists, interns, and assistants.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end;">
+          <a href="tel:+14805131099" class="fc-btn fc-btn-brass">Call Boris: (480) 513-1099</a>
+          <a href="/contact" class="fc-btn fc-btn-outline" data-link>Apply Online</a>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-bottom: 2.25rem;">
+        <span class="fc-kicker">4.9 ★ Verified Scottsdale Proof</span>
         <h2 id="reviews-home-heading" class="fc-title">What North Scottsdale Says About Us</h2>
       </div>
 
@@ -199,12 +303,12 @@
 
       <hr class="fc-divider" />
 
-      <!-- Lead Magnet / VIP Club Signup (Wired to Foundation's initHomePage lead magnet handler) -->
+      <!-- Lead Magnet / VIP Club Signup -->
       <div class="fc-card fc-card-featured" style="text-align: center; max-width: 780px; margin: 2.5rem auto;">
-        <span class="fc-badge" style="margin-bottom: 0.75rem;">VIP Club • Save $5 + Comedy Lineups</span>
+        <span class="fc-badge" style="margin-bottom: 0.75rem;">VIP Club &bull; Save $5 + Comedy Lineups + 2027 Club Waitlist</span>
         <h3 style="font-size: 1.5rem; font-weight: 900; color: #F4F4F6; margin: 0 0 0.5rem 0;">Get Friday Comedy Lineups &amp; Grooming Perks</h3>
-        <p style="color: #A8A8B3; font-size: 0.95rem; margin: 0 auto 1.25rem; max-width: 540px; text-align: center !important;">
-          Join the North Scottsdale VIP list for weekly headliner announcements, priority table drops, and your instant <strong style="color: #FF6B74;">SAVE5</strong> booking code.
+        <p style="color: #A8A8B3; font-size: 0.95rem; margin: 0 auto 1.25rem; max-width: 560px; text-align: center !important;">
+          Join our North Scottsdale VIP list for Friday headliner drops, early access to <strong>The Fabulous Club</strong> monthly memberships, and your instant <strong style="color: #FF6B74;">SAVE5</strong> booking code.
         </p>
         <form id="lead-magnet-form" style="display: flex; gap: 0.75rem; max-width: 520px; margin: 0 auto; flex-wrap: wrap;">
           <label for="lead-magnet-email" class="sr-only">Email address</label>

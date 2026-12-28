@@ -205,7 +205,7 @@ export async function initShopPage() {
         const price = (item.pricing?.basePrice || item.price || 1500) / 100;
         const tags = item.tags || [];
         const rating = item.rating || 4.8;
-        const defaultImg = 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&q=80&w=400';
+        const defaultImg = './assets/media/brand-card-cultured.jpg';
         const rawImgUrl = item.image || item.preview?.featuredImage?.src || defaultImg;
         const imgUrl = sanitizeUrl(rawImgUrl);
         const stripePriceId = escapeHTML(item.pricing?.stripePriceId || item.stripePriceId || '');

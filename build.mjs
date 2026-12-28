@@ -40,10 +40,10 @@ if (!IS_CI && fs.existsSync(path.join(localCore, 'scripts', 'assemble-site.mjs')
 const SITE_URL = process.env.SITE_CANONICAL_URL || 'https://fabulous-cuts.pages.dev';
 
 const HEAD_INJECT_HTML = `
-  <meta name="description" content="Fabulous Cuts in Grayhawk Plaza, North Scottsdale — Men's, Women's &amp; Kids haircuts, skin fades, hot-towel shaves, signature 1-min massage, Friday Comedy Lounge (6–10 PM) &amp; 9-TV local ads. Book online!" />
+  <meta name="description" content="Fabulous Cuts in Grayhawk Plaza, North Scottsdale — Men's, Women's &amp; Kids haircuts, skin fades, hot-towel shaves, signature 1-min massage, 4.9★ Google Business reviews &amp; multi-service online booking!" />
   <link rel="canonical" href="${SITE_URL}/" />
-  <meta property="og:title" content="Fabulous Cuts Scottsdale | Barbershop, Salon &amp; Friday Comedy Lounge" />
-  <meta property="og:description" content="Cultured. Confident. Untouchable. Master barbers &amp; stylists in Grayhawk Plaza (20701 N. Scottsdale Rd, Suite 103C), live Friday Night Comedy (6–10 PM), and 9-TV local business advertising." />
+  <meta property="og:title" content="Fabulous Cuts Scottsdale | Premier Barbershop &amp; Grooming Salon" />
+  <meta property="og:description" content="Cultured. Confident. Untouchable. Founded by Boris Shakarov &amp; Maria Shakarov in Grayhawk Plaza (20701 N. Scottsdale Rd, Suite 103C) — precision fades, hot-towel shaves, women's &amp; kids cuts, and 9-TV local ads." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${SITE_URL}/" />
   <meta property="og:image" content="${SITE_URL}/assets/media/commercial-still-15.jpg" />
@@ -100,7 +100,7 @@ const HEAD_INJECT_HTML = `
           "https://thefabulousexperience.com",
           "https://borisshakarov.website"
         ],
-        "description": "North Scottsdale barbershop & salon in Grayhawk Plaza led by master barber Boris Shakarov and an 8-person crew — precision fades, hot-towel shaves, women's & kids cuts, Friday Comedy Lounge (6–10 PM), and 9-TV local advertising."
+        "description": "North Scottsdale barbershop & salon in Grayhawk Plaza founded by master barber Boris Shakarov and Maria Shakarov alongside our licensed grooming team — precision fades, hot-towel shaves, women's & kids cuts, multi-service booking, and 9-TV local advertising."
       },
       {
         "@type": "FAQPage",
@@ -119,15 +119,15 @@ const HEAD_INJECT_HTML = `
             "name": "What are Fabulous Cuts' hours and team schedules?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Grooming hours are Mon–Thu 9:00 AM–7:00 PM, Fri 9:00 AM–5:00 PM, Sat 9:00 AM–5:00 PM, and Sun 10:00 AM–5:00 PM across 8 master barbers and stylists: Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli, and Tammy."
+              "text": "Grooming hours are Mon–Thu 9:00 AM–7:00 PM, Fri 9:00 AM–5:00 PM, Sat 9:00 AM–5:00 PM, and Sun 10:00 AM–5:00 PM with Boris Shakarov, Maria Shakarov, and our licensed barber & stylist team. Multi-service stacking and Fair Round-Robin online booking are available."
             }
           },
           {
             "@type": "Question",
-            "name": "What is The Fabulous Comedy Experience on Friday nights?",
+            "name": "Does Fabulous Cuts host Friday Night Comedy?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Every Friday night (18+), Fabulous Cuts flips into an intimate North Scottsdale stand-up comedy & entrepreneur networking lounge from 6:00 PM to 10:00 PM MST (Doors & Networking 6 PM, Live Show 7–10 PM) hosted with Nick Stamos."
+              "text": "Yes — after grooming wraps on Fridays, our space hosts our sister network The Fabulous Experience (thefabulousexperience.com) for a FREE open-mic comedy night & weekly contest (sign-ups 7:30 PM, live show 8:00–10:00 PM, complimentary pizza & drinks, donations welcomed)."
             }
           }
         ]
@@ -139,14 +139,12 @@ const HEAD_INJECT_HTML = `
 
 const SEO_FALLBACK_HTML = `
   <section class="fc-ssr-fallback" style="max-width:960px;margin:0 auto;padding:4rem 1.5rem;color:#f5f5f5;">
-    <h1>Fabulous Cuts Scottsdale — Barbershop, Salon &amp; Friday Night Comedy Lounge</h1>
-    <p>Cultured. Confident. Untouchable. Located at 20701 N. Scottsdale Rd, Suite 103C in Grayhawk Plaza, North Scottsdale, AZ 85255. Book precision fades, straight-razor shaves, beard trims, women's haircuts, kids cuts, and facials online with Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli, or Tammy — every cut includes our signature hot towel and complimentary 1-minute massage.</p>
-    <h2>Friday Night Comedy Lounge (6:00 PM – 10:00 PM MST)</h2>
-    <p>Every Friday evening, Fabulous Cuts transforms into The Fabulous Comedy Experience — doors and Scottsdale entrepreneur networking at 6:00 PM, live stand-up comedy &amp; open mic 7:00 PM – 10:00 PM.</p>
+    <h1>Fabulous Cuts Scottsdale — Premier Barbershop &amp; Grooming Salon</h1>
+    <p>Cultured. Confident. Untouchable. Located at 20701 N. Scottsdale Rd, Suite 103C in Grayhawk Plaza, North Scottsdale, AZ 85255. Founded by Boris Shakarov and Maria Shakarov with our licensed barber &amp; stylist team. Stack precision fades, straight-razor shaves, beard trims, women's haircuts, kids cuts, and facials online — every cut includes our signature hot towel and complimentary 1-minute massage.</p>
     <ul>
-      <li><a href="/contact">Book a Barber or Stylist Online (Code: SAVE5)</a></li>
-      <li><a href="/about">Meet Our 8 Barbers &amp; Stylists + Schedules</a></li>
-      <li><a href="/events">Friday Night Comedy Lounge (6 PM – 10 PM)</a></li>
+      <li><a href="/contact">Book Multi-Service Chair Online (Code: SAVE5)</a></li>
+      <li><a href="/about">Meet Boris, Maria &amp; Our Licensed Crew</a></li>
+      <li><a href="/gallery">Real North Scottsdale Haircut Lookbook</a></li>
       <li><a href="/shop">Grooming Essentials &amp; 9-TV Local Advertising</a></li>
     </ul>
   </section>

@@ -6,7 +6,7 @@
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v7_crest_header';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v8_gbp_dynamic_clean';
 
     const FABULOUS_THEME = {
       name: 'Fabulous Cuts Obsidian & Crimson',
@@ -40,7 +40,7 @@
 
     const FABULOUS_CONFIG = {
       siteTitle: 'Fabulous Cuts',
-      siteTagline: 'Cultured. Confident. Untouchable. North Scottsdale’s premier barbershop, salon & Friday night comedy lounge.',
+      siteTagline: 'Cultured. Confident. Untouchable. North Scottsdale’s premier barbershop & grooming salon in Grayhawk Plaza.',
       logoUrl: './assets/media/fabulous-cuts-logo.png',
       siteLogo: {
         src: './assets/media/fabulous-cuts-logo.png',
@@ -49,7 +49,6 @@
       navigation: [
         { label: 'Home', url: '/home', target: '_self', requiredRole: 'public' },
         { label: 'Services & Shop', url: '/shop', target: '_self', requiredRole: 'public' },
-        { label: 'Friday Comedy', url: '/events', target: '_self', requiredRole: 'public' },
         { label: 'Lookbook', url: '/gallery', target: '_self', requiredRole: 'public' },
         { label: 'Videos', url: '/videos', target: '_self', requiredRole: 'public' },
         { label: 'Meet the Crew', url: '/about', target: '_self', requiredRole: 'public' },
@@ -65,14 +64,38 @@
       chatbot: {
         enabled: true,
         name: 'Fabulous Cuts Concierge',
-        systemPrompt: 'You are the AI concierge for Fabulous Cuts in Grayhawk Plaza, North Scottsdale (20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255; phone (480) 513-1099). Shop hours: Mon–Thu 9 AM–7 PM, Fri 9 AM–5 PM, Sat 9 AM–5 PM, Sun 10 AM–5 PM. Every haircut includes a signature hot towel and complimentary 1-minute massage. Help guests check live availability and book Men’s, Women’s, Kids, Color, Facial, or Waxing appointments directly onto our 8-person team’s Google Workspace calendars: Boris (Mon/Wed 11–7, Tue/Thu 4–7, Fri 11–5, Sat 9–5, Sun 10–5), Maria (Mon/Tue/Thu/Fri 9–5), Vilma (Mon/Tue/Thu/Fri 9–5, Wed 12–7), Irina (Mon/Wed 9–5), Freddi (Tue/Wed/Sat 10–5), Ellis (Mon/Tue/Thu 1–7, Fri/Sun 11–5), Lolli (Sat 9–5, Sun 10–5), Tammy (Wed/Fri/Sat 10–5, Thu 12–6), or First Available. Mention promo code SAVE5 ($5 off online), Friday Comedy Experience (Doors & Networking 6 PM, Live Show 7–10 PM with host Nick Stamos), or 9-TV local business advertising.',
-        welcomeMessage: 'Welcome to Fabulous Cuts in Grayhawk Plaza! Book with Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli, or Tammy (code SAVE5 for $5 off online), grab Friday Comedy Lounge seats (Doors 6 PM), or ask about 9-TV in-shop ads.',
-        voiceWelcomeMessage: 'Thank you for calling Fabulous Cuts in North Scottsdale. I can book your haircut, fade, shave, or styling appointment directly onto our crew’s calendar. How can I help you today?'
+        systemPrompt: 'You are the AI concierge for Fabulous Cuts in Grayhawk Plaza, North Scottsdale (20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255; phone (480) 513-1099). Shop hours: Mon–Thu 9 AM–7 PM, Fri 9 AM–5 PM, Sat 9 AM–5 PM, Sun 10 AM–5 PM. Every haircut includes a signature hot towel and complimentary 1-minute massage. Founded by master barber Boris Shakarov alongside his mother Maria Shakarov and our licensed team of barbers & stylists. Clients can stack multiple services in a single appointment (duration automatically adds up) and choose a preferred specialist or Fair Round-Robin auto-assignment onto our live Google Workspace calendars. Mention promo code SAVE5 ($5 off online), our 9-TV local business advertising, or direct Friday night comedy inquiries to our sister network The Fabulous Experience (thefabulousexperience.com — FREE Friday open mic, sign-ups 7:30 PM, show 8–10 PM).',
+        welcomeMessage: 'Welcome to Fabulous Cuts in Grayhawk Plaza! Book one or multiple stacked grooming services online with Boris, Maria, or any available licensed specialist (code SAVE5 for $5 off), check our Google reviews, or ask about 9-TV local ads.',
+        voiceWelcomeMessage: 'Thank you for calling Fabulous Cuts in North Scottsdale. I can book your haircut, fade, shave, or stacked grooming services directly onto our crew’s calendar. How can I help you today?'
+      },
+      googleBusiness: {
+        placeId: '',
+        businessName: 'Fabulous Cuts',
+        primaryCategory: 'Barber Shop & Grooming Salon',
+        address: '20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255',
+        phone: '(480) 513-1099',
+        hoursSummary: 'Mon–Thu 9 AM–7 PM • Fri–Sat 9 AM–5 PM • Sun 10 AM–5 PM',
+        mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Fabulous+Cuts+20701+N+Scottsdale+Rd+Suite+103C+Scottsdale+AZ+85255',
+        reviewUrl: 'https://www.google.com/maps/search/?api=1&query=Fabulous+Cuts+20701+N+Scottsdale+Rd+Suite+103C+Scottsdale+AZ+85255',
+        embedMapQuery: 'Fabulous Cuts, 20701 N Scottsdale Rd Suite 103C, Scottsdale, AZ 85255',
+        starRating: 4.9,
+        totalReviews: 475,
+        showProfileCard: true,
+        showMapEmbed: true,
+        highlights: [
+          'Signature Hot Towel + Free 1-Min Massage',
+          'Men’s, Women’s & Kids Hair Care',
+          'Walk-Ins & Online Multi-Service Booking',
+          'Easy Free Parking in Grayhawk Plaza',
+          '9 HD In-Shop Screens'
+        ]
       },
       calendarBooking: {
         timeZone: 'America/Phoenix',
         providerLabel: 'Preferred Barber / Stylist',
         allowAnyProvider: true,
+        allowMultiService: true,
+        assignmentMode: 'round_robin',
         slotStepMin: 30,
         defaultDurationMin: 30,
         promoHint: 'SAVE5',
@@ -251,7 +274,20 @@
         senderName: 'Fabulous Cuts Billing'
       },
       features: {
-        webRadioPlayer: false
+        education: false,
+        academy: false,
+        courses: false,
+        podcast: false,
+        liveStreaming: false,
+        live: false,
+        events: false,
+        webRadioPlayer: false,
+        docs: false,
+        shop: true,
+        videoPortal: true,
+        photoGallery: true,
+        googleReviews: true,
+        chatWidget: true
       }
     };
 
@@ -276,6 +312,7 @@
         ...FABULOUS_CONFIG,
         siteLogo: FABULOUS_CONFIG.siteLogo,
         navigation: FABULOUS_CONFIG.navigation,
+        googleBusiness: { ...(existingCfg.googleBusiness || {}), ...FABULOUS_CONFIG.googleBusiness },
         adminEmails: ['contact@thefabulousexperience.com'],
         email: { ...(existingCfg.email || {}), ...FABULOUS_CONFIG.email },
         google: { ...(existingCfg.google || {}), ...FABULOUS_CONFIG.google },

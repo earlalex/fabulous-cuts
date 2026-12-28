@@ -8,7 +8,7 @@
       Book Online &amp; Save $5 on Your Appointment
     </h1>
     <p style="font-size: 1.05rem; color: #E2E5EC; max-width: 740px; margin: 0 auto 1.25rem; text-align: center !important;">
-      Choose from our full Men&rsquo;s, Women&rsquo;s, Kids, Facial &amp; Waxing menu with <strong style="color: #FF6B74;">Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli, or Tammy</strong>. Every haircut includes a steamed hot towel &amp; complimentary 1-minute massage.
+      Stack one or multiple Men&rsquo;s, Women&rsquo;s, Kids, Facial &amp; Waxing services with <strong style="color: #FF6B74;">Boris, Maria, or our licensed team</strong> &mdash; available times shift automatically for your total duration, and unassigned bookings rotate fairly via Round-Robin. Every haircut includes a steamed hot towel &amp; complimentary 1-minute massage.
     </p>
     <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; font-size: 0.9rem; color: #F8F7F4; font-weight: 700;">
       <span>📍 Grayhawk Plaza &bull; 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255</span>
@@ -29,16 +29,28 @@
         <span class="fc-badge">SAVE5 Applied (-$5)</span>
       </div>
 
-      <!-- Service & Preferred Barber Selection -->
+      <!-- Service Stacking & Preferred Barber Selection -->
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="appointment-details-row">
         <div>
-          <label for="appt-service" style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #FF6B74; margin-bottom: 0.4rem;">Select Service</label>
-          <select id="appt-service" style="width: 100%; padding: 0.75rem;"></select>
+          <label for="appt-service" style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #FF6B74; margin-bottom: 0.4rem;">Add Service(s) to Stack</label>
+          <div style="display: flex; gap: 0.45rem;">
+            <select id="appt-service" style="flex: 1; padding: 0.75rem;"></select>
+            <button type="button" id="btn-add-stacked-service" class="fc-btn fc-btn-outline" style="padding: 0 0.9rem; font-size: 0.76rem; white-space: nowrap;">+ Add</button>
+          </div>
         </div>
         <div>
           <label for="appt-barber" style="display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #FF6B74; margin-bottom: 0.4rem;">Preferred Barber / Stylist</label>
           <select id="appt-barber" style="width: 100%; padding: 0.75rem;"></select>
         </div>
+      </div>
+
+      <!-- Stacked Services Pills Strip -->
+      <div id="fc-stacked-services-box" style="padding: 0.75rem 0.95rem; background: #0B0B0D; border: 1px solid #2A2A35; border-radius: 3px; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.75rem;">
+          <strong style="color: #D4D4DC; text-transform: uppercase; letter-spacing: 0.08em;">Selected Services (Time Stacks Automatically)</strong>
+          <span id="fc-stacked-duration-badge" style="color: #FF858D; font-weight: 800;">30 min total</span>
+        </div>
+        <div id="fc-stacked-services-pills" style="display: flex; flex-wrap: wrap; gap: 0.45rem;"></div>
       </div>
 
       <!-- Selected Barber Real Shift Strip -->
@@ -145,13 +157,13 @@
             <a id="sidebar-biz-email" href="mailto:contact@thefabulousexperience.com" style="color: #F8F7F4; text-decoration: none;">contact@thefabulousexperience.com</a>
           </div>
           <div>
-            <strong style="display: block; font-size: 0.75rem; color: #FF6B74; text-transform: uppercase; letter-spacing: 0.08em;">Shop &amp; Comedy Lounge Hours</strong>
+            <strong style="display: block; font-size: 0.75rem; color: #FF6B74; text-transform: uppercase; letter-spacing: 0.08em;">Shop Hours</strong>
             <div id="sidebar-biz-hours" style="color: #E2E2E8; line-height: 1.65; margin-top: 0.25rem;">
               Mon–Thu: 9:00 AM – 7:00 PM<br/>
               Friday: 9:00 AM – 5:00 PM<br/>
-              <span style="color: #FF6B74; font-weight: 700;">Friday Comedy: 6:00 PM – 10:00 PM (Show 7 PM)</span><br/>
               Saturday: 9:00 AM – 5:00 PM<br/>
-              Sunday: 10:00 AM – 5:00 PM
+              Sunday: 10:00 AM – 5:00 PM<br/>
+              <span style="color: #FF858D; font-size: 0.82rem;">After-hours Fridays: FREE Comedy at <a href="https://thefabulousexperience.com" target="_blank" rel="noopener noreferrer" style="color: #FF858D; text-decoration: underline;">The Fabulous Experience</a> (Sign-ups 7:30 PM · Show 8–10 PM)</span>
             </div>
           </div>
         </div>
@@ -187,6 +199,11 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- Full Google Business Profile Map & Verified Reviews -->
+  <div style="margin-top: 3rem;">
+    <google-reviews theme="dark" limit="3" show-profile="true" show-map="true"></google-reviews>
   </div>
 
   <style>

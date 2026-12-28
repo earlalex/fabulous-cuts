@@ -6,7 +6,7 @@
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v6_admin_lock';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v7_crest_header';
 
     const FABULOUS_THEME = {
       name: 'Fabulous Cuts Obsidian & Crimson',
@@ -42,6 +42,19 @@
       siteTitle: 'Fabulous Cuts',
       siteTagline: 'Cultured. Confident. Untouchable. North Scottsdale’s premier barbershop, salon & Friday night comedy lounge.',
       logoUrl: './assets/media/fabulous-cuts-logo.png',
+      siteLogo: {
+        src: './assets/media/fabulous-cuts-logo.png',
+        alt: 'Fabulous Cuts Official Hexagonal Crest'
+      },
+      navigation: [
+        { label: 'Home', url: '/home', target: '_self', requiredRole: 'public' },
+        { label: 'Services & Shop', url: '/shop', target: '_self', requiredRole: 'public' },
+        { label: 'Friday Comedy', url: '/events', target: '_self', requiredRole: 'public' },
+        { label: 'Lookbook', url: '/gallery', target: '_self', requiredRole: 'public' },
+        { label: 'Videos', url: '/videos', target: '_self', requiredRole: 'public' },
+        { label: 'Meet the Crew', url: '/about', target: '_self', requiredRole: 'public' },
+        { label: 'Book Chair', url: '/contact', target: '_self', requiredRole: 'public' }
+      ],
       isInstalled: true,
       adminEmails: ['contact@thefabulousexperience.com'],
       socialLinks: {
@@ -261,6 +274,8 @@
       const merged = {
         ...existingCfg,
         ...FABULOUS_CONFIG,
+        siteLogo: FABULOUS_CONFIG.siteLogo,
+        navigation: FABULOUS_CONFIG.navigation,
         adminEmails: ['contact@thefabulousexperience.com'],
         email: { ...(existingCfg.email || {}), ...FABULOUS_CONFIG.email },
         google: { ...(existingCfg.google || {}), ...FABULOUS_CONFIG.google },

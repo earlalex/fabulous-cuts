@@ -66,38 +66,142 @@ body.has-sticky-player {
   padding: 0;
 }
 
-/* Global Header & Navigation */
+/* Global Header & Navigation — Classic Heritage Barbershop Crest Architecture */
 #global-header {
   position: sticky;
   top: 0;
   z-index: 9999;
 }
 
+/* Signature Classic Barber-Pole Top Accent Ribbon */
+#global-header::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 4px;
+  background: repeating-linear-gradient(
+    125deg,
+    #C81E2B 0px,
+    #C81E2B 14px,
+    #F8F7F4 14px,
+    #F8F7F4 26px,
+    #1B365D 26px,
+    #1B365D 40px,
+    #F8F7F4 40px,
+    #F8F7F4 52px
+  );
+}
+
 #utility-header {
-  background: #08080A !important;
-  border-bottom: 1px solid #24242B !important;
+  background: #060608 !important;
+  border-bottom: 1px solid #1E1E26 !important;
   color: #A8A8B3 !important;
+  padding: 0.38rem 1.5rem !important;
+  font-size: 0.78rem !important;
+}
+
+#utility-header .utility-left > span:first-child {
+  display: none !important;
+}
+
+#utility-header .utility-left > span:nth-child(2) {
+  display: none !important;
+}
+
+#utility-header .utility-left::after {
+  content: "GRAYHAWK PLAZA  •  20701 N. SCOTTSDALE RD, SUITE 103C  •  (480) 513-1099  •  CODE SAVE5 FOR $5 OFF";
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #D4D4DC;
 }
 
 #main-header {
-  background: rgba(11, 11, 13, 0.95) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(200, 30, 43, 0.34) !important;
+  background: linear-gradient(180deg, rgba(16, 16, 20, 0.98) 0%, rgba(10, 10, 13, 0.97) 100%) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 2px solid #C81E2B !important;
+  padding: 0.75rem 1.5rem !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+
+#main-header .nav-container > a[href="/home"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.8rem !important;
+  text-decoration: none !important;
+}
+
+#main-header .nav-container > a[href="/home"] img {
+  height: 50px !important;
+  width: 50px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+  transition: transform 0.2s ease;
+}
+
+#main-header .nav-container > a[href="/home"]:hover img {
+  transform: scale(1.05);
+}
+
+#main-header .nav-container > a[href="/home"] span {
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: 1.32rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: #F8F7F4 !important;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+#main-header .nav-container > a[href="/home"] span::after {
+  content: "NORTH SCOTTSDALE BARBERSHOP";
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  color: #FF6B74;
+  margin-top: 3px;
+}
+
+#main-header .nav-menu {
+  gap: 0.45rem !important;
 }
 
 #main-header .nav-link {
   color: #E2E2E8 !important;
   text-transform: uppercase;
-  font-size: 0.78rem !important;
-  letter-spacing: 0.08em;
+  font-size: 0.76rem !important;
+  letter-spacing: 0.1em;
   font-weight: 700 !important;
+  padding: 0.48rem 0.75rem !important;
+  border-radius: 2px !important;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
 }
 
 #main-header .nav-link:hover,
 #main-header .nav-link.active {
-  color: #FF6B74 !important;
-  background: rgba(200, 30, 43, 0.14) !important;
+  color: #FFFFFF !important;
+  background: rgba(200, 30, 43, 0.12) !important;
+  border-bottom-color: #C81E2B !important;
+}
+
+#main-header .nav-link[data-path="/contact"] {
+  background: #C81E2B !important;
+  color: #FFFFFF !important;
+  border-bottom-color: transparent !important;
+  padding: 0.52rem 1rem !important;
+  border-radius: 3px !important;
+  box-shadow: 0 6px 18px rgba(200, 30, 43, 0.38);
+}
+
+#main-header .nav-link[data-path="/contact"]:hover {
+  background: #E63946 !important;
+  transform: translateY(-1px);
 }
 
 #nav-auth-btn, #mobile-nav-auth-btn {

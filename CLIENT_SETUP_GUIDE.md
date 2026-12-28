@@ -35,7 +35,7 @@ Create or sign in to each account below using **`contact@thefabulousexperience.c
 
 Download the latest universal installer for your computer (zero coding or developer tools required):
 
-- **Download Latest Release:** https://github.com/earlalex/foundation-studio/releases/latest
+- **Download Latest Release:** https://github.com/earlalex/foundation-studio-releases/releases/latest
   - **macOS (Apple Silicon M1–M4 & Intel):** Download `foundation-studio-*-mac-universal.dmg`, open it, and drag **Foundation Studio** into **Applications**.
     - *First-launch Mac tip:* Because the app is distributed directly from Black Sage rather than the Mac App Store, right-click **Foundation Studio** in Applications and click **Open → Open** (or allow it once in **System Settings → Privacy & Security → Open Anyway**).
   - **Windows:** Run `Foundation-Studio-Setup-*-win-x64.exe` (or the Portable `.exe`).

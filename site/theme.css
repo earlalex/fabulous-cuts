@@ -134,10 +134,10 @@ body.has-sticky-player {
 }
 
 #main-header .nav-container > a[href="/home"] img {
-  height: 50px !important;
-  width: 50px !important;
+  height: 68px !important;
+  width: 68px !important;
   object-fit: contain !important;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.72));
   transition: transform 0.2s ease;
 }
 

@@ -1140,7 +1140,7 @@ export function buildFabulousCutsContentSeed() {
   // 5. Verified 5-Star Reviews
   FABULOUS_REVIEWS.forEach(r => { items[r.id] = r; });
 
-  // 6. Editorial Blog & Podcast Entries
+  // 6. Editorial Blog Entries (Zero Foundation Core sample media)
   items['blog-scottsdale-grooming-guide'] = {
     type: 'blog',
     id: 'blog-scottsdale-grooming-guide',
@@ -1156,36 +1156,35 @@ export function buildFabulousCutsContentSeed() {
     access: { visibility: 'public' }
   };
 
-  items['podcast-barbershop-banter-ep1'] = {
-    type: 'podcast',
-    id: 'podcast-barbershop-banter-ep1',
-    title: 'The Fabulous Experience — Chair Talk, Comedy & Scottsdale Entrepreneurship',
-    description: 'Uncut stories from the chairs—local comics, Scottsdale founders, and our 8-person master barber crew talk craft, laughs, and community.',
-    audioUrl: './assets/sample-media/foundation-sample-podcast-ep01.mp3',
-    audio: { src: './assets/sample-media/foundation-sample-podcast-ep01.mp3' },
-    cover: './assets/media/brand-card-cultured.jpg',
-    preview: { featuredImage: { src: './assets/media/brand-card-cultured.jpg' } },
-    longFormText: ['Recorded straight from North Scottsdale Road between cuts and Friday showtime.'],
-    author: 'Fabulous Cuts Media',
-    date: '2026-12-15',
-    tags: ['Comedy', 'Scottsdale', 'Barbershop'],
-    access: { visibility: 'public' }
-  };
-
   return items;
 }
 
 export function seedFabulousCuts(configManager) {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
 
-  const SEED_VERSION = 'fabulous-cuts-scottsdale-v3-authentic';
+  const SEED_VERSION = 'fabulous-cuts-scottsdale-v4-crest-clean';
 
   const params = new URLSearchParams(window.location.search || '');
   if (params.get('fresh') === '1') return;
 
   const PRIMARY_ADMIN = 'contact@thefabulousexperience.com';
+  const SITE_LOGO = {
+    src: './assets/media/fabulous-cuts-logo.png',
+    alt: 'Fabulous Cuts Official Hexagonal Crest'
+  };
+  const NAV_ITEMS = [
+    { label: 'Home', url: '/home', target: '_self', requiredRole: 'public' },
+    { label: 'Services & Shop', url: '/shop', target: '_self', requiredRole: 'public' },
+    { label: 'Friday Comedy', url: '/events', target: '_self', requiredRole: 'public' },
+    { label: 'Lookbook', url: '/gallery', target: '_self', requiredRole: 'public' },
+    { label: 'Videos', url: '/videos', target: '_self', requiredRole: 'public' },
+    { label: 'Meet the Crew', url: '/about', target: '_self', requiredRole: 'public' },
+    { label: 'Book Chair', url: '/contact', target: '_self', requiredRole: 'public' }
+  ];
   if (configManager && configManager.current) {
     configManager.current.isInstalled = true;
+    configManager.current.siteLogo = SITE_LOGO;
+    configManager.current.navigation = NAV_ITEMS;
     const currentAdmins = Array.isArray(configManager.current.adminEmails)
       ? configManager.current.adminEmails.filter((e) => e && e.toLowerCase() !== 'admin@earlalex.com')
       : [];
@@ -1213,6 +1212,8 @@ export function seedFabulousCuts(configManager) {
       localStorage.setItem('foundation_config', JSON.stringify({
         ...configManager.current,
         ...existing,
+        siteLogo: SITE_LOGO,
+        navigation: NAV_ITEMS,
         isInstalled: true,
         adminEmails: existingAdmins,
         email: { ...(existing.email || {}), defaultFromEmail: PRIMARY_ADMIN, inboundForwardingTarget: PRIMARY_ADMIN },
@@ -1225,7 +1226,7 @@ export function seedFabulousCuts(configManager) {
     const seededItems = buildFabulousCutsContentSeed();
     localStorage.setItem('foundation_local_content', JSON.stringify(seededItems));
     localStorage.setItem('foundation_content_seeded', 'true');
-    localStorage.setItem('foundation_content_seed_version', '2026-12-authentic-v3');
+    localStorage.setItem('foundation_content_seed_version', '2026-12-authentic-v4');
     localStorage.setItem('fabulous_cuts_seed_version', SEED_VERSION);
   }
 }

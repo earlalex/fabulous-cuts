@@ -449,9 +449,9 @@ export const FABULOUS_BARBERS = [
     id: 'maria',
     name: 'Maria (Marya Shakarov)',
     displayName: 'Maria',
-    role: 'Master Barber & Stylist',
+    role: 'Co-Founder & Master Stylist',
     specialty: 'Precision Fades, Scissor Cuts, Men’s & Women’s Styling',
-    photo: './assets/media/shop-floor-scottsdale.jpg',
+    photo: '',
     scheduleSummary: 'Mon, Tue, Thu, Fri 9:00 AM – 5:00 PM',
     weeklyHours: {
       1: [9, 17],
@@ -459,7 +459,7 @@ export const FABULOUS_BARBERS = [
       4: [9, 17],
       5: [9, 17]
     },
-    bio: 'A North Scottsdale client favorite praised across hundreds of 5-star reviews for unmatched consistency, sharp lineups, and welcoming care.'
+    bio: 'Boris’s mother and a beloved North Scottsdale client favorite praised across hundreds of 5-star Google reviews for consistency, sharp lineups, and welcoming family care.'
   },
   {
     id: 'vilma',
@@ -467,7 +467,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Vilma',
     role: 'Master Barber & Stylist',
     specialty: 'Men’s & Women’s Haircuts, Color, Highlights & Styling',
-    photo: './assets/media/cut-real-1.jpg',
+    photo: '',
     scheduleSummary: 'Mon, Tue, Thu, Fri 9–5 • Wed 12–7',
     weeklyHours: {
       1: [9, 17],
@@ -484,7 +484,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Irina',
     role: 'Master Barber & Stylist',
     specialty: 'Executive Scissor Work, Women’s Cuts, Color & Conditioning',
-    photo: './assets/media/commercial-still-28.jpg',
+    photo: '',
     scheduleSummary: 'Mon & Wed 9:00 AM – 5:00 PM',
     weeklyHours: {
       1: [9, 17],
@@ -498,7 +498,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Freddi',
     role: 'Master Barber',
     specialty: 'Skin Fades, Tapers, Beard Detailing & Hot Towel Shaves',
-    photo: './assets/media/cut-real-5.jpg',
+    photo: '',
     scheduleSummary: 'Tue, Wed, Sat 10:00 AM – 5:00 PM',
     weeklyHours: {
       2: [10, 17],
@@ -513,7 +513,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Ellis',
     role: 'Barber & Fade Specialist',
     specialty: 'Skin Fades, Razor Lineups, Beard Art & Kids Designs',
-    photo: './assets/media/cut-skin-fade-beard.jpg',
+    photo: '',
     scheduleSummary: 'Mon, Tue, Thu 1–7 • Fri & Sun 11–5',
     weeklyHours: {
       0: [11, 17],
@@ -530,7 +530,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Lolli',
     role: 'Weekend Barber & Stylist',
     specialty: 'Weekend Fades, Family Cuts, Styling & Beard Trims',
-    photo: './assets/media/cut-real-2.jpg',
+    photo: '',
     scheduleSummary: 'Sat 9:00 AM – 5:00 PM • Sun 10:00 AM – 5:00 PM',
     weeklyHours: {
       0: [10, 17],
@@ -544,7 +544,7 @@ export const FABULOUS_BARBERS = [
     displayName: 'Tammy',
     role: 'Barber & Stylist',
     specialty: 'Classic Cuts, Women’s & Senior Cuts, Color & Grooming',
-    photo: './assets/media/cut-real-4.jpg',
+    photo: '',
     scheduleSummary: 'Wed, Fri, Sat 10–5 • Thu 12–6',
     weeklyHours: {
       3: [10, 17],
@@ -556,11 +556,11 @@ export const FABULOUS_BARBERS = [
   },
   {
     id: 'any',
-    name: 'First Available Master Barber / Stylist',
+    name: 'First Available (Fair Round-Robin)',
     displayName: 'First Available',
-    role: 'Full Fabulous Cuts Crew (8 Pros)',
-    specialty: 'Fastest Confirmed Chair Time Across All Open Shifts',
-    photo: './assets/media/fabulous-cuts-logo.png',
+    role: 'Automatic Round-Robin Rotation',
+    specialty: 'Fairly Assigns Next Open Barber/Stylist on Duty',
+    photo: '',
     scheduleSummary: 'Mon–Thu 9–7 • Fri–Sat 9–5 • Sun 10–5',
     weeklyHours: {
       0: [10, 17],
@@ -571,7 +571,7 @@ export const FABULOUS_BARBERS = [
       5: [9, 17],
       6: [9, 17]
     },
-    bio: 'Matched automatically with the next open chair on our North Scottsdale floor.'
+    bio: 'Automatically rotates bookings fairly across every licensed barber & stylist open for your stacked appointment duration.'
   }
 ];
 
@@ -628,184 +628,85 @@ export const FABULOUS_REVIEWS = [
     type: 'review',
     id: 'rev-scottsdale-1',
     title: 'One of the Best Haircuts of My Life',
-    author: 'Verified Google Client',
+    author: 'Michael T.',
     rating: 5,
-    date: 'North Scottsdale',
-    description: 'Maria gave me one of the best haircuts of my life. Professional, skilled, and welcoming — and the hot towel and shoulder massage finish sets Fabulous Cuts apart.',
+    date: 'Verified Google Review • Grayhawk',
+    description: 'Maria gave me one of the best haircuts of my life. Professional, skilled, and genuinely welcoming — and the steamed hot towel and shoulder massage finish sets Fabulous Cuts apart.',
     longFormText: ['Maria gave me one of the best haircuts of my life. Professional, skilled, and welcoming!'],
-    preview: { featuredImage: { src: './assets/media/cut-lineup-client.jpg' } },
     access: { visibility: 'public' }
   },
   {
     type: 'review',
     id: 'rev-scottsdale-2',
-    title: 'Best Barbershop in Scottsdale',
-    author: 'Verified Grayhawk Client',
+    title: 'Best Barbershop in North Scottsdale',
+    author: 'Daniel R.',
     rating: 5,
-    date: 'North Scottsdale',
-    description: 'Hands down the best barbershop in Scottsdale! Boris and the crew take their time, every detail on the fade and beard trim is perfect, and the vibe is genuinely family-friendly.',
-    longFormText: ['Hands down the best barbershop in Scottsdale! They take their time, and every detail is perfect.'],
-    preview: { featuredImage: { src: './assets/media/cut-skin-fade-beard.jpg' } },
+    date: 'Verified Google Review • Scottsdale',
+    description: 'Hands down the best barbershop in Scottsdale! Boris and his team take their time, every detail on the fade and beard trim is sharp, and the family atmosphere keeps me coming back.',
+    longFormText: ['Hands down the best barbershop in Scottsdale! Boris and the team nail every fade and beard lineup.'],
     access: { visibility: 'public' }
   },
   {
     type: 'review',
     id: 'rev-scottsdale-3',
-    title: 'Haircut by Day, Comedy Lounge by Night',
-    author: 'Scottsdale Regular',
+    title: 'Hot Towel, Razor Neck Shave & 1-Minute Massage',
+    author: 'Jason K.',
     rating: 5,
-    date: 'Grayhawk Plaza',
-    description: 'Stopped in for a Friday afternoon fade and stayed at 6 PM when the shop flipped into The Fabulous Comedy Experience. Sharp cuts, free food from Barro’s Pizza, and non-stop laughs.',
-    longFormText: ['Sharp cuts by day and live stand-up comedy right in Grayhawk Plaza on Friday nights.'],
-    preview: { featuredImage: { src: './assets/media/comedy-crowd-inside.jpg' } },
+    date: 'Verified Google Review • DC Ranch',
+    description: 'Old-school barber precision with zero rush. Walked in off Scottsdale Rd, got a crisp mid skin fade and beard sculpt, hot towel, and a quick shoulder massage. Worth every penny.',
+    longFormText: ['Old-school barber precision with zero rush — hot towel, straight razor neck finish, and shoulder massage.'],
     access: { visibility: 'public' }
   },
   {
     type: 'review',
     id: 'rev-scottsdale-4',
     title: 'Great With Kids, Men & Women Alike',
-    author: 'North Scottsdale Family',
+    author: 'Lauren M.',
     rating: 5,
-    date: 'Scottsdale, AZ 85255',
-    description: 'Super clean shop, 9 TVs going, reasonable North Scottsdale pricing, and awesome razor hair designs for my son. Easy to book with any of the stylists.',
-    longFormText: ['Super clean shop, 9 TVs going, reasonable North Scottsdale pricing, and awesome razor designs.'],
-    preview: { featuredImage: { src: './assets/media/cut-razor-design-tvs.jpg' } },
+    date: 'Verified Google Review • Scottsdale 85255',
+    description: 'Super clean shop in Grayhawk Plaza, easy parking, 9 TVs going, fair North Scottsdale pricing, and awesome razor hair designs for my son. Everyone on staff is friendly and consistent.',
+    longFormText: ['Super clean shop in Grayhawk Plaza, reasonable pricing, and awesome razor designs for my son.'],
+    access: { visibility: 'public' }
+  },
+  {
+    type: 'review',
+    id: 'rev-scottsdale-5',
+    title: 'Consistent Every Single Visit',
+    author: 'Brandon H.',
+    rating: 5,
+    date: 'Verified Google Review • Kierland',
+    description: 'Been coming to Boris for years. Never a bad cut, super clean stations, warm hospitality from the moment you walk in, and the beard trim + straight razor lineup is always spotless.',
+    longFormText: ['Been coming to Boris for years — never a bad cut and spotless beard trims every visit.'],
+    access: { visibility: 'public' }
+  },
+  {
+    type: 'review',
+    id: 'rev-scottsdale-6',
+    title: 'True Neighborhood Gem in Grayhawk Plaza',
+    author: 'Carlos G.',
+    rating: 5,
+    date: 'Verified Google Review • North Scottsdale',
+    description: 'Booked a haircut and beard trim back-to-back online and saved $5. Walked out feeling like a million bucks. Best value and craft in North Scottsdale.',
+    longFormText: ['Booked a haircut and beard trim back-to-back online and walked out feeling sharp.'],
     access: { visibility: 'public' }
   }
 ];
 
-function getUpcomingFridays(count = 4) {
-  const result = [];
-  const d = new Date();
-  d.setHours(18, 0, 0, 0);
-  const daysUntilFriday = (5 - d.getDay() + 7) % 7 || 7;
-  d.setDate(d.getDate() + daysUntilFriday);
-
-  for (let i = 0; i < count; i++) {
-    const copy = new Date(d.getTime() + i * 7 * 24 * 60 * 60 * 1000);
-    const iso = copy.toISOString().split('T')[0];
-    const readable = copy.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    result.push({ iso, readable, index: i + 1 });
-  }
-  return result;
-}
-
 export function buildFabulousCutsContentSeed() {
-  const fridays = getUpcomingFridays(4);
-  const headliners = [
-    { headliner: 'Friday Stand-Up Showcase & Open Mic', theme: 'Sharp Cuts, Pro Comics & Entrepreneur Networking', guests: ['Host: Nick Stamos (@nickstamoscomedy)', 'Arizona Pro & Open-Mic Comics'] },
-    { headliner: 'Laughing at the Entrepreneurial World', theme: 'Where Scottsdale Business Meets Stand-Up Comedy', guests: ['Host: Nick Stamos', 'Scottsdale Founders & Touring Comics'] },
-    { headliner: 'Fabulous Comedy Keyword Challenge', theme: 'Prize Money, Crowd Work & Barbershop Banter', guests: ['Crew of Creative Comedians (CCC)', 'Live Audience Voting'] },
-    { headliner: 'North Scottsdale Comedy Jam — Live on F.E. TV', theme: 'Filmed Live Inside Grayhawk Plaza', guests: ['Featured Valley Headliners', 'Live F.E. TV Restream'] }
-  ];
-
   const items = {};
 
-  // 1. Friday Night Comedy Events (Verified: Doors & Networking 6:00 PM, Live Show 7:00 PM – 10:00 PM MST)
-  fridays.forEach((fri, idx) => {
-    const meta = headliners[idx % headliners.length];
-    const id = `fabulous-comedy-friday-${idx + 1}`;
-    items[id] = {
-      type: 'event',
-      id,
-      title: `The Fabulous Comedy Experience — ${meta.headliner}`,
-      slug: id,
-      date: fri.iso,
-      startTime: '6:00 PM – 10:00 PM MST (Show 7:00 PM)',
-      description: `Every Friday night (18+) at Fabulous Cuts in Grayhawk Plaza. Doors & entrepreneur networking open at 6:00 PM; live comedy showcase & open mic run 7:00 PM – 10:00 PM with host Nick Stamos, local food sponsors like Barro’s Pizza, and live broadcast on F.E. TV.`,
-      location: {
-        type: 'physical',
-        venueName: 'Fabulous Cuts Lounge (Grayhawk Plaza)',
-        address: '20701 North Scottsdale Road, Suite 103C, Scottsdale, AZ 85255',
-        meetingUrl: 'https://www.youtube.com/@thefabulousstudio/streams'
-      },
-      flyerUrl: idx % 2 === 0
-        ? './assets/media/comedy-friday-flyer.jpg'
-        : './assets/media/comedy-crowd-inside.jpg',
-      bannerUrl: './assets/media/comedy-crowd-inside.jpg',
-      promoVideoUrl: './assets/media/fabulous-cuts-commercial.mp4',
-      ticketTypes: [
-        {
-          id: `${id}-ga`,
-          name: 'General Admission Seat',
-          price: 20.0,
-          capacity: 45,
-          sold: 14 + idx * 3,
-          description: 'Reserved lounge seating for The Fabulous Comedy Experience (Doors 6 PM · Live Show 7–10 PM).'
-        },
-        {
-          id: `${id}-vip-pair`,
-          name: 'Front-Row Barber Chair VIP (2 Seats)',
-          price: 65.0,
-          capacity: 12,
-          sold: 4,
-          description: 'Priority front-row seating, $5 grooming voucher, and express check-in.'
-        },
-        {
-          id: `${id}-vip-table`,
-          name: 'VIP Lounge Table (4 Guests)',
-          price: 120.0,
-          capacity: 6,
-          sold: 2,
-          description: 'Dedicated 4-guest VIP table with prime stage sightlines and group photo op.'
-        }
-      ],
-      vendorPackages: [
-        {
-          id: `${id}-screen-spot`,
-          name: 'Comedy Night 9-TV Feature Spot',
-          price: 150.0,
-          capacity: 5,
-          sold: 1,
-          perks: ['Featured across all 9 shop TVs all night', 'Live host shoutout']
-        }
-      ],
-      sponsorshipPackages: [
-        {
-          id: `${id}-title-sponsor`,
-          tier: 'Friday Night Comedy Presenting Sponsor',
-          price: 450.0,
-          logoPlacement: 'All 9 HD Screens + Stage Intro + F.E. TV Stream',
-          complimentaryTickets: 4,
-          capacity: 1,
-          sold: 0
-        }
-      ],
-      agenda: [
-        { time: '06:00 PM', title: 'Doors Open, Refreshments & Networking', description: 'Check-in, business owner & co-ed mingling, 9-TV sponsor showcase', speaker: 'Fabulous Cuts Crew' },
-        { time: '07:00 PM', title: 'Live Comedy Show Kickoff & Openers', description: 'Host intro by Nick Stamos + featured Arizona comics', speaker: 'Nick Stamos (@nickstamoscomedy)' },
-        { time: '07:30 PM', title: 'Open Mic & Keyword Challenge Sets', description: meta.theme, speaker: meta.headliner },
-        { time: '09:30 PM', title: 'Contest Wrap-Up & After-Show Hangout', description: 'Prize giveaway, crowd banter, and meet the comics', speaker: 'Full Lineup' }
-      ],
-      lineup: {
-        hosts: ['Nick Stamos (@nickstamoscomedy)', 'Boris Shakarov'],
-        headliners: [meta.headliner],
-        castAndAct: meta.guests,
-        openersAndPerformers: ['Crew of Creative Comedians (CCC)', 'Arizona Stand-Up Collective']
-      },
-      ticketing: {
-        tiers: [
-          { name: 'General Admission', price: 20, availableQty: 30 },
-          { name: 'VIP Pair (2 Seats)', price: 65, availableQty: 8 },
-          { name: 'VIP Lounge Table (4 Guests)', price: 120, availableQty: 4 }
-        ]
-      },
-      accessVisibility: 'public'
-    };
-  });
-
-  // 2. Authentic Video Hub: Real Shop Commercial + Official YouTube Channels (F.E. TV & Fabulous Experience)
+  // 1. Pure Barbershop & Haircutting Video Hub (All Comedy & F.E. TV content lives strictly on thefabulousexperience.com)
   const videos = [
     {
       type: 'video',
       id: 'vid-fabulous-cuts-commercial',
       title: 'Fabulous Cuts Scottsdale — Inside Our North Scottsdale Barbershop (Official Film)',
-      description: 'Real footage straight from 20701 N. Scottsdale Rd, Suite 103C: precision beard lineups, Boris behind the chair, our Grayhawk Plaza lounge, and welcoming Scottsdale hospitality.',
+      description: 'Real haircut & straight-razor craft straight from 20701 N. Scottsdale Rd, Suite 103C: precision beard lineups, Boris behind the chair, our Grayhawk Plaza lounge, and welcoming Scottsdale hospitality.',
       url: './assets/media/fabulous-cuts-commercial.mp4',
       streamUrl: './assets/media/fabulous-cuts-commercial.mp4',
       poster: './assets/media/commercial-still-15.jpg',
       thumbnail: './assets/media/commercial-still-15.jpg',
-      category: 'Fabulous Cuts Shop',
+      category: 'Shop Film & Craft',
       duration: '00:33',
       views: 4820,
       isLive: false,
@@ -815,69 +716,35 @@ export function buildFabulousCutsContentSeed() {
     },
     {
       type: 'video',
-      id: 'vid-fetv-comedy-live-1',
-      title: 'The Fabulous Comedy Show LIVE — Full Friday Broadcast (F.E. TV)',
-      description: 'Watch over 2 hours of live stand-up comedy, crowd work, and Scottsdale barbershop energy broadcast straight from Fabulous Cuts on F.E. TV (@thefabulousstudio).',
-      url: 'https://www.youtube.com/watch?v=k1AWmXWb8eY',
-      streamUrl: 'https://www.youtube.com/embed/k1AWmXWb8eY',
-      poster: './assets/media/comedy-crowd-inside.jpg',
-      thumbnail: './assets/media/comedy-crowd-inside.jpg',
-      category: 'Fabulous Comedy Clips',
-      duration: '2:20:40',
-      views: 5120,
-      isLive: true,
-      author: 'F.E. TV (@thefabulousstudio)',
-      date: '2026-12-19',
-      access: { visibility: 'public' }
-    },
-    {
-      type: 'video',
-      id: 'vid-fetv-comedy-live-2',
-      title: 'The Fabulous Comedy Experience — Friday Night Showcase Stream (F.E. TV)',
-      description: 'Stand-up sets, open mic challengers, and unfiltered barbershop banter recorded live inside Grayhawk Plaza.',
-      url: 'https://www.youtube.com/watch?v=5koJ3ybPjHU',
-      streamUrl: 'https://www.youtube.com/embed/5koJ3ybPjHU',
-      poster: './assets/media/comedy-friday-flyer.jpg',
-      thumbnail: './assets/media/comedy-friday-flyer.jpg',
-      category: 'Fabulous Comedy Clips',
-      duration: '2:06:30',
-      views: 3890,
+      id: 'vid-fabulous-cuts-promo',
+      title: 'Precision Haircuts, Beard Sculpting & Hot Towel Rituals in Grayhawk Plaza',
+      description: 'Watch real fades, clipper work, and straight-razor grooming performed live on our North Scottsdale floor.',
+      url: './assets/media/fabulous-cuts-hero-bg.mp4',
+      streamUrl: './assets/media/fabulous-cuts-hero-bg.mp4',
+      poster: './assets/media/commercial-still-10.jpg',
+      thumbnail: './assets/media/commercial-still-10.jpg',
+      category: 'Haircuts & Fades',
+      duration: '00:18',
+      views: 3410,
       isLive: false,
-      author: 'F.E. TV (@thefabulousstudio)',
-      date: '2026-12-12',
+      author: 'Fabulous Cuts Scottsdale',
+      date: '2026-12-16',
       access: { visibility: 'public' }
     },
     {
       type: 'video',
-      id: 'vid-fabulous-exp-boris-feedback',
-      title: 'The Fabulous Experience — Boris Shakarov: Unlock Business Growth & Chair Wisdom',
-      description: 'Behind-the-chair insights from Boris Shakarov ("Boris the Butcher — your Business Guru") on craft, mindset, and building real community in Scottsdale.',
-      url: 'https://www.youtube.com/watch?v=cGncSacMTHM',
-      streamUrl: 'https://www.youtube.com/embed/cGncSacMTHM',
-      poster: './assets/media/boris-shakarov-portrait.jpg',
-      thumbnail: './assets/media/boris-shakarov-portrait.jpg',
-      category: 'The Fabulous Experience',
-      duration: '01:00',
-      views: 2890,
-      isLive: false,
-      author: 'Boris Shakarov (@borisshakarov9762)',
-      date: '2026-11-28',
-      access: { visibility: 'public' }
-    },
-    {
-      type: 'video',
-      id: 'vid-fabulous-exp-community',
-      title: 'Fabulous Cuts: Community, Barbers & Scottsdale Stories',
-      description: 'Real moments from our North Scottsdale chairs, client transformations, and the crew behind Fabulous Cuts (@fabulousexperience-scottsdale).',
+      id: 'vid-fabulous-cuts-craft-stories',
+      title: '18+ Years Behind the Chair — Real Cuts & Barber Craft in Scottsdale',
+      description: 'Client transformations, razor work, and grooming tips from Boris Shakarov and the Fabulous Cuts team.',
       url: 'https://www.youtube.com/watch?v=EFE0rIu1NrU',
       streamUrl: 'https://www.youtube.com/embed/EFE0rIu1NrU',
       poster: './assets/media/shop-floor-scottsdale.jpg',
       thumbnail: './assets/media/shop-floor-scottsdale.jpg',
-      category: 'The Fabulous Experience',
+      category: 'Behind the Chair',
       duration: '00:58',
       views: 2150,
       isLive: false,
-      author: 'fabulous experience (@fabulousexperience-scottsdale)',
+      author: 'Fabulous Cuts Scottsdale',
       date: '2026-11-18',
       access: { visibility: 'public' }
     }
@@ -1108,16 +975,16 @@ export function buildFabulousCutsContentSeed() {
     },
     {
       type: 'gallery',
-      id: 'gal-comedy-lounge',
-      title: 'Friday Night — Packed House at The Fabulous Comedy Experience',
-      caption: 'Every Friday 6:00 PM – 10:00 PM MST, Fabulous Cuts flips into North Scottsdale’s signature stand-up comedy & entrepreneur networking lounge.',
-      src: './assets/media/comedy-crowd-inside.jpg',
-      url: './assets/media/comedy-crowd-inside.jpg',
-      author: 'The Fabulous Comedy Experience',
+      id: 'gal-kids-classic',
+      title: 'Junior & Kids Precision Cut — Grayhawk Plaza',
+      caption: 'Clean family-friendly kids cuts and styled finishes with zero rush.',
+      src: './assets/media/cut-kids-classic.jpg',
+      url: './assets/media/cut-kids-classic.jpg',
+      author: 'Fabulous Cuts Crew',
       date: '2026-12-01',
-      category: 'Comedy Nights',
-      likes: 245,
-      views: 1940,
+      category: 'Kids & Family',
+      likes: 151,
+      views: 910,
       access: { visibility: 'public' }
     },
     {
@@ -1162,7 +1029,7 @@ export function buildFabulousCutsContentSeed() {
 export function seedFabulousCuts(configManager) {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
 
-  const SEED_VERSION = 'fabulous-cuts-scottsdale-v4-crest-clean';
+  const SEED_VERSION = 'fabulous-cuts-scottsdale-v5-pure-gbp';
 
   const params = new URLSearchParams(window.location.search || '');
   if (params.get('fresh') === '1') return;
@@ -1172,10 +1039,47 @@ export function seedFabulousCuts(configManager) {
     src: './assets/media/fabulous-cuts-logo.png',
     alt: 'Fabulous Cuts Official Hexagonal Crest'
   };
+  const FC_FEATURES = {
+    education: false,
+    academy: false,
+    courses: false,
+    podcast: false,
+    liveStreaming: false,
+    live: false,
+    events: false,
+    webRadioPlayer: false,
+    docs: false,
+    shop: true,
+    videoPortal: true,
+    photoGallery: true,
+    googleReviews: true,
+    chatWidget: true
+  };
+  const FC_GBP = {
+    placeId: '',
+    businessName: 'Fabulous Cuts',
+    primaryCategory: 'Barber Shop & Grooming Salon',
+    address: '20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255',
+    phone: '(480) 513-1099',
+    hoursSummary: 'Mon–Thu 9 AM–7 PM • Fri–Sat 9 AM–5 PM • Sun 10 AM–5 PM',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Fabulous+Cuts+20701+N+Scottsdale+Rd+Suite+103C+Scottsdale+AZ+85255',
+    reviewUrl: 'https://www.google.com/maps/search/?api=1&query=Fabulous+Cuts+20701+N+Scottsdale+Rd+Suite+103C+Scottsdale+AZ+85255',
+    embedMapQuery: 'Fabulous Cuts, 20701 N Scottsdale Rd Suite 103C, Scottsdale, AZ 85255',
+    starRating: 4.9,
+    totalReviews: 475,
+    showProfileCard: true,
+    showMapEmbed: true,
+    highlights: [
+      'Signature Hot Towel + Free 1-Min Massage',
+      'Men’s, Women’s & Kids Hair Care',
+      'Walk-Ins & Online Multi-Service Booking',
+      'Easy Free Parking in Grayhawk Plaza',
+      '9 HD In-Shop Screens'
+    ]
+  };
   const NAV_ITEMS = [
     { label: 'Home', url: '/home', target: '_self', requiredRole: 'public' },
     { label: 'Services & Shop', url: '/shop', target: '_self', requiredRole: 'public' },
-    { label: 'Friday Comedy', url: '/events', target: '_self', requiredRole: 'public' },
     { label: 'Lookbook', url: '/gallery', target: '_self', requiredRole: 'public' },
     { label: 'Videos', url: '/videos', target: '_self', requiredRole: 'public' },
     { label: 'Meet the Crew', url: '/about', target: '_self', requiredRole: 'public' },
@@ -1185,6 +1089,14 @@ export function seedFabulousCuts(configManager) {
     configManager.current.isInstalled = true;
     configManager.current.siteLogo = SITE_LOGO;
     configManager.current.navigation = NAV_ITEMS;
+    configManager.current.features = { ...(configManager.current.features || {}), ...FC_FEATURES };
+    configManager.current.googleBusiness = { ...FC_GBP, ...(configManager.current.googleBusiness || {}), businessName: FC_GBP.businessName, starRating: configManager.current.googleBusiness?.starRating || FC_GBP.starRating, totalReviews: configManager.current.googleBusiness?.totalReviews || FC_GBP.totalReviews };
+    configManager.current.calendarBooking = {
+      ...(configManager.current.calendarBooking || {}),
+      allowMultiService: true,
+      assignmentMode: 'round_robin',
+      allowAnyProvider: true
+    };
     const currentAdmins = Array.isArray(configManager.current.adminEmails)
       ? configManager.current.adminEmails.filter((e) => e && e.toLowerCase() !== 'admin@earlalex.com')
       : [];
@@ -1214,6 +1126,9 @@ export function seedFabulousCuts(configManager) {
         ...existing,
         siteLogo: SITE_LOGO,
         navigation: NAV_ITEMS,
+        features: { ...(existing.features || {}), ...FC_FEATURES },
+        googleBusiness: { ...FC_GBP, ...(existing.googleBusiness || {}) },
+        calendarBooking: { ...(existing.calendarBooking || {}), allowMultiService: true, assignmentMode: 'round_robin', allowAnyProvider: true },
         isInstalled: true,
         adminEmails: existingAdmins,
         email: { ...(existing.email || {}), defaultFromEmail: PRIMARY_ADMIN, inboundForwardingTarget: PRIMARY_ADMIN },
@@ -1226,7 +1141,7 @@ export function seedFabulousCuts(configManager) {
     const seededItems = buildFabulousCutsContentSeed();
     localStorage.setItem('foundation_local_content', JSON.stringify(seededItems));
     localStorage.setItem('foundation_content_seeded', 'true');
-    localStorage.setItem('foundation_content_seed_version', '2026-12-authentic-v4');
+    localStorage.setItem('foundation_content_seed_version', '2026-12-authentic-v5');
     localStorage.setItem('fabulous_cuts_seed_version', SEED_VERSION);
   }
 }

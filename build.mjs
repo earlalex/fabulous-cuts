@@ -159,7 +159,7 @@ try {
     foundationRef: FOUNDATION_REF,
     localFoundationPath: corePath,
     siteName: 'fabulous-cuts-scottsdale',
-    htmlTitle: 'Fabulous Cuts Scottsdale | Barbershop, Salon & Friday Comedy Lounge',
+    htmlTitle: 'Fabulous Cuts Scottsdale | Premier Barbershop & Grooming Salon',
     headInjectHtml: HEAD_INJECT_HTML,
     seoFallbackHtml: SEO_FALLBACK_HTML
   });

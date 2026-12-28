@@ -1,22 +1,8 @@
 <!-- pages/home/home.html — Fabulous Cuts Scottsdale Barbershop, Salon & Friday Comedy Lounge -->
 <div class="fc-fullbleed">
 
-  <!-- TOP PROMO HOOK BAR -->
-  <div class="fc-promo-strip" role="region" aria-label="Online Booking Promotion">
-    <div class="fc-container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; font-weight: 700;">
-      <div>
-        <span style="color: #FCA5A5; text-transform: uppercase; letter-spacing: 0.08em;">Book Online &amp; Save:</span>
-        Take <strong>$5 Off</strong> Your Appointment + Signature Hot Towel &amp; 1-Min Massage &mdash; Code: <strong style="background: #0B0B0D; color: #FFFFFF; padding: 2px 8px; border: 1px solid #E63946; letter-spacing: 0.1em;">SAVE5</strong>
-      </div>
-      <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; color: #F8F7F4;">
-        <span>📍 Grayhawk Plaza &bull; 20701 N. Scottsdale Rd, Suite 103C</span>
-        <a href="tel:+14805131099" style="color: #FFFFFF; text-decoration: none; font-weight: 800;">📞 (480) 513-1099</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- 1. HERO SECTION — AUTHENTIC LIVE SHOP VIDEO BACKGROUND -->
-  <section id="homepage-hero-section" aria-labelledby="hero-title" style="position: relative; overflow: hidden; background: #0B0B0D; padding: clamp(4.25rem, 8vw, 6.75rem) 0; border-bottom: 1px solid rgba(200,30,43,0.38);">
+  <!-- 1. HERO SECTION — AUTHENTIC LIVE SHOP VIDEO + CREST + DOCKED ARCHITECTURAL HOURS LEDGER -->
+  <section id="homepage-hero-section" aria-labelledby="hero-title" style="position: relative; overflow: hidden; background: #0B0B0D; padding: clamp(3.75rem, 7vw, 5.75rem) 0 0 0; border-bottom: 1px solid rgba(200,30,43,0.42);">
     <!-- Real Fabulous Cuts In-Shop Haircut Footage Background -->
     <video
       autoplay
@@ -26,66 +12,62 @@
       preload="metadata"
       poster="./assets/media/commercial-still-15.jpg"
       aria-hidden="true"
-      style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none;"
+      style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.44; pointer-events: none;"
     >
       <source src="./assets/media/fabulous-cuts-hero-bg.mp4" type="video/mp4" />
     </video>
-    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(110deg, rgba(11,11,13,0.92) 0%, rgba(16,12,15,0.78) 54%, rgba(56,10,16,0.68) 100%); pointer-events: none;"></div>
+    <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(105deg, rgba(8,8,11,0.94) 0%, rgba(16,11,14,0.80) 56%, rgba(62,10,16,0.62) 100%); pointer-events: none;"></div>
 
-    <div class="fc-container" style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 3rem; align-items: center;">
-      <div>
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <img src="./assets/media/fabulous-cuts-logo.png" alt="Fabulous Cuts Scottsdale Official Crest" style="width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.65));" />
+    <div class="fc-container" style="position: relative; z-index: 2; padding-bottom: clamp(3rem, 5vw, 4.5rem);">
+      <div style="max-width: 780px;">
+        <div style="display: flex; align-items: center; gap: 1.15rem; margin-bottom: 1.35rem; flex-wrap: wrap;">
+          <img src="./assets/media/fabulous-cuts-logo.png" alt="Fabulous Cuts Scottsdale Official Crest" style="width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 8px 22px rgba(0,0,0,0.75));" />
           <div>
-            <span class="fc-kicker" style="margin-bottom: 0.25rem;">Grayhawk Plaza &bull; North Scottsdale</span>
-            <div style="font-size: 0.8rem; color: #D4D4DC; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;">Cultured. Confident. Untouchable.</div>
+            <span class="fc-kicker" style="margin-bottom: 0.3rem;">Grayhawk Plaza &bull; North Scottsdale, AZ</span>
+            <div style="font-size: 0.82rem; color: #E2E2EC; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 800;">Cultured. Confident. Untouchable.</div>
           </div>
         </div>
-        <h1 id="hero-title" style="font-size: clamp(2.35rem, 5vw, 3.85rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; color: #F4F4F6; margin: 0 0 1.25rem 0;">
+        <h1 id="hero-title" style="font-family: Georgia, 'Times New Roman', serif; font-size: clamp(2.45rem, 5.4vw, 4.1rem); font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; color: #F8F7F4; margin: 0 0 1.25rem 0;">
           Crafting Timeless Hair Designs Just for You
         </h1>
-        <p id="hero-subtitle" style="font-size: clamp(1.02rem, 1.75vw, 1.2rem); color: #E2E5EC; line-height: 1.65; margin: 0 0 2rem 0; max-width: 620px;">
-          Men&rsquo;s precision fades, straight-razor shaves, women&rsquo;s &amp; kids styling, signature hot towels &amp; complimentary 1-minute massage, plus live Friday night stand-up comedy &amp; 9-TV local media.
+        <p id="hero-subtitle" style="font-size: clamp(1.04rem, 1.75vw, 1.2rem); color: #E2E5EC; line-height: 1.68; margin: 0 0 2rem 0; max-width: 650px;">
+          Men&rsquo;s precision fades, straight-razor shaves, women&rsquo;s &amp; kids styling, steamed hot towels &amp; complimentary 1-minute massage &mdash; plus Friday Night Stand-Up Comedy &amp; 9-TV local business media.
         </p>
 
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
           <a href="/contact#booking-widget" id="hero-primary-cta" class="fc-btn fc-btn-brass" data-link>
             Book Online &amp; Save $5 (SAVE5)
           </a>
-          <a href="/events" id="hero-secondary-cta" class="fc-btn fc-btn-outline" data-link>
+          <a href="/about" class="fc-btn fc-btn-outline" data-link>
+            Meet All 8 Pros &amp; Schedules
+          </a>
+          <a href="/events" id="hero-secondary-cta" class="fc-btn fc-btn-cognac" data-link>
             Friday Comedy (6–10 PM)
           </a>
         </div>
+      </div>
+    </div>
 
-        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; padding-top: 1.25rem; border-top: 1px solid rgba(248,247,244,0.16); font-size: 0.85rem; color: #D4D4DC;">
-          <div><strong style="color: #FF6B74;">★ 4.9 / 5.0</strong> (475+ Scottsdale Reviews)</div>
-          <div><strong style="color: #F8F7F4;">8 Master Pros</strong> Open 7 Days</div>
-          <div><strong style="color: #F8F7F4;">9 HD TVs</strong> Sports &amp; Local Ads</div>
+    <!-- DOCKED ARCHITECTURAL SHOP LEDGER BAR -->
+    <div style="position: relative; z-index: 2; background: rgba(9,9,12,0.92); border-top: 1px solid rgba(200,30,43,0.42); backdrop-filter: blur(12px);">
+      <div class="fc-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; padding-top: 1.15rem; padding-bottom: 1.15rem; font-size: 0.85rem;">
+        <div style="border-left: 2px solid #C81E2B; padding-left: 0.85rem;">
+          <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #FF6B74;">Grooming Hours</div>
+          <div style="color: #F8F7F4; font-weight: 700; margin-top: 2px;">Mon–Thu 9–7 &bull; Fri–Sat 9–5 &bull; Sun 10–5</div>
+        </div>
+        <div style="border-left: 2px solid #C81E2B; padding-left: 0.85rem;">
+          <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #FF6B74;">Friday Comedy Lounge</div>
+          <div style="color: #F8F7F4; font-weight: 700; margin-top: 2px;">Doors 6 PM &bull; Live Stand-Up 7–10 PM</div>
+        </div>
+        <div style="border-left: 2px solid #C81E2B; padding-left: 0.85rem;">
+          <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #FF6B74;">Verified Reputation</div>
+          <div style="color: #F8F7F4; font-weight: 700; margin-top: 2px;">★ 4.9 / 5.0 (475+ Reviews) &bull; 8 Master Pros</div>
+        </div>
+        <div style="border-left: 2px solid #C81E2B; padding-left: 0.85rem;">
+          <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; color: #FF6B74;">Walk-Ins &amp; Direct Line</div>
+          <div style="color: #F8F7F4; font-weight: 700; margin-top: 2px;"><a href="tel:+14805131099" style="color: #FFFFFF; text-decoration: none;">(480) 513-1099</a> &bull; 20701 N. Scottsdale Rd</div>
         </div>
       </div>
-
-      <!-- Shop Info & Verified Hours Architectural Card -->
-      <aside class="fc-card fc-card-featured" style="background: rgba(11,11,13,0.88); backdrop-filter: blur(12px);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <span class="fc-badge">Walk-Ins &amp; Bookings</span>
-          <span style="font-size: 0.78rem; color: #FF6B74; font-weight: 800; letter-spacing: 0.08em;">SCOTTSDALE, AZ 85255</span>
-        </div>
-        <h2 style="font-size: 1.35rem; font-weight: 900; color: #F8F7F4; margin: 0 0 0.75rem 0;">Fabulous Cuts Shop Hours</h2>
-        <div style="display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.9rem; border-top: 1px solid #24242B; border-bottom: 1px solid #24242B; padding: 1rem 0; margin-bottom: 1.25rem;">
-          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Mon – Thu</span><strong style="color: #F8F7F4;">9:00 AM – 7:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Friday (Grooming)</span><strong style="color: #F8F7F4;">9:00 AM – 5:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between; color: #FF6B74;"><span>Friday Comedy Lounge</span><strong>6:00 PM – 10:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Saturday</span><strong style="color: #F8F7F4;">9:00 AM – 5:00 PM</strong></div>
-          <div style="display: flex; justify-content: space-between;"><span style="color: #A8A8B3;">Sunday</span><strong style="color: #F8F7F4;">10:00 AM – 5:00 PM</strong></div>
-        </div>
-        <p style="font-size: 0.85rem; color: #A0A8B4; margin: 0 0 1rem 0;">
-          Grayhawk Plaza &bull; 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255
-        </p>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <a href="tel:+14805131099" class="fc-btn fc-btn-outline" style="flex: 1; padding: 0.7rem 1rem;">Call (480) 513-1099</a>
-          <a href="/about" class="fc-btn fc-btn-cognac" style="flex: 1; padding: 0.7rem 1rem;" data-link>8-Pro Schedules</a>
-        </div>
-      </aside>
     </div>
   </section>
 

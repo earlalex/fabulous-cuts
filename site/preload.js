@@ -1,12 +1,12 @@
 /**
  * site/preload.js — Synchronous Pre-Boot Hydrator for Fabulous Cuts Scottsdale
- * Seeds the Obsidian & Crimson Red barbershop theme, Scottsdale identity, and AI concierge
- * before Foundation Core boots — zero core edits required.
+ * Hydrates Obsidian & Crimson theme, authentic 8-barber verified schedules,
+ * full Men's/Women's/Kids/Waxing menu, Yodeck 9-TV connector, and AI concierge.
  */
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v4_crimson';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v6_admin_lock';
 
     const FABULOUS_THEME = {
       name: 'Fabulous Cuts Obsidian & Crimson',
@@ -40,69 +40,146 @@
 
     const FABULOUS_CONFIG = {
       siteTitle: 'Fabulous Cuts',
-      siteTagline: 'Precision fades, straight-razor grooming, live Friday night comedy, and local media in North Scottsdale.',
+      siteTagline: 'Cultured. Confident. Untouchable. North Scottsdale’s premier barbershop, salon & Friday night comedy lounge.',
+      logoUrl: './assets/media/fabulous-cuts-logo.png',
       isInstalled: true,
       adminEmails: ['contact@thefabulousexperience.com'],
+      socialLinks: {
+        youtube: 'https://www.youtube.com/@fabulousexperience-scottsdale',
+        instagram: 'https://www.instagram.com/fabulouscomedyexperience/',
+        website: 'https://thefabulousexperience.com'
+      },
       chatbot: {
         enabled: true,
         name: 'Fabulous Cuts Concierge',
-        systemPrompt: 'You are the Google Workspace AI concierge for Fabulous Cuts in North Scottsdale (20701 N. Scottsdale Rd, Suite 103C). Help guests check live availability and book haircuts, fades, beard sculpting, or royal shaves directly onto our barbers Google Workspace calendars (Maria, Marcus V., Devon R., or First Available — remind them of code SAVE5 for $5 off online booking), reserve Friday Comedy Night seats (7 PM - 10 PM), or inquire about advertising on our 9 in-shop HD TVs.',
-        welcomeMessage: 'Welcome to Fabulous Cuts Scottsdale! I can check live barber availability and book your chair directly on our Google Calendar (code SAVE5 for $5 off), grab Friday Comedy Night seats, or set up 9-TV in-shop ads.',
-        voiceWelcomeMessage: 'Thank you for calling Fabulous Cuts in North Scottsdale. I can book your haircut or shave directly onto our barbers calendar. How can I help you today?'
+        systemPrompt: 'You are the AI concierge for Fabulous Cuts in Grayhawk Plaza, North Scottsdale (20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255; phone (480) 513-1099). Shop hours: Mon–Thu 9 AM–7 PM, Fri 9 AM–5 PM, Sat 9 AM–5 PM, Sun 10 AM–5 PM. Every haircut includes a signature hot towel and complimentary 1-minute massage. Help guests check live availability and book Men’s, Women’s, Kids, Color, Facial, or Waxing appointments directly onto our 8-person team’s Google Workspace calendars: Boris (Mon/Wed 11–7, Tue/Thu 4–7, Fri 11–5, Sat 9–5, Sun 10–5), Maria (Mon/Tue/Thu/Fri 9–5), Vilma (Mon/Tue/Thu/Fri 9–5, Wed 12–7), Irina (Mon/Wed 9–5), Freddi (Tue/Wed/Sat 10–5), Ellis (Mon/Tue/Thu 1–7, Fri/Sun 11–5), Lolli (Sat 9–5, Sun 10–5), Tammy (Wed/Fri/Sat 10–5, Thu 12–6), or First Available. Mention promo code SAVE5 ($5 off online), Friday Comedy Experience (Doors & Networking 6 PM, Live Show 7–10 PM with host Nick Stamos), or 9-TV local business advertising.',
+        welcomeMessage: 'Welcome to Fabulous Cuts in Grayhawk Plaza! Book with Boris, Maria, Vilma, Irina, Freddi, Ellis, Lolli, or Tammy (code SAVE5 for $5 off online), grab Friday Comedy Lounge seats (Doors 6 PM), or ask about 9-TV in-shop ads.',
+        voiceWelcomeMessage: 'Thank you for calling Fabulous Cuts in North Scottsdale. I can book your haircut, fade, shave, or styling appointment directly onto our crew’s calendar. How can I help you today?'
       },
       calendarBooking: {
         timeZone: 'America/Phoenix',
         providerLabel: 'Preferred Barber / Stylist',
         allowAnyProvider: true,
         slotStepMin: 30,
-        defaultDurationMin: 45,
+        defaultDurationMin: 30,
         promoHint: 'SAVE5',
         workspaceDomain: 'thefabulousexperience.com',
         services: [
-          { id: 'svc-haircuts-fades', title: 'Haircuts & Precision Fades', durationMin: 45, price: 45, onlinePrice: 40 },
-          { id: 'svc-beard-grooming', title: 'Beard Grooming & Straight-Razor Shaving', durationMin: 30, price: 35, onlinePrice: 30 },
-          { id: 'svc-facial-hair-art', title: 'Facial Hair Design & Beard Art', durationMin: 45, price: 55, onlinePrice: 50 },
-          { id: 'svc-hot-towel-shave', title: 'Hot Towel Treatments & Royal Shaves', durationMin: 40, price: 50, onlinePrice: 45 },
-          { id: 'svc-executive-package', title: 'The Full Executive Package', durationMin: 75, price: 85, onlinePrice: 80 }
+          { id: 'svc-mens-haircut', title: "Men's Haircut", durationMin: 30, price: 45, onlinePrice: 40 },
+          { id: 'svc-skin-fade', title: 'Skin Fade', durationMin: 35, price: 45, onlinePrice: 40 },
+          { id: 'svc-mens-senior', title: "Men's Senior Cut", durationMin: 30, price: 35, onlinePrice: 30 },
+          { id: 'svc-buzz-cut', title: 'Buzz Cut', durationMin: 20, price: 35, onlinePrice: 30 },
+          { id: 'svc-shape-up', title: 'Shape Up / Lineup', durationMin: 20, price: 30, onlinePrice: 25 },
+          { id: 'svc-beard-trim', title: 'Beard Trim & Sculpt', durationMin: 30, price: 35, onlinePrice: 30 },
+          { id: 'svc-hot-towel-shave', title: 'Hot Towel Face Shave', durationMin: 35, price: 45, onlinePrice: 40 },
+          { id: 'svc-head-shave', title: 'Hot Towel Head Shave', durationMin: 35, price: 45, onlinePrice: 40 },
+          { id: 'svc-wash-cut-shave', title: 'Wash, Cut & Shave Package', durationMin: 75, price: 100, onlinePrice: 95 },
+          { id: 'svc-mens-color-camo', title: 'Grey Camouflage / Color Camo', durationMin: 30, price: 40, onlinePrice: 35 },
+          { id: 'svc-mens-perm-color', title: "Men's Permanent Color", durationMin: 45, price: 60, onlinePrice: 55 },
+          { id: 'svc-womens-haircut', title: "Women's Haircut", durationMin: 45, price: 45, onlinePrice: 40 },
+          { id: 'svc-wash-cut-blow', title: 'Wash, Cut & Blow Dry', durationMin: 60, price: 99, onlinePrice: 94 },
+          { id: 'svc-blow-dry-style', title: 'Blow Dry & Style', durationMin: 40, price: 50, onlinePrice: 45 },
+          { id: 'svc-kids-junior', title: 'Junior Cut (Under 12)', durationMin: 30, price: 35, onlinePrice: 30 },
+          { id: 'svc-kids-highschool', title: 'High-School Cut', durationMin: 30, price: 35, onlinePrice: 30 },
+          { id: 'svc-black-mask-facial', title: 'Black Mask / Scrub Facial', durationMin: 30, price: 35, onlinePrice: 30 },
+          { id: 'svc-waxing-single', title: 'Eyebrows, Ear or Lip Waxing', durationMin: 15, price: 25, onlinePrice: 20 },
+          { id: 'svc-caviar-scrub', title: 'Caviar Face Scrub Treatment', durationMin: 40, price: 80, onlinePrice: 75 }
         ],
         providers: [
           {
+            id: 'boris',
+            name: 'Boris Shakarov',
+            role: 'Owner & Master Barber',
+            specialty: 'Precision Haircuts, Beard Sculpting & Royal Shaves',
+            calendarId: 'boris@thefabulousexperience.com',
+            startHour: 9,
+            endHour: 19,
+            daysOff: [],
+            weeklyHours: { 0: [10, 17], 1: [11, 19], 2: [16, 19], 3: [11, 19], 4: [16, 19], 5: [11, 17], 6: [9, 17] },
+            active: true
+          },
+          {
             id: 'maria',
-            name: 'Maria',
-            role: 'Master Barber & Detail Specialist',
-            specialty: 'Precision Fades, Scissor Work & Executive Cuts',
+            name: 'Maria (Marya Shakarov)',
+            role: 'Master Barber & Stylist',
+            specialty: 'Precision Fades, Scissor Cuts & Styling',
             calendarId: 'maria@thefabulousexperience.com',
-            personalEmail: '',
-            bookingUrl: '',
             startHour: 9,
-            endHour: 19,
-            daysOff: [],
+            endHour: 17,
+            daysOff: [0, 3, 6],
+            weeklyHours: { 1: [9, 17], 2: [9, 17], 4: [9, 17], 5: [9, 17] },
             active: true
           },
           {
-            id: 'marcus',
-            name: 'Marcus V.',
-            role: 'Senior Fade & Beard Art Specialist',
-            specialty: 'Skin Fades, Geometric Razor Art & Beard Sculpting',
-            calendarId: 'marcus@thefabulousexperience.com',
-            personalEmail: '',
-            bookingUrl: '',
+            id: 'vilma',
+            name: 'Vilma',
+            role: 'Master Barber & Stylist',
+            specialty: 'Men’s & Women’s Cuts, Color & Highlights',
+            calendarId: 'vilma@thefabulousexperience.com',
             startHour: 9,
             endHour: 19,
-            daysOff: [],
+            daysOff: [0, 6],
+            weeklyHours: { 1: [9, 17], 2: [9, 17], 3: [12, 19], 4: [9, 17], 5: [9, 17] },
             active: true
           },
           {
-            id: 'devon',
-            name: 'Devon R.',
-            role: 'Master Barber & Royal Shave Specialist',
-            specialty: 'Hot Towel Rituals, Classic Tapers & Straight-Razor Shaves',
-            calendarId: 'devon@thefabulousexperience.com',
-            personalEmail: '',
-            bookingUrl: '',
+            id: 'irina',
+            name: 'Irina (Iryna Bodorina)',
+            role: 'Master Barber & Stylist',
+            specialty: 'Tailored Scissor Work, Women’s Cuts & Color',
+            calendarId: 'irina@thefabulousexperience.com',
             startHour: 9,
+            endHour: 17,
+            daysOff: [0, 2, 4, 5, 6],
+            weeklyHours: { 1: [9, 17], 3: [9, 17] },
+            active: true
+          },
+          {
+            id: 'freddi',
+            name: 'Freddi',
+            role: 'Master Barber',
+            specialty: 'Skin Fades, Tapers & Beard Detailing',
+            calendarId: 'freddi@thefabulousexperience.com',
+            startHour: 10,
+            endHour: 17,
+            daysOff: [0, 1, 4, 5],
+            weeklyHours: { 2: [10, 17], 3: [10, 17], 6: [10, 17] },
+            active: true
+          },
+          {
+            id: 'ellis',
+            name: 'Ellis (Ellis Clark)',
+            role: 'Barber & Fade Specialist',
+            specialty: 'Skin Fades, Razor Lineups & Hair Designs',
+            calendarId: 'ellis@thefabulousexperience.com',
+            startHour: 11,
             endHour: 19,
-            daysOff: [],
+            daysOff: [3, 6],
+            weeklyHours: { 0: [11, 17], 1: [13, 19], 2: [13, 19], 4: [13, 19], 5: [11, 17] },
+            active: true
+          },
+          {
+            id: 'lolli',
+            name: 'Lolli (Citalli Reyes Gutierrez)',
+            role: 'Weekend Barber & Stylist',
+            specialty: 'Weekend Fades, Family Cuts & Styling',
+            calendarId: 'lolli@thefabulousexperience.com',
+            startHour: 9,
+            endHour: 17,
+            daysOff: [1, 2, 3, 4, 5],
+            weeklyHours: { 0: [10, 17], 6: [9, 17] },
+            active: true
+          },
+          {
+            id: 'tammy',
+            name: 'Tammy (Tammy E. Adams)',
+            role: 'Barber & Stylist',
+            specialty: 'Classic Cuts, Women’s & Senior Cuts',
+            calendarId: 'tammy@thefabulousexperience.com',
+            startHour: 10,
+            endHour: 18,
+            daysOff: [0, 1, 2],
+            weeklyHours: { 3: [10, 17], 4: [12, 18], 5: [10, 17], 6: [10, 17] },
             active: true
           }
         ]
@@ -135,11 +212,30 @@
         state: 'AZ',
         zip: '85255',
         country: 'US',
-        email: 'fabulouscuts.scottsdale@gmail.com',
-        supportEmail: 'fabulouscuts.scottsdale@gmail.com',
+        email: 'contact@thefabulousexperience.com',
+        supportEmail: 'contact@thefabulousexperience.com',
         phone: '(480) 513-1099',
         naicsCode: '812111',
         naicsDefinition: 'Barber Shops'
+      },
+      email: {
+        defaultFromEmail: 'contact@thefabulousexperience.com',
+        primaryProvider: 'Google Workspace',
+        inboundForwardingTarget: 'contact@thefabulousexperience.com',
+        isConfigured: false
+      },
+      google: {
+        ownerEmail: 'contact@thefabulousexperience.com'
+      },
+      marketing: {
+        gmailSender: 'contact@thefabulousexperience.com',
+        defaultSenderAlias: 'Fabulous Cuts Scottsdale'
+      },
+      billingIdentity: {
+        businessName: 'Fabulous Cuts',
+        billingEmail: 'contact@thefabulousexperience.com',
+        replyToEmail: 'contact@thefabulousexperience.com',
+        senderName: 'Fabulous Cuts Billing'
       },
       features: {
         webRadioPlayer: false
@@ -165,15 +261,20 @@
       const merged = {
         ...existingCfg,
         ...FABULOUS_CONFIG,
+        adminEmails: ['contact@thefabulousexperience.com'],
+        email: { ...(existingCfg.email || {}), ...FABULOUS_CONFIG.email },
+        google: { ...(existingCfg.google || {}), ...FABULOUS_CONFIG.google },
+        marketing: { ...(existingCfg.marketing || {}), ...FABULOUS_CONFIG.marketing },
+        billingIdentity: { ...(existingCfg.billingIdentity || {}), ...FABULOUS_CONFIG.billingIdentity },
         features: { ...(existingCfg.features || {}), ...FABULOUS_CONFIG.features },
         chatbot: { ...(existingCfg.chatbot || {}), ...FABULOUS_CONFIG.chatbot },
+        calendarBooking: { ...(existingCfg.calendarBooking || {}), ...FABULOUS_CONFIG.calendarBooking },
         businessProfile: { ...(existingCfg.businessProfile || {}), ...FABULOUS_CONFIG.businessProfile }
       };
       localStorage.setItem('foundation_config', JSON.stringify(merged));
       localStorage.setItem(SEED_KEY, 'true');
     }
 
-    // Mount synchronous pre-paint branded loading screen so Foundation Core never flashes before assets load
     const params = new URLSearchParams(window.location.search || '');
     if (params.get('fresh') !== '1') {
       mountSiteBootLoader();
@@ -216,7 +317,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1.05rem;
+        gap: 1rem;
         padding: 2rem;
         background: radial-gradient(circle at 50% 42%, #240c10 0%, #101014 52%, #0b0b0d 100%);
         color: #f8f7f4;
@@ -226,27 +327,13 @@
         visibility: visible;
         transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
       }
-      #site-boot-loader.is-instant {
-        transition: none !important;
-      }
-      #site-boot-loader.is-dismissed {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
-      #site-boot-loader .sbl-crest {
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        border: 1.5px solid rgba(200, 30, 43, 0.78);
-        background: rgba(200, 30, 43, 0.14);
-        display: grid;
-        place-items: center;
-        font-size: 1.15rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: #f8f7f4;
-        box-shadow: 0 0 32px rgba(200, 30, 43, 0.28);
+      #site-boot-loader.is-instant { transition: none !important; }
+      #site-boot-loader.is-dismissed { opacity: 0; visibility: hidden; pointer-events: none; }
+      #site-boot-loader .sbl-logo {
+        width: 82px;
+        height: 82px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 24px rgba(200, 30, 43, 0.42));
       }
       #site-boot-loader .sbl-title {
         font-size: clamp(1.35rem, 3.6vw, 1.85rem);
@@ -298,9 +385,9 @@
     loader.setAttribute('aria-live', 'polite');
     loader.setAttribute('aria-label', 'Loading Fabulous Cuts Scottsdale');
     loader.innerHTML = `
-      <div class="sbl-crest" aria-hidden="true">FC</div>
+      <img class="sbl-logo" src="./assets/media/fabulous-cuts-logo.png" alt="Fabulous Cuts Crest" />
       <div class="sbl-title">Fabulous Cuts</div>
-      <p class="sbl-tagline">North Scottsdale · Barbershop &amp; Comedy Lounge</p>
+      <p class="sbl-tagline">Cultured &bull; Confident &bull; Untouchable</p>
       <div class="sbl-track" aria-hidden="true"><div class="sbl-bar"></div></div>
     `;
     document.documentElement.appendChild(loader);
@@ -355,12 +442,7 @@
       }, wait);
     };
 
-    window.__FOUNDATION_LOADER__ = {
-      show,
-      hide,
-      getActiveToken: () => activeToken,
-    };
-
+    window.__FOUNDATION_LOADER__ = { show, hide, getActiveToken: () => activeToken };
     armFailsafe(activeToken, BOOT_MAX_WAIT_MS);
   }
 })();

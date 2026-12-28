@@ -6,7 +6,7 @@
 (function hydrateFabulousCuts() {
   try {
     if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
-    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v5_authentic';
+    const SEED_KEY = 'fabulous_cuts_overlay_hydrated_v6_admin_lock';
 
     const FABULOUS_THEME = {
       name: 'Fabulous Cuts Obsidian & Crimson',
@@ -213,10 +213,29 @@
         zip: '85255',
         country: 'US',
         email: 'contact@thefabulousexperience.com',
-        supportEmail: 'fabulouscuts.scottsdale@gmail.com',
+        supportEmail: 'contact@thefabulousexperience.com',
         phone: '(480) 513-1099',
         naicsCode: '812111',
         naicsDefinition: 'Barber Shops'
+      },
+      email: {
+        defaultFromEmail: 'contact@thefabulousexperience.com',
+        primaryProvider: 'Google Workspace',
+        inboundForwardingTarget: 'contact@thefabulousexperience.com',
+        isConfigured: false
+      },
+      google: {
+        ownerEmail: 'contact@thefabulousexperience.com'
+      },
+      marketing: {
+        gmailSender: 'contact@thefabulousexperience.com',
+        defaultSenderAlias: 'Fabulous Cuts Scottsdale'
+      },
+      billingIdentity: {
+        businessName: 'Fabulous Cuts',
+        billingEmail: 'contact@thefabulousexperience.com',
+        replyToEmail: 'contact@thefabulousexperience.com',
+        senderName: 'Fabulous Cuts Billing'
       },
       features: {
         webRadioPlayer: false
@@ -242,6 +261,11 @@
       const merged = {
         ...existingCfg,
         ...FABULOUS_CONFIG,
+        adminEmails: ['contact@thefabulousexperience.com'],
+        email: { ...(existingCfg.email || {}), ...FABULOUS_CONFIG.email },
+        google: { ...(existingCfg.google || {}), ...FABULOUS_CONFIG.google },
+        marketing: { ...(existingCfg.marketing || {}), ...FABULOUS_CONFIG.marketing },
+        billingIdentity: { ...(existingCfg.billingIdentity || {}), ...FABULOUS_CONFIG.billingIdentity },
         features: { ...(existingCfg.features || {}), ...FABULOUS_CONFIG.features },
         chatbot: { ...(existingCfg.chatbot || {}), ...FABULOUS_CONFIG.chatbot },
         calendarBooking: { ...(existingCfg.calendarBooking || {}), ...FABULOUS_CONFIG.calendarBooking },

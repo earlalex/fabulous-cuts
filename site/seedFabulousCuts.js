@@ -1183,17 +1183,41 @@ export function seedFabulousCuts(configManager) {
   const params = new URLSearchParams(window.location.search || '');
   if (params.get('fresh') === '1') return;
 
+  const PRIMARY_ADMIN = 'contact@thefabulousexperience.com';
   if (configManager && configManager.current) {
     configManager.current.isInstalled = true;
+    const currentAdmins = Array.isArray(configManager.current.adminEmails)
+      ? configManager.current.adminEmails.filter((e) => e && e.toLowerCase() !== 'admin@earlalex.com')
+      : [];
+    if (!currentAdmins.some((e) => e.toLowerCase() === PRIMARY_ADMIN)) {
+      currentAdmins.unshift(PRIMARY_ADMIN);
+    }
+    configManager.current.adminEmails = currentAdmins;
+    configManager.current.email = {
+      ...(configManager.current.email || {}),
+      defaultFromEmail: PRIMARY_ADMIN,
+      inboundForwardingTarget: PRIMARY_ADMIN
+    };
+    configManager.current.google = {
+      ...(configManager.current.google || {}),
+      ownerEmail: configManager.current.google?.ownerEmail || PRIMARY_ADMIN
+    };
     try {
       const existing = JSON.parse(localStorage.getItem('foundation_config') || '{}');
-      if (existing.isInstalled !== true) {
-        localStorage.setItem('foundation_config', JSON.stringify({
-          ...configManager.current,
-          ...existing,
-          isInstalled: true
-        }));
+      const existingAdmins = Array.isArray(existing.adminEmails)
+        ? existing.adminEmails.filter((e) => e && e.toLowerCase() !== 'admin@earlalex.com')
+        : [];
+      if (!existingAdmins.some((e) => e.toLowerCase() === PRIMARY_ADMIN)) {
+        existingAdmins.unshift(PRIMARY_ADMIN);
       }
+      localStorage.setItem('foundation_config', JSON.stringify({
+        ...configManager.current,
+        ...existing,
+        isInstalled: true,
+        adminEmails: existingAdmins,
+        email: { ...(existing.email || {}), defaultFromEmail: PRIMARY_ADMIN, inboundForwardingTarget: PRIMARY_ADMIN },
+        google: { ...(existing.google || {}), ownerEmail: existing.google?.ownerEmail || PRIMARY_ADMIN }
+      }));
     } catch (_) {}
   }
 

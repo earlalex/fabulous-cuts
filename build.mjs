@@ -131,6 +131,21 @@ const HEAD_INJECT_HTML = `
             }
           }
         ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "${SITE_URL}/#website",
+        "name": "Fabulous Cuts Scottsdale",
+        "url": "${SITE_URL}/",
+        "creator": {
+          "@type": "Organization",
+          "name": "Black Sage",
+          "url": "https://blacksage.one"
+        },
+        "contributor": [
+          { "@type": "Organization", "name": "Innertainment Media", "url": "https://innertainment.media" },
+          { "@type": "Person", "name": "EarlAlex", "url": "https://earlalex.com" }
+        ]
       }
     ]
   }

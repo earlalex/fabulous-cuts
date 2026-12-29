@@ -48,7 +48,7 @@ export const ADMIN_MODULES = [
 ];
 
 /**
- * Canonical Bitrix24-style Funnel Node Catalog shared by Web /admin, Foundation Studio, and Foundation Manager.
+ * Canonical Visual Funnel Funnel Node Catalog shared by Web /admin, Foundation Studio, and Foundation Manager.
  */
 export const SHARED_SEQUENCE_NODE_CATALOG = [
   { type: 'trigger_signup', category: 'trigger', icon: '⚡', label: 'Trigger: Email / Lead Capture', color: '#2CE6E6', defaultConfig: { source: 'website_form', segment: 'all' } },

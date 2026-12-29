@@ -60,7 +60,10 @@ export async function initSiteOverlay() {
     'The Fabulous Comedy Experience',
     'The Fabulous Experience',
     'North Scottsdale',
-    'SAVE5'
+    'SAVE5',
+    'Black Sage',
+    'Innertainment Media',
+    'EarlAlex'
   ]);
 
   console.log('[Fabulous Cuts Overlay]: Obsidian & Crimson theme, Scottsdale tax, and i18n hooks registered.');

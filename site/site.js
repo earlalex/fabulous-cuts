@@ -5,7 +5,17 @@
 import { addAction, addFilter } from '../core/hooks.js';
 import { configManager } from '../core/config.js';
 import { themePresets } from '../core/theme.js';
-import { seedFabulousCuts } from './seedFabulousCuts.js';
+import { seedFabulousCuts, buildFabulousCutsContentSeed } from './seedFabulousCuts.js';
+
+const CORE_DEMO_PRODUCT_IDS = new Set([
+  'handmade-artisan-mug',
+  'sovereign-botanical-oil',
+  'foundation-merch-hoodie',
+  'sovereign-dev-tee',
+  'architecture-starter-kit',
+  'ascension-summit-pass',
+  'ambient-focus-album'
+]);
 
 export async function initSiteOverlay() {
   try {
@@ -46,6 +56,21 @@ export async function initSiteOverlay() {
       boxShadow: '0 12px 32px rgba(0, 0, 0, 0.45)'
     }
   };
+
+  // Expose all Fabulous Cuts seeded products cleanly via unified shop_catalog hook
+  // so /shop, /detail?id=..., /product/<id>, and /tag/<tag> resolve 100% reliably on first load
+  addFilter('shop_catalog', (existing) => {
+    const seededMap = buildFabulousCutsContentSeed();
+    const seededProducts = Object.values(seededMap).filter((item) => item && item.type === 'product');
+    const byId = new Map();
+    seededProducts.forEach((p) => byId.set(p.id, p));
+    (existing || []).forEach((item) => {
+      if (!item?.id || CORE_DEMO_PRODUCT_IDS.has(item.id)) return;
+      const base = byId.get(item.id);
+      byId.set(item.id, base ? { ...base, ...item, pricing: { ...base.pricing, ...(item.pricing || {}) } } : item);
+    });
+    return Array.from(byId.values());
+  });
 
   // Arizona Scottsdale sales tax rate & label
   addFilter('cart_tax_config', () => ({

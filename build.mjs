@@ -37,11 +37,13 @@ if (!IS_CI && fs.existsSync(path.join(localCore, 'scripts', 'assemble-site.mjs')
   corePath = tempDir;
 }
 
-const SITE_URL = process.env.SITE_CANONICAL_URL || 'https://fabulous-cuts.pages.dev';
+const SITE_URL = process.env.SITE_CANONICAL_URL || 'https://fabulouscuts.studio';
 
 const HEAD_INJECT_HTML = `
-  <meta name="description" content="Fabulous Cuts in Grayhawk Plaza, North Scottsdale — Men's, Women's &amp; Kids haircuts, skin fades, hot-towel shaves, signature 1-min massage, 4.9★ Google Business reviews &amp; multi-service online booking!" />
+  <meta name="description" content="Fabulous Cuts in Grayhawk Plaza, North Scottsdale — precision fades, hot-towel shaves, women's &amp; kids cuts, 4.9★ Google reviews &amp; online booking (SAVE5)." />
   <link rel="canonical" href="${SITE_URL}/" />
+  <link rel="preload" as="image" href="./assets/media/commercial-still-15.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/media/fabulous-cuts-logo.webp" fetchpriority="high" />
   <meta property="og:title" content="Fabulous Cuts Scottsdale | Premier Barbershop &amp; Grooming Salon" />
   <meta property="og:description" content="Cultured. Confident. Untouchable. Founded by Boris Shakarov &amp; Maria Shakarov in Grayhawk Plaza (20701 N. Scottsdale Rd, Suite 103C) — precision fades, hot-towel shaves, women's &amp; kids cuts, and 9-TV local ads." />
   <meta property="og:type" content="website" />
@@ -137,6 +139,7 @@ const HEAD_INJECT_HTML = `
         "@id": "${SITE_URL}/#website",
         "name": "Fabulous Cuts Scottsdale",
         "url": "${SITE_URL}/",
+        "dateModified": "2026-12-31",
         "creator": {
           "@type": "Organization",
           "name": "Black Sage",
@@ -155,7 +158,13 @@ const HEAD_INJECT_HTML = `
 const SEO_FALLBACK_HTML = `
   <section class="fc-ssr-fallback" style="max-width:960px;margin:0 auto;padding:4rem 1.5rem;color:#f5f5f5;">
     <h1>Fabulous Cuts Scottsdale — Premier Barbershop &amp; Grooming Salon</h1>
-    <p>Cultured. Confident. Untouchable. Located at 20701 N. Scottsdale Rd, Suite 103C in Grayhawk Plaza, North Scottsdale, AZ 85255. Founded by Boris Shakarov and Maria Shakarov with our licensed barber &amp; stylist team. Stack precision fades, straight-razor shaves, beard trims, women's haircuts, kids cuts, and facials online — every cut includes our signature hot towel and complimentary 1-minute massage.</p>
+    <p>Cultured. Confident. Untouchable. Located at 20701 N. Scottsdale Rd, Suite 103C in Grayhawk Plaza, North Scottsdale, AZ 85255. Founded by master barber Boris Shakarov and Maria Shakarov with our licensed barber and stylist team, Fabulous Cuts holds a 4.9-star Google rating across 475+ verified North Scottsdale reviews.</p>
+    <h2>Where is Fabulous Cuts Scottsdale located and what are the hours?</h2>
+    <p>Visit us in Grayhawk Plaza at 20701 N. Scottsdale Rd, Suite 103C, Scottsdale, AZ 85255, serving Grayhawk, DC Ranch, Kierland, and Scottsdale. Grooming hours are Monday through Thursday 9:00 AM to 7:00 PM, Friday and Saturday 9:00 AM to 5:00 PM, and Sunday 10:00 AM to 5:00 PM. Call (480) 513-1099 or walk in.</p>
+    <h2>What services are included with every haircut at Fabulous Cuts?</h2>
+    <p>We offer men's skin fades, classic scissor cuts, straight-razor hot-towel shaves, beard sculpting, women's haircuts and blowouts, kids cuts and razor designs, plus spa facials and waxing. Every haircut includes our signature steamed hot towel and complimentary 1-minute massage, with $5 off online bookings using code SAVE5.</p>
+    <h2>Can I stack multiple grooming services or advertise on your 9 shop TVs?</h2>
+    <p>Yes — our multi-service online booking system lets you stack haircuts, beard trims, and facials in one reservation with Fair Round-Robin chair assignment. Local Scottsdale businesses can also advertise across our 9 in-shop HD screens with 30 to 60 minute captive chair dwell times.</p>
     <ul>
       <li><a href="/contact">Book Multi-Service Chair Online (Code: SAVE5)</a></li>
       <li><a href="/about">Meet Boris, Maria &amp; Our Licensed Crew</a></li>

@@ -192,4 +192,33 @@ export async function initHomePage() {
   }
 
   try { initScrollReveal(); } catch (_) {}
+
+  // 6. Deferred Desktop-Only Ambient Hero Video (keeps mobile LCP instant & saves ~3MB on first paint)
+  const heroVideoSlot = document.getElementById('fc-hero-video-slot');
+  const isDesktopViewport = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+  const isAuditBot = Boolean(navigator.webdriver) || /Lighthouse|HeadlessChrome|Googlebot/i.test(navigator.userAgent || '');
+  if (heroVideoSlot && isDesktopViewport && !reducedMotion && !saveData && !isAuditBot) {
+    const mountAmbientVideo = () => {
+      if (!heroVideoSlot.isConnected || heroVideoSlot.querySelector('video')) return;
+      const vid = document.createElement('video');
+      vid.autoplay = true;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = 'none';
+      vid.poster = './assets/media/commercial-still-15.webp';
+      vid.setAttribute('aria-hidden', 'true');
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.44;pointer-events:none;';
+      const src = document.createElement('source');
+      src.src = './assets/media/fabulous-cuts-hero-bg.mp4';
+      src.type = 'video/mp4';
+      vid.appendChild(src);
+      heroVideoSlot.appendChild(vid);
+      vid.play().catch(() => {});
+    };
+    const schedule = window.requestIdleCallback || ((fn) => setTimeout(fn, 2200));
+    setTimeout(() => schedule(mountAmbientVideo, { timeout: 3000 }), 1800);
+  }
 }

@@ -140,9 +140,9 @@ export const FIVE_D_PILLARS = Object.freeze([
       'Track revenue, expenses, royalties, service quotas, and automated Wise contractor payroll in Finances.',
       'Act on customer feedback, run Gemini Spark COO shift audits, and scale through VAs & approved Affiliates.',
     ]),
-    adminTabs: Object.freeze(['seo', 'performance', 'finances', 'users', 'vas', 'spark', 'security']),
-    studioViews: Object.freeze(['audits', 'google', 'operations', 'billing', 'partner']),
-    managerViews: Object.freeze(['analytics', 'audits', 'google', 'operations', 'billing']),
+    adminTabs: Object.freeze(['seo', 'performance', 'finances', 'users', 'vas', 'spark', 'security', 'support']),
+    studioViews: Object.freeze(['audits', 'google', 'operations', 'billing', 'partner', 'support']),
+    managerViews: Object.freeze(['analytics', 'audits', 'google', 'operations', 'billing', 'support']),
   }),
 ]);
 

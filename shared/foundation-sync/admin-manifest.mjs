@@ -10,7 +10,7 @@
  * "Sync Core <-> Studio" in Foundation Manager) to propagate updates in both directions.
  */
 
-export const SYNC_SCHEMA_VERSION = '2.4.0';
+export const SYNC_SCHEMA_VERSION = '2.5.0';
 
 /**
  * Canonical Admin Command Center modules aligned to the 5D Business Structure:
@@ -37,7 +37,7 @@ export const ADMIN_MODULES = [
   { id: 'media', label: 'Media & Radio', icon: '🎬', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=media', editorForbidden: false },
 
   // D3 · Develop — Product, service, and technology
-  { id: 'products', label: 'Products & Services', icon: '🛒', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=products', featureFlag: 'shop', editorForbidden: true },
+  { id: 'products', label: 'Products, Orders & POD', icon: '🛒', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=products', featureFlag: 'shop', editorForbidden: true, endpoints: ['/api/orders', '/api/drive-products', '/api/printful-fulfillment', '/api/printify-fulfillment', '/api/qpmn-fulfillment'] },
   { id: 'assets', label: 'Asset Tracker', icon: '📦', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=assets', editorForbidden: false },
   { id: 'workspace', label: 'Google Workspace Suite', icon: '☁️', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=workspace', editorForbidden: false },
   { id: 'config', label: 'API Keys & Cloud', icon: '🔑', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=config', editorForbidden: true },

@@ -59,6 +59,7 @@ export const ADMIN_MODULES = [
   { id: 'vas', label: 'VA Management', icon: '🤝', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=vas', featureFlag: 'vaHub', editorForbidden: true },
   { id: 'spark', label: 'Gemini Spark (COO)', icon: '✨', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=spark', featureFlag: 'aiSparkAgent', editorForbidden: true },
   { id: 'security', label: 'Security Scanner', icon: '🛡️', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=security', featureFlag: 'securityScanners', editorForbidden: true },
+  { id: 'support', label: 'Support Tickets', icon: '🎫', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=support', editorForbidden: false },
 ];
 
 /**

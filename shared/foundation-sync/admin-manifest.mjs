@@ -10,41 +10,55 @@
  * "Sync Core <-> Studio" in Foundation Manager) to propagate updates in both directions.
  */
 
-export const SYNC_SCHEMA_VERSION = '2.3.0';
+export const SYNC_SCHEMA_VERSION = '2.4.0';
 
 /**
- * Canonical Admin Command Center modules.
+ * Canonical Admin Command Center modules aligned to the 5D Business Structure:
+ *   D1 · Direction (Mission, values, and purpose)
+ *   D2 · Design    (Branding, packaging, and culture)
+ *   D3 · Develop   (Product, service, and technology)
+ *   D4 · Deliver   (Distribution, logistics, and strategy)
+ *   D5 · Dominate  (Reporting, feedback, and scaling)
+ *
  * Foundation Studio fetches this live from `<siteUrl>/api/studio-sync?action=manifest`
  * so whenever a new tab/module is added to Foundation Core's `/admin`, every client's
  * Foundation Studio receives the new tab automatically without reinstalling the app.
  */
 export const ADMIN_MODULES = [
-  { id: 'site', label: 'Site & Brand', icon: '🎨', group: 'Platform Setup & Identity', path: '/admin#tab=site', editorForbidden: true },
-  { id: 'business', label: 'Business & Legal', icon: '🏢', group: 'Platform Setup & Identity', path: '/admin#tab=business', editorForbidden: true },
-  { id: 'profile', label: 'Public Profile', icon: '🪪', group: 'Platform Setup & Identity', path: '/admin#tab=profile', editorForbidden: false },
-  { id: 'config', label: 'API Keys & Cloud', icon: '🔑', group: 'Platform Setup & Identity', path: '/admin#tab=config', editorForbidden: true },
+  // D1 · Direction — Mission, values, and purpose
+  { id: 'business', label: 'Business & Legal', icon: '🏢', pillar: 'direction', group: 'D1 · Direction', path: '/admin#tab=business', editorForbidden: true },
+  { id: 'profile', label: 'Public Profile', icon: '🪪', pillar: 'direction', group: 'D1 · Direction', path: '/admin#tab=profile', editorForbidden: false },
+  { id: 'kanban', label: 'Kanban Task Board', icon: '📋', pillar: 'direction', group: 'D1 · Direction', path: '/admin#tab=kanban', editorForbidden: false },
 
-  { id: 'events', label: 'Event Operations', icon: '🎟️', group: 'Business Operations', path: '/admin#tab=events', featureFlag: 'events', editorForbidden: false },
-  { id: 'products', label: 'Products & Services', icon: '🛒', group: 'Business Operations', path: '/admin#tab=products', featureFlag: 'shop', editorForbidden: true },
-  { id: 'finances', label: 'Finances & Payroll', icon: '💰', group: 'Business Operations', path: '/admin#tab=finances', editorForbidden: true },
-  { id: 'workspace', label: 'Google Workspace Suite', icon: '☁️', group: 'Business Operations', path: '/admin#tab=workspace', editorForbidden: false },
-  { id: 'users', label: 'Users & Affiliates', icon: '👥', group: 'Business Operations', path: '/admin#tab=users', editorForbidden: true },
-  { id: 'vas', label: 'VA Management', icon: '🤝', group: 'Business Operations', path: '/admin#tab=vas', featureFlag: 'vaHub', editorForbidden: true },
-  { id: 'cms', label: 'CMS Publisher', icon: '✍️', group: 'Business Operations', path: '/admin#tab=cms', editorForbidden: false },
-  { id: 'pages', label: 'Page Creator', icon: '📄', group: 'Business Operations', path: '/admin#tab=pages', editorForbidden: false },
-  { id: 'media', label: 'Media & Radio', icon: '🎬', group: 'Business Operations', path: '/admin#tab=media', editorForbidden: false },
+  // D2 · Design — Branding, packaging, and culture
+  { id: 'site', label: 'Site & Brand', icon: '🎨', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=site', editorForbidden: true },
+  { id: 'pages', label: 'Page Creator', icon: '📄', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=pages', editorForbidden: false },
+  { id: 'cms', label: 'CMS Publisher', icon: '✍️', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=cms', editorForbidden: false },
+  { id: 'media', label: 'Media & Radio', icon: '🎬', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=media', editorForbidden: false },
 
-  { id: 'spark', label: 'Gemini Spark (COO)', icon: '✨', group: 'Team & Automation', path: '/admin#tab=spark', featureFlag: 'aiSparkAgent', editorForbidden: true },
+  // D3 · Develop — Product, service, and technology
+  { id: 'products', label: 'Products & Services', icon: '🛒', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=products', featureFlag: 'shop', editorForbidden: true },
+  { id: 'assets', label: 'Asset Tracker', icon: '📦', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=assets', editorForbidden: false },
+  { id: 'workspace', label: 'Google Workspace Suite', icon: '☁️', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=workspace', editorForbidden: false },
+  { id: 'config', label: 'API Keys & Cloud', icon: '🔑', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=config', editorForbidden: true },
+  { id: 'plugins', label: 'Extensions & Modules', icon: '🧩', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=plugins', editorForbidden: true },
 
-  { id: 'kanban', label: 'Kanban Task Board', icon: '📋', group: 'Growth & Marketing', path: '/admin#tab=kanban', editorForbidden: false },
-  { id: 'marketing', label: 'Email Marketing', icon: '📣', group: 'Growth & Marketing', path: '/admin#tab=marketing', featureFlag: 'marketingWorkflows', editorForbidden: false },
-  { id: 'studio-growth', label: 'Studio & Growth Sync', icon: '🔀', group: 'Growth & Marketing', path: '/admin#tab=studio-growth', editorForbidden: false },
-  { id: 'chatbot', label: 'AI Copilot', icon: '🤖', group: 'Growth & Marketing', path: '/admin#tab=chatbot', featureFlag: 'chatWidget', editorForbidden: false },
-  { id: 'plugins', label: 'Extensions & Modules', icon: '🧩', group: 'Growth & Marketing', path: '/admin#tab=plugins', editorForbidden: true },
+  // D4 · Deliver — Distribution, logistics, and strategy
+  { id: 'events', label: 'Event Operations', icon: '🎟️', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=events', featureFlag: 'events', editorForbidden: false },
+  { id: 'leads', label: 'Leads Inbox', icon: '📥', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=leads', editorForbidden: false },
+  { id: 'crm', label: 'Sales Pipeline', icon: '💼', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=crm', editorForbidden: false },
+  { id: 'marketing', label: 'Email Marketing', icon: '📣', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=marketing', featureFlag: 'marketingWorkflows', editorForbidden: false },
+  { id: 'studio-growth', label: 'Studio & Growth Sync', icon: '🔀', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=studio-growth', editorForbidden: false },
+  { id: 'chatbot', label: 'AI Copilot', icon: '🤖', pillar: 'deliver', group: 'D4 · Deliver', path: '/admin#tab=chatbot', featureFlag: 'chatWidget', editorForbidden: false },
 
-  { id: 'seo', label: 'SEO & Site Analytics', icon: '📈', group: 'Platform Operations', path: '/admin#tab=seo', editorForbidden: true },
-  { id: 'performance', label: 'Performance Audits', icon: '⚡', group: 'Platform Operations', path: '/admin#tab=performance', editorForbidden: false },
-  { id: 'security', label: 'Security Scanner', icon: '🛡️', group: 'Platform Operations', path: '/admin#tab=security', featureFlag: 'securityScanners', editorForbidden: true },
+  // D5 · Dominate — Reporting, feedback, and scaling
+  { id: 'seo', label: 'SEO & Site Analytics', icon: '📈', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=seo', editorForbidden: true },
+  { id: 'performance', label: 'Performance Audits', icon: '⚡', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=performance', editorForbidden: false },
+  { id: 'finances', label: 'Finances & Payroll', icon: '💰', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=finances', editorForbidden: true },
+  { id: 'users', label: 'Users & Affiliates', icon: '👥', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=users', editorForbidden: true },
+  { id: 'vas', label: 'VA Management', icon: '🤝', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=vas', featureFlag: 'vaHub', editorForbidden: true },
+  { id: 'spark', label: 'Gemini Spark (COO)', icon: '✨', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=spark', featureFlag: 'aiSparkAgent', editorForbidden: true },
+  { id: 'security', label: 'Security Scanner', icon: '🛡️', pillar: 'dominate', group: 'D5 · Dominate', path: '/admin#tab=security', featureFlag: 'securityScanners', editorForbidden: true },
 ];
 
 /**

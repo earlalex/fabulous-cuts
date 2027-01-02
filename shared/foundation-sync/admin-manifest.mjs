@@ -10,7 +10,7 @@
  * "Sync Core <-> Studio" in Foundation Manager) to propagate updates in both directions.
  */
 
-export const SYNC_SCHEMA_VERSION = '2.5.0';
+export const SYNC_SCHEMA_VERSION = '2.6.0';
 
 /**
  * Canonical Admin Command Center modules aligned to the 5D Business Structure:
@@ -34,7 +34,7 @@ export const ADMIN_MODULES = [
   { id: 'site', label: 'Site & Brand', icon: '🎨', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=site', editorForbidden: true },
   { id: 'pages', label: 'Page Creator', icon: '📄', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=pages', editorForbidden: false },
   { id: 'cms', label: 'CMS Publisher', icon: '✍️', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=cms', editorForbidden: false },
-  { id: 'media', label: 'Media & Radio', icon: '🎬', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=media', editorForbidden: false },
+  { id: 'media', label: 'Media, Social Feeds & Radio', icon: '🎬', pillar: 'design', group: 'D2 · Design', path: '/admin#tab=media', editorForbidden: false, endpoints: ['/api/social-feeds', '/api/video-meta', '/api/live-access', '/api/drive-upload', '/api/social-publish'] },
 
   // D3 · Develop — Product, service, and technology
   { id: 'products', label: 'Products, Orders & POD', icon: '🛒', pillar: 'develop', group: 'D3 · Develop', path: '/admin#tab=products', featureFlag: 'shop', editorForbidden: true, endpoints: ['/api/orders', '/api/drive-products', '/api/printful-fulfillment', '/api/printify-fulfillment', '/api/qpmn-fulfillment'] },

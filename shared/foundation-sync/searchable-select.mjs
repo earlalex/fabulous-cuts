@@ -17,7 +17,7 @@
  *     tables, file trees, activity feeds, and item lists (`>= 5` rows/items) — hidden cleanly when short.
  */
 
-export const SEARCHABLE_SELECT_VERSION = '1.1.0';
+export const SEARCHABLE_SELECT_VERSION = '1.2.0';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -149,10 +149,13 @@ function injectStylesOnce() {
       pointer-events: none !important;
     }
     .fs-ss-trigger {
+      box-sizing: border-box;
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+      max-width: 100%;
       min-height: 34px;
       padding: 6px 10px 6px 11px;
       border-radius: 8px;
@@ -164,7 +167,10 @@ function injectStylesOnce() {
       font-weight: 600;
       cursor: pointer;
       text-align: left;
-      max-width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      flex-shrink: 1;
+      vertical-align: middle;
       transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
     .fs-ss-trigger:hover,
@@ -177,10 +183,11 @@ function injectStylesOnce() {
       cursor: not-allowed;
     }
     .fs-ss-trigger-label {
+      display: block;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
     }
     .fs-ss-trigger-caret {
@@ -432,6 +439,126 @@ function injectStylesOnce() {
   document.head.appendChild(style);
 }
 
+function parsePxValue(val) {
+  const m = String(val || '').trim().match(/^(\d+(?:\.\d+)?)px$/i);
+  return m ? Math.round(Number(m[1])) : null;
+}
+
+function setStyleIfChanged(el, prop, val) {
+  if (el.style[prop] !== val) el.style[prop] = val;
+}
+
+const TRIGGER_ROLE_CLASSES = [
+  'fs-ss-role-topbar',
+  'fs-ss-role-jump',
+  'fs-ss-role-fixed',
+  'fs-ss-role-flex',
+  'fs-ss-role-toolbar',
+  'fs-ss-role-full',
+];
+
+/**
+ * Computes deterministic, content-independent sizing for a combobox trigger so
+ * changing the selected option (e.g., a long custom domain) NEVER resizes the
+ * button or pushes/overlaps sibling toolbar controls.
+ */
+export function applyTriggerLayout(selectEl, trigger) {
+  if (!selectEl || !trigger) return 'full';
+
+  setStyleIfChanged(trigger, 'boxSizing', 'border-box');
+  setStyleIfChanged(trigger, 'overflow', 'hidden');
+
+  const parent = selectEl.parentElement;
+  const parentInline = parent?.getAttribute?.('style') || '';
+  const isInlineFlexRow =
+    /display\s*:\s*(inline-)?flex/i.test(parentInline) &&
+    !/flex-direction\s*:\s*column/i.test(parentInline);
+
+  const inTopbarSwitcher = Boolean(parent?.classList?.contains('project-switcher-bar'));
+  const isJump = selectEl.classList.contains('pane-section-jump');
+  const inToolbarRow = Boolean(
+    parent &&
+      (parent.matches?.(
+        '.btn-row, .compact-select-group, .compact-select-bar, .card-header, .page-header, .browser-toolbar, .toolbar, .studio-site-strip'
+      ) ||
+        isInlineFlexRow)
+  );
+
+  const rawWidth = String(selectEl.style.width || '').trim();
+  const rawFlex = String(selectEl.style.flex || '').trim();
+  const minPx = parsePxValue(selectEl.style.minWidth);
+  const maxPx = parsePxValue(selectEl.style.maxWidth);
+  const isProjectSelect = selectEl.classList.contains('project-select');
+  const isSiteOrJump =
+    isProjectSelect ||
+    ALWAYS_SITE_OR_JUMP_RE.test(`${selectEl.id || ''} ${selectEl.className || ''}`);
+
+  let role = 'full';
+  if (inTopbarSwitcher) {
+    role = 'topbar';
+    setStyleIfChanged(trigger, 'flex', '1 1 0%');
+    setStyleIfChanged(trigger, 'width', '0px');
+    setStyleIfChanged(trigger, 'minWidth', '130px');
+    setStyleIfChanged(trigger, 'maxWidth', selectEl.style.maxWidth || '300px');
+  } else if (isJump) {
+    role = 'jump';
+    setStyleIfChanged(trigger, 'flex', '0 1 220px');
+    setStyleIfChanged(trigger, 'width', '220px');
+    setStyleIfChanged(trigger, 'minWidth', '145px');
+    setStyleIfChanged(trigger, 'maxWidth', 'min(100%, 240px)');
+  } else if (rawWidth && rawWidth !== 'auto' && rawWidth !== '100%') {
+    role = 'fixed';
+    setStyleIfChanged(trigger, 'flex', rawFlex || '0 1 auto');
+    setStyleIfChanged(trigger, 'width', rawWidth);
+    setStyleIfChanged(trigger, 'minWidth', '0px');
+    setStyleIfChanged(trigger, 'maxWidth', selectEl.style.maxWidth || '100%');
+  } else if (rawFlex) {
+    role = 'flex';
+    const basisPx = minPx ? Math.max(140, Math.min(minPx, 220)) : 180;
+    setStyleIfChanged(trigger, 'flex', `1 1 ${basisPx}px`);
+    setStyleIfChanged(trigger, 'width', `${basisPx}px`);
+    setStyleIfChanged(trigger, 'minWidth', `${Math.min(140, basisPx)}px`);
+    setStyleIfChanged(trigger, 'maxWidth', selectEl.style.maxWidth || '100%');
+  } else if (
+    isProjectSelect ||
+    inToolbarRow ||
+    rawWidth === 'auto' ||
+    (minPx && rawWidth !== '100%')
+  ) {
+    role = 'toolbar';
+    let targetPx;
+    if (maxPx) {
+      targetPx = Math.max(150, Math.min(maxPx, 280));
+    } else if (minPx) {
+      targetPx = Math.max(160, Math.min(minPx + 30, 270));
+    } else if (isSiteOrJump) {
+      targetPx = 250;
+    } else if (rawWidth === 'auto') {
+      targetPx = 165;
+    } else {
+      targetPx = 220;
+    }
+    setStyleIfChanged(trigger, 'flex', `0 1 ${targetPx}px`);
+    setStyleIfChanged(trigger, 'width', `${targetPx}px`);
+    setStyleIfChanged(trigger, 'minWidth', `${Math.min(130, targetPx)}px`);
+    setStyleIfChanged(trigger, 'maxWidth', `min(100%, ${targetPx}px)`);
+  } else {
+    role = 'full';
+    setStyleIfChanged(trigger, 'flex', '');
+    setStyleIfChanged(trigger, 'width', '100%');
+    setStyleIfChanged(trigger, 'minWidth', '0px');
+    setStyleIfChanged(trigger, 'maxWidth', selectEl.style.maxWidth || '100%');
+  }
+
+  for (const cls of TRIGGER_ROLE_CLASSES) {
+    const active = cls === `fs-ss-role-${role}`;
+    if (trigger.classList.contains(cls) !== active) {
+      trigger.classList.toggle(cls, active);
+    }
+  }
+  return role;
+}
+
 function readSelectOptions(selectEl) {
   const out = [];
   for (const child of Array.from(selectEl.children)) {
@@ -529,7 +656,7 @@ export function mountSearchableDropdowns({
       const rect = trigger.getBoundingClientRect();
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 800;
-      const width = Math.min(vw - 20, Math.max(rect.width, 270));
+      const width = Math.min(vw - 20, Math.max(rect.width, 340));
       const left = Math.max(10, Math.min(rect.left, vw - width - 10));
       const spaceBelow = vh - rect.bottom - 12;
       const spaceAbove = rect.top - 12;
@@ -589,8 +716,8 @@ export function mountSearchableDropdowns({
           lastGroup = o.group;
           const isSel = o.value === selectEl.value;
           const isHi = idx === highlightIdx;
-          return `${grpHeader}<button type="button" class="fs-ss-opt ${isSel ? 'is-selected' : ''} ${isHi ? 'is-highlighted' : ''}" data-idx="${idx}" role="option" aria-selected="${isSel}" ${o.disabled ? 'disabled' : ''}>
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.html}${q && o.group ? ` <span style="opacity:0.55;font-size:11px;">(${escapeHtml(o.group)})</span>` : ''}</span>
+          return `${grpHeader}<button type="button" class="fs-ss-opt ${isSel ? 'is-selected' : ''} ${isHi ? 'is-highlighted' : ''}" data-idx="${idx}" role="option" aria-selected="${isSel}" title="${escapeHtml(o.label)}" ${o.disabled ? 'disabled' : ''}>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;">${o.html}${q && o.group ? ` <span style="opacity:0.55;font-size:11px;">(${escapeHtml(o.group)})</span>` : ''}</span>
             <span style="flex-shrink:0;font-size:11px;">${isSel ? '✓' : ''}</span>
           </button>`;
         })
@@ -677,22 +804,15 @@ export function mountSearchableDropdowns({
     const labelEl = trigger.querySelector('.fs-ss-trigger-label');
     if (!labelEl) return;
     const selOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
-    labelEl.textContent = selOpt ? selOpt.textContent.trim() : 'Select…';
+    const nextText = selOpt ? selOpt.textContent.trim() : 'Select…';
+    if (labelEl.textContent !== nextText) labelEl.textContent = nextText;
     trigger.disabled = Boolean(selectEl.disabled);
     trigger.hidden = Boolean(selectEl.hidden);
-    trigger.style.display = selectEl.style.display === 'none' || selectEl.hidden ? 'none' : '';
-    trigger.title = `${labelEl.textContent} (Click to search & autocomplete)`;
-    // Keep flex/width feel aligned with the original select
-    if (selectEl.classList.contains('project-select')) {
-      trigger.style.flex = '1';
-      trigger.style.minWidth = '200px';
-    } else if (selectEl.style.flex) {
-      trigger.style.flex = selectEl.style.flex;
-    } else if (selectEl.style.width) {
-      trigger.style.width = selectEl.style.width;
-    }
-    if (selectEl.style.minWidth) trigger.style.minWidth = selectEl.style.minWidth;
-    if (selectEl.style.maxWidth) trigger.style.maxWidth = selectEl.style.maxWidth;
+    const nextDisplay = selectEl.style.display === 'none' || selectEl.hidden ? 'none' : '';
+    if (trigger.style.display !== nextDisplay) trigger.style.display = nextDisplay;
+    const nextTitle = `${nextText} (Click to search & autocomplete)`;
+    if (trigger.title !== nextTitle) trigger.title = nextTitle;
+    applyTriggerLayout(selectEl, trigger);
   }
 
   function enhanceSelect(selectEl) {
